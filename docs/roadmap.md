@@ -17,10 +17,10 @@ Ce document découpe le projet en phases et en épopées. Il sert de base à l'�
 | 1. Squelette temps réel | Le lobby fonctionne et survit aux mises en veille | E03, E04, E05 | Terminée |
 | 2. Premier mode : quiz QCM | Une partie complète jouable de bout en bout | E06, E07, E08, E09 | Terminée |
 | 3. Résilience | Les erreurs et les crashs deviennent invisibles | E10, E11, E12 | Terminée |
-| 4. Buzzer et blind test | Un départage juste et un son maîtrisé | E13, E14, E15 | À faire |
-| 5. Questions ouvertes et contenu | Réponses libres et outils de création de packs | E16, E17 | À faire |
-| 6. Une vraie soirée | Enchaînement de manches, contrôle total du GM, habillage | E18, E19, E20 | À faire |
-| 7. Raspberry Pi et terrain | Une soirée réelle sans PC | E21, E22 | À faire |
+| 4. Buzzer et blind test | Un départage juste et un son maîtrisé | E13, E14, E15 | Terminée (sauf la mesure d'horloge sur le terrain, faite en US-E22-03) |
+| 5. Questions ouvertes et contenu | Réponses libres et outils de création de packs | E16, E17 | Terminée |
+| 6. Une vraie soirée | Enchaînement de manches, contrôle total du GM, habillage | E18, E19, E20 | Terminée |
+| 7. Raspberry Pi et terrain | Une soirée réelle sans PC | E21, E22 | En cours |
 
 ---
 
@@ -224,6 +224,8 @@ Ce document découpe le projet en phases et en épopées. Il sert de base à l'�
 - Répétition générale dans des conditions réalistes.
 
 **Critère de sortie :** une soirée complète menée avec le Pi comme seul hôte.
+
+**Tranché :** Raspberry Pi 3 Model B (1 Go) comme cible minimale, sous Raspberry Pi OS Lite 64 bits ; publication autonome sur le PC et installation par script ; écran TV en kiosque sur le Pi, à confirmer par le test de charge ; code GM affiché sur l'écran TV du kiosque seulement ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)) ; routeur de voyage en repli réseau principal, point d'accès du Pi en secours. Voir les README des épopées E21 et E22.
 
 ---
 
