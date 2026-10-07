@@ -295,7 +295,7 @@ Le script installe en plus `cage` (un affichage qui ne montre qu'une application
 - **Plantage :** si Chromium se ferme ou plante, systemd le relance en 2 secondes, sur l'écran courant de la partie. Le profil du navigateur est neuf à chaque lancement et reste en mémoire : ni restauration de session ni écriture sur la carte SD.
 - **Veille :** `cage` n'a pas d'économiseur d'écran ; l'écran ne se met pas en veille.
 - **Affichage :** ni curseur de souris (la page est ouverte avec `?kiosk`), ni proposition de traduction (Chromium est en français).
-- **Réseau :** Chromium est lancé sans mises à jour, synchronisation, traduction, suggestions ni rapports de plantage : il ne contacte que le serveur local.
+- **Réseau :** Chromium est lancé sans mises à jour, synchronisation, traduction, suggestions ni rapports de plantage. Comme il tente malgré tout de joindre Google au démarrage, il ne peut résoudre que `localhost`, et toute autre requête est envoyée vers un port fermé : il ne contacte que le serveur local.
 - **Code GM :** affiché en petit dans le coin inférieur droit, sur tous les écrans de la partie, et renouvelé à chaque redémarrage du serveur. Seul l'écran TV ouvert sur le Pi lui-même le reçoit, jamais un écran TV ouvert depuis un autre appareil ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)). Quiconque regarde la TV peut le lire : à réserver aux soirées entre amis. Pour le masquer, `GameMaster__ShowCodeOnLocalDisplay=false` dans `partygame.env`, puis `sudo systemctl restart partygame`.
 - **Accélération graphique :** en cas d'artefacts à l'image, ajouter `KIOSK_CHROMIUM_FLAGS=--disable-gpu` dans `partygame.env`.
 
