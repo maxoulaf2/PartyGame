@@ -450,6 +450,44 @@
         ]
       },
       "minItems": 1
+    },
+    "sounds": {
+      "description": "Sons facultatifs du pack : musique d'attente et jingles, à la place des sons embarqués.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "lobby": {
+          "description": "Musique d'attente du lobby, jouée en boucle : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roundIntro": {
+          "description": "Jingle de l'introduction de chaque manche : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reveal": {
+          "description": "Jingle de la révélation de chaque réponse : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "podium": {
+          "description": "Jingle du podium final : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [

@@ -65,6 +65,10 @@ namespace PartyGame.Contracts;
 /// those to come in the order they will be, then those withdrawn; empty in the lobby. Only this projection holds it: the
 /// others discover the rounds as they are played.
 /// </param>
+/// <param name="AmbientSound">
+/// Whether the TV screen plays the music of the lobby and the jingles, as the game master set it. The excerpts of a blind
+/// test play either way.
+/// </param>
 public sealed record GameMasterSnapshot(
     GameId GameId,
     long Version,
@@ -85,4 +89,5 @@ public sealed record GameMasterSnapshot(
     bool JoinCodeShown,
     GameMasterPreview? Preview,
     long? PausedAt,
-    ImmutableArray<GameMasterScheduledRound> Schedule);
+    ImmutableArray<GameMasterScheduledRound> Schedule,
+    bool AmbientSound);

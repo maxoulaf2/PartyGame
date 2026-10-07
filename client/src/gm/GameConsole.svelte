@@ -156,6 +156,17 @@
         </button>
     {/if}
 
+    <!-- The snapshot tells what the TV screen plays, whichever console asked. -->
+    <label class="ambient-sound">
+        <input
+            type="checkbox"
+            checked={snapshot.ambientSound}
+            disabled={!interactive}
+            onchange={(event) => session.setAmbientSound(event.currentTarget.checked)}
+        />
+        {fr.gm.ambientSound}
+    </label>
+
     <NetworkPanel
         joinAddress={snapshot.joinAddress}
         network={session.network}
@@ -383,6 +394,14 @@
         margin: 0;
         color: var(--color-accent);
         font-weight: 700;
+    }
+
+    .ambient-sound {
+        display: flex;
+        gap: var(--space-s);
+        align-items: center;
+        min-height: 48px;
+        touch-action: manipulation;
     }
 
     .join-code,

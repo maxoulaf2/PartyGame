@@ -85,6 +85,7 @@ function displaySnapshot(version: number, view: Partial<DisplaySnapshot> = {}): 
         preview: null,
         finishedAt: null,
         pausedAt: null,
+        sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
         ...view,
     };
 }
@@ -167,6 +168,7 @@ function gameMasterSnapshot(
         preview: null,
         pausedAt: null,
         schedule: [],
+        ambientSound: true,
     };
 }
 

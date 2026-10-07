@@ -36,7 +36,7 @@ async function unlockAudio(display: Page): Promise<void> {
 
 /** What the single audio element of the TV screen does. */
 function audioOf(display: Page) {
-    return display.locator('audio').evaluate((audio: HTMLAudioElement) => ({
+    return display.locator('audio[data-audio="excerpt"]').evaluate((audio: HTMLAudioElement) => ({
         src: audio.src,
         paused: audio.paused,
         currentTime: audio.currentTime,

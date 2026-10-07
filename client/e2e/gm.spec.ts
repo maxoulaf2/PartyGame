@@ -59,6 +59,7 @@ function fakeLobby(
         preview: null,
         pausedAt: null,
         schedule: [],
+        ambientSound: true,
     };
 }
 

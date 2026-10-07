@@ -40,7 +40,8 @@ namespace PartyGame.Engine.State;
 /// </param>
 /// <param name="Media">
 /// The media files of <paramref name="Pack"/> by their identifier, drawn when the game starts: the server serves them by
-/// these identifiers only. Empty in the lobby. Secret: a projection contains the URL of a media file, never its path.
+/// these identifiers only. In the lobby, the music of the pack chosen only, if it defines one. Secret: a projection
+/// contains the URL of a media file, never its path.
 /// </param>
 /// <param name="CurrentRound">
 /// The round in progress, or the last one played between two rounds and once the game is finished, or
@@ -114,6 +115,12 @@ public sealed record GameState(
     public DateTimeOffset? PausedAt { get; init; }
 
     /// <summary>
+    /// Whether the TV screen plays the music of the lobby and the jingles, as the game master set it. Kept from one game to
+    /// the next, and on for a game saved before it existed.
+    /// </summary>
+    public bool AmbientSound { get; init; } = true;
+
+    /// <summary>
     /// The programme of the rounds, around <see cref="CurrentRound"/>; <see cref="RoundSchedule.Empty"/> in the lobby. Only
     /// the game master sees it. Absent from a game saved before it existed: the loader then follows the order of the pack.
     /// </summary>
@@ -127,11 +134,13 @@ public sealed record GameState(
     /// <param name="joinAddress">The address phones join at, chosen by the server at startup, if any.</param>
     /// <param name="joinAddressCandidates">The addresses the game master may choose from instead, best first.</param>
     /// <param name="catalog">The packs loaded by the server at startup.</param>
+    /// <param name="random">Draws the identifier of the music of the lobby the pack chosen at once defines.</param>
     public static GameState Create(
         GameId gameId,
         string? joinAddress,
         ImmutableArray<JoinAddressCandidate> joinAddressCandidates,
-        PackCatalog catalog) =>
+        PackCatalog catalog,
+        Random random) =>
         PackChoice.WithCatalog(
             new(
                 gameId,
@@ -146,7 +155,8 @@ public sealed record GameState(
                 Pack: null,
                 PackMedia.Empty,
                 CurrentRound: null),
-            catalog);
+            catalog,
+            random);
 
     /// <summary>
     /// Creates the state of a server that found a saved game: it waits for the game master to resume it or to start a new
@@ -157,16 +167,18 @@ public sealed record GameState(
     /// <param name="joinAddress">The address phones join at, chosen by the server at startup, if any.</param>
     /// <param name="joinAddressCandidates">The addresses the game master may choose from instead, best first.</param>
     /// <param name="catalog">The packs loaded by the server at startup.</param>
+    /// <param name="random">Draws the identifier of the music of the lobby the pack chosen at once defines.</param>
     /// <param name="pending">The game found.</param>
     public static GameState CreateResumePending(
         GameId gameId,
         string? joinAddress,
         ImmutableArray<JoinAddressCandidate> joinAddressCandidates,
         PackCatalog catalog,
+        Random random,
         PendingGame pending)
     {
         ArgumentNullException.ThrowIfNull(pending);
-        return Create(gameId, joinAddress, joinAddressCandidates, catalog) with
+        return Create(gameId, joinAddress, joinAddressCandidates, catalog, random) with
         {
             Version = pending.Game.Version,
             Phase = GamePhase.ResumePending,

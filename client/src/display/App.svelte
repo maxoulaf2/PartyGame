@@ -22,6 +22,7 @@
     import { selectGameScreen } from '../shared/gameScreen';
     import { pausedClock } from '../shared/pausedClock';
     import { findDisplayView } from '../modes/registry';
+    import { AmbientSound } from './ambientSound';
     import { unlockAudio } from './audioUnlock';
     import FinalRankingScreen from './FinalRankingScreen.svelte';
     import JoinCodeCorner from './JoinCodeCorner.svelte';
@@ -83,6 +84,15 @@
         audioUnlocked = await unlockAudio();
         announceAudio();
     }
+
+    // The music of the lobby and the jingles, which the TV screen picks from its snapshots. Played
+    // again once the click on « Démarrer » unlocks the audio.
+    const ambient = new AmbientSound();
+    $effect(() => {
+        if (game.current && audioUnlocked !== false) {
+            ambient.update(game.current, clock.serverNow());
+        }
+    });
 
     onMount(() => {
         const stopStatus = status.start();

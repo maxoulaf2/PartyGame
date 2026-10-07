@@ -77,6 +77,7 @@ type GameMasterIntentMethod =
     | 'SkipRound'
     | 'ReturnToLobby'
     | 'ShowJoinCode'
+    | 'SetAmbientSound'
     | 'PauseGame'
     | 'AdjustScore'
     | 'ReorderRounds'
@@ -307,6 +308,14 @@ export class GameMasterSession {
      */
     showJoinCode(shown: boolean): Promise<IntentOutcome> {
         return this.#send('ShowJoinCode', { shown });
+    }
+
+    /**
+     * Turns the music of the lobby and the jingles of the TV screen on or off. The request names the
+     * outcome, so that a double tap or another console agree.
+     */
+    setAmbientSound(enabled: boolean): Promise<IntentOutcome> {
+        return this.#send('SetAmbientSound', { enabled });
     }
 
     /**

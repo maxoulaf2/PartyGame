@@ -10,7 +10,7 @@ namespace PartyGame.Engine.Lobby;
 /// </summary>
 internal static class PackChoice
 {
-    public static Transition Select(GameState state, SelectPack select)
+    public static Transition Select(GameState state, SelectPack select, GameContext context)
     {
         if (state.Phase != GamePhase.Lobby)
         {
@@ -32,28 +32,29 @@ internal static class PackChoice
             return Transition.Unchanged(state);
         }
 
-        return new Transition(state with { SelectedPackId = pack.Id }, []);
+        return new Transition(WithLobbyMusic(state with { SelectedPackId = pack.Id }, context.Random), []);
     }
 
-    public static Transition Load(GameState state, PacksLoaded loaded)
+    public static Transition Load(GameState state, PacksLoaded loaded, GameContext context)
     {
         if (state.Phase != GamePhase.Lobby)
         {
             return Transition.Rejected(state, RejectionReason.GameAlreadyStarted);
         }
 
-        return new Transition(WithCatalog(state, loaded.Catalog), []);
+        return new Transition(WithCatalog(state, loaded.Catalog, context.Random), []);
     }
 
     /// <summary>
     /// Replaces the catalog. The selection is kept while its pack is still there and valid, and cancelled otherwise. With
-    /// no selection, a single valid pack is chosen at once: the game master has nothing to choose.
+    /// no selection, a single valid pack is chosen at once: the game master has nothing to choose. The music of
+    /// the lobby of the pack chosen gets an identifier drawn from <c>random</c>.
     /// </summary>
     /// <remarks>
     /// A cancelled selection is never replaced by another pack, even a single valid one: the game would not play the pack
     /// the game master chose without them noticing.
     /// </remarks>
-    public static GameState WithCatalog(GameState state, PackCatalog catalog)
+    public static GameState WithCatalog(GameState state, PackCatalog catalog, Random random)
     {
         string? selected;
         if (state.SelectedPackId is { } previous)
@@ -66,6 +67,18 @@ internal static class PackChoice
             selected = valid is [var single] ? single.Id : null;
         }
 
-        return state with { Catalog = catalog, SelectedPackId = selected };
+        return WithLobbyMusic(state with { Catalog = catalog, SelectedPackId = selected }, random);
     }
+
+    /// <summary>
+    /// The media files of the lobby: the music of the pack chosen, if it defines one, under an identifier drawn as for a
+    /// game, so that the TV screen plays it before the game starts. The start of the game draws them all again.
+    /// </summary>
+    public static GameState WithLobbyMusic(GameState state, Random random) =>
+        state with
+        {
+            Media = state.SelectedPackId is { } packId && state.Catalog.Find(packId)?.Descriptor?.Sounds?.Lobby is { } music
+                ? PackMedia.Draw([music], random)
+                : PackMedia.Empty,
+        };
 }

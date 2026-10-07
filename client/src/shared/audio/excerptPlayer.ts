@@ -141,6 +141,7 @@ export function excerptPlayer(): ExcerptPlayer {
         const audio = document.createElement('audio');
         // In the page, hidden, for the tests to read its state.
         audio.hidden = true;
+        audio.dataset.audio = 'excerpt';
         document.body.append(audio);
         player = new ExcerptPlayer(audio);
     }

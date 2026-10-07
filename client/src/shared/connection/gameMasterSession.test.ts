@@ -96,6 +96,7 @@ function fakeServer(options: { startFails?: boolean } = {}) {
                     method === 'SkipRound' ||
                     method === 'ReturnToLobby' ||
                     method === 'ShowJoinCode' ||
+                    method === 'SetAmbientSound' ||
                     method === 'StartPreview' ||
                     method === 'ShowPreviewStep' ||
                     method === 'StopPreview' ||
@@ -183,6 +184,7 @@ function snapshot(version: number): GameMasterSnapshot {
         preview: null,
         pausedAt: null,
         schedule: [],
+        ambientSound: true,
     };
 }
 
@@ -817,6 +819,17 @@ describe('GameMasterSession', () => {
             expect(await session.showJoinCode(true)).toBe('sent');
             expect(server.connection.invoke).toHaveBeenLastCalledWith('ShowJoinCode', {
                 shown: true,
+            });
+        });
+    });
+
+    describe('setAmbientSound', () => {
+        it('names the outcome rather than toggling', async () => {
+            const { session, server } = await grantedSession();
+
+            expect(await session.setAmbientSound(false)).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('SetAmbientSound', {
+                enabled: false,
             });
         });
     });

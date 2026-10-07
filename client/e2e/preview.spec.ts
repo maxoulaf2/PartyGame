@@ -78,7 +78,9 @@ test('the game master previews a pack of each mode on the TV screen, the phones 
     await gm.getByRole('button', { name: fr.gm.preview.playExcerpt, exact: true }).click();
     await expect
         .poll(() =>
-            display.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime),
+            display
+                .locator('audio[data-audio="excerpt"]')
+                .evaluate((audio: HTMLAudioElement) => audio.currentTime),
         )
         .toBeGreaterThan(0.5);
 
