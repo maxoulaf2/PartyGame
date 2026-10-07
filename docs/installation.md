@@ -195,7 +195,7 @@ Le serveur n'ajoute jamais de règle lui-même : cela exigerait des droits admin
 
 Seul l'écran TV joue du son, mais un navigateur refuse de jouer du son tant qu'on n'a pas cliqué dans la page. L'écran TV affiche donc un bouton « Démarrer » au-dessus du QR code : un clic débloque le son, et le bouton disparaît. Si la TV est rechargée en cours de partie, le bouton réapparaît par-dessus l'écran courant. Tant que le son n'est pas débloqué, la console du game master affiche « Son de la TV non activé » à côté de la ligne « Écran TV ».
 
-En mode kiosque (Chromium plein écran, sans clavier ni souris, typiquement sur le Raspberry Pi), lancer le navigateur avec le flag qui autorise la lecture automatique : l'écran détecte que le son est déjà permis et n'affiche pas le bouton.
+En mode kiosque (Chromium plein écran, sans clavier ni souris), c'est réglé d'office sur le Raspberry Pi (voir « Écran TV en kiosque »). Ailleurs, lancer le navigateur avec le flag qui autorise la lecture automatique : l'écran détecte que le son est déjà permis et n'affiche pas le bouton.
 
 ```bash
 chromium --kiosk --autoplay-policy=no-user-gesture-required http://localhost:5000/display/
@@ -280,9 +280,36 @@ Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le rela
 | `/opt/partygame/logs` | Fichiers de logs |
 | `/etc/partygame/partygame.env` | Réglages locaux |
 
+### Écran TV en kiosque
+
+Branché en HDMI sur la TV, le Pi peut afficher lui-même l'écran TV, en plein écran et son compris, dès sa mise sous tension : ni clavier, ni souris, ni PC à brancher. Installer avec l'option `--kiosk` :
+
+```bash
+sudo ./install.sh --kiosk
+```
+
+Le script installe en plus `cage` (un affichage qui ne montre qu'une application) et Chromium, paquets de Raspberry Pi OS (le Pi doit avoir accès à Internet le temps de l'installation), crée le compte `partygame-kiosk`, puis active le service `partygame-kiosk` sur la console de la TV (tty1). Les mises à jour suivantes conservent le kiosque, sans repréciser l'option.
+
+- **Démarrage :** l'écran reste noir jusqu'à ce que le serveur réponde, puis Chromium ouvre `http://localhost:<port>/display/`. Jamais de page d'erreur du navigateur.
+- **Son :** la lecture automatique est autorisée, le bouton « Démarrer » n'apparaît pas, et le son sort par la première sortie HDMI. Une autre carte se choisit par `ALSA_CARD` dans `partygame.env` (liste : `cat /proc/asound/cards`).
+- **Plantage :** si Chromium se ferme ou plante, systemd le relance en 2 secondes, sur l'écran courant de la partie. Le profil du navigateur est neuf à chaque lancement et reste en mémoire : ni restauration de session ni écriture sur la carte SD.
+- **Veille :** `cage` n'a pas d'économiseur d'écran ; l'écran ne se met pas en veille.
+- **Réseau :** Chromium est lancé sans mises à jour, synchronisation, traduction, suggestions ni rapports de plantage : il ne contacte que le serveur local.
+- **Accélération graphique :** en cas d'artefacts à l'image, ajouter `KIOSK_CHROMIUM_FLAGS=--disable-gpu` dans `partygame.env`.
+
+Après un changement de `partygame.env` : `sudo systemctl restart partygame-kiosk`. Journal : `journalctl -u partygame-kiosk -n 50`. Pour retirer le kiosque : `sudo systemctl disable --now partygame-kiosk && sudo rm /etc/systemd/system/partygame-kiosk.service && sudo systemctl enable --now getty@tty1`.
+
+**TV qui rogne les bords.** Régler d'abord la TV elle-même (format « Plein écran », « Just Scan » ou « 1:1 pixel »). À défaut, réduire l'image du Pi par des marges, en pixels, à la fin de l'unique ligne de `/boot/firmware/cmdline.txt` (séparée par une espace), puis redémarrer :
+
+```text
+video=HDMI-A-1:margin_left=48,margin_right=48,margin_top=27,margin_bottom=27
+```
+
+L'ancien réglage `overscan_*` de `config.txt` n'a plus d'effet avec le pilote graphique actuel de Raspberry Pi OS.
+
 ### Mettre à jour
 
-Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, mais `data/`, `packs/`, `logs/` et `partygame.env` sont conservés. Une partie en cours est donc proposée à la reprise après la mise à jour.
+Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, mais `data/`, `packs/`, `logs/` et `partygame.env` sont conservés. Une partie en cours est donc proposée à la reprise après la mise à jour. Les réglages du kiosque n'apparaissent en commentaire que dans un `partygame.env` créé par une installation récente : les ajouter à la main dans un fichier plus ancien.
 
 ### Réglages
 

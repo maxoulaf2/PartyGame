@@ -10,7 +10,7 @@ if (args is not [var source, var archive, var root])
     return 2;
 }
 
-string[] executables = ["install.sh", "PartyGame.Server", "createdump"];
+string[] executables = ["install.sh", "kiosk.sh", "PartyGame.Server", "createdump"];
 const UnixFileMode Executable = (UnixFileMode)0b111_101_101;
 const UnixFileMode Regular = (UnixFileMode)0b110_100_100;
 

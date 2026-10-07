@@ -1,6 +1,6 @@
 ### US-E21-02 — Écran TV en kiosque sur le Pi
 
-**Statut :** À faire
+**Statut :** En cours
 
 **En tant que** opérateur
 **je veux** que le Pi branché sur la TV affiche l'écran TV en plein écran, son compris, dès sa mise sous tension
