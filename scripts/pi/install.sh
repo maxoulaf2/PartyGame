@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs or updates PartyGame on a Raspberry Pi, from the folder extracted from the archive made by
-# scripts/publish-pi.ps1. Run it with sudo from that folder: sudo ./install.sh
+# scripts/publish-pi.ps1. Run it with sudo from that folder: sudo ./install.sh, or sudo ./install.sh --kiosk
+# to also show the TV screen on the Pi's HDMI output. Once installed, the kiosk is kept by later updates.
 #
 # The binaries in /opt/partygame are replaced; data/ (the saved game), packs/, logs/ and the local settings
 # in /etc/partygame/partygame.env are kept. Every check runs before the first change.
@@ -10,6 +11,9 @@ readonly app_dir=/opt/partygame
 readonly env_file=/etc/partygame/partygame.env
 readonly unit_file=/etc/systemd/system/partygame.service
 readonly account=partygame
+readonly kiosk_unit_file=/etc/systemd/system/partygame-kiosk.service
+readonly kiosk_account=partygame-kiosk
+readonly kiosk_home=/var/lib/partygame-kiosk
 # Folders the server writes, next to its executable: never replaced by an update.
 readonly kept=(data packs logs)
 
@@ -29,6 +33,15 @@ fail() {
 
 trap 'fail "la commande « $BASH_COMMAND » a échoué."' ERR
 
+kiosk=false
+[[ -f $kiosk_unit_file ]] && kiosk=true
+for argument in "$@"; do
+    case $argument in
+        --kiosk) kiosk=true ;;
+        *) fail "option « $argument » inconnue. Usage : sudo ./install.sh [--kiosk]" ;;
+    esac
+done
+
 # --- Checks: nothing is changed before they all pass ------------------------------------------
 step 'Vérifications'
 [[ $EUID -eq 0 ]] || fail 'lancez le script avec sudo : sudo ./install.sh'
@@ -42,7 +55,7 @@ model=$(tr -d '\0' </proc/device-tree/model 2>/dev/null || echo 'inconnu')
 [[ $model =~ ^Raspberry\ Pi\ (3|4|5|400|500|Zero\ 2|Compute\ Module\ [345]) ]] \
     || fail "modèle « $model » non pris en charge : il faut un Raspberry Pi 3, 4 ou 5, ou un Zero 2 W."
 
-for file in app/PartyGame.Server app/appsettings.json app/wwwroot/index.html packs; do
+for file in app/PartyGame.Server app/appsettings.json app/wwwroot/index.html packs kiosk.sh; do
     [[ -e $source_dir/$file ]] \
         || fail "archive incomplète, $file manque. Refaites l'archive avec .\\scripts\\publish-pi.ps1, recopiez-la et extrayez-la entièrement."
 done
@@ -61,6 +74,18 @@ else
     [[ -n $icu ]] || fail 'paquet ICU (libicu) introuvable.'
     apt-get install -y -qq --no-install-recommends "$icu" >/dev/null || fail "installation de $icu impossible."
 fi
+# The kiosk needs a compositor that shows a single application (cage), and Chromium: packages of the OS.
+if $kiosk; then
+    if command -v cage >/dev/null && { command -v chromium-browser || command -v chromium; } >/dev/null; then
+        printf '    Kiosque à jour\n'
+    else
+        printf '    Installation de cage et Chromium pour le kiosque (le Pi doit avoir accès à Internet)…\n'
+        apt-get update -qq || fail 'mise à jour de la liste des paquets impossible. Connectez le Pi à Internet, puis relancez le script.'
+        browser=chromium-browser
+        apt-cache show "$browser" >/dev/null 2>&1 || browser=chromium
+        apt-get install -y -qq cage "$browser" >/dev/null || fail "installation de cage et $browser impossible."
+    fi
+fi
 
 # --- Service account --------------------------------------------------------------------------
 step 'Compte de service'
@@ -69,6 +94,18 @@ if id -u "$account" >/dev/null 2>&1; then
 else
     useradd --system --home-dir "$app_dir" --no-create-home --shell /usr/sbin/nologin "$account"
     printf '    %s créé\n' "$account"
+fi
+if $kiosk; then
+    if ! id -u "$kiosk_account" >/dev/null 2>&1; then
+        useradd --system --home-dir "$kiosk_home" --create-home --shell /usr/sbin/nologin "$kiosk_account"
+        printf '    %s créé\n' "$kiosk_account"
+    fi
+    # Screen, GPU, sound, and the input devices that cage opens.
+    for group in video render audio input; do
+        if getent group "$group" >/dev/null; then
+            usermod -a -G "$group" "$kiosk_account"
+        fi
+    done
 fi
 
 # --- Binaries ---------------------------------------------------------------------------------
@@ -83,8 +120,9 @@ for folder in "${kept[@]}"; do
 done
 find "$app_dir" -mindepth 1 -maxdepth 1 "${exclusions[@]}" -exec rm -rf {} +
 cp -R "$source_dir/app/." "$app_dir/"
+cp "$source_dir/kiosk.sh" "$app_dir/"
 chown -R root:root "$app_dir"
-chmod 755 "$app_dir/PartyGame.Server"
+chmod 755 "$app_dir/PartyGame.Server" "$app_dir/kiosk.sh"
 
 for folder in "${kept[@]}"; do
     mkdir -p "$app_dir/$folder"
@@ -121,6 +159,12 @@ else
 
 # Fenêtre d'arbitrage du buzzer, en millisecondes (0 à 1000, défaut : 250).
 #Buzzer__ArbitrationMilliseconds=250
+
+# Kiosque de l'écran TV (sudo ./install.sh --kiosk). Après un changement : sudo systemctl restart partygame-kiosk
+# Flags de Chromium en plus, par exemple --disable-gpu si l'image présente des artefacts.
+#KIOSK_CHROMIUM_FLAGS=--disable-gpu
+# Carte son de l'écran TV (défaut : la première sortie HDMI ; liste : cat /proc/asound/cards).
+#ALSA_CARD=vc4hdmi
 EOF
     printf '    %s créé\n' "$env_file"
 fi
@@ -154,6 +198,55 @@ systemctl daemon-reload
 systemctl enable --quiet partygame
 systemctl restart partygame
 
+# --- Kiosk ------------------------------------------------------------------------------------
+# Called once the server answers, so that the TV shows the screen at once.
+install_kiosk() {
+    step 'Kiosque'
+    # A login session on tty1 gives cage the screen, the GPU and the sound (pam_systemd).
+    cat >/etc/pam.d/partygame-kiosk <<'PAM'
+# Written by install.sh: session of the PartyGame kiosk on tty1.
+auth     required pam_unix.so nullok
+account  required pam_unix.so
+session  required pam_unix.so
+session  required pam_systemd.so
+PAM
+    cat >"$kiosk_unit_file" <<UNIT
+# Written by install.sh at each installation: put local settings in $env_file instead.
+[Unit]
+Description=PartyGame TV screen in kiosk
+Wants=partygame.service systemd-logind.service
+After=partygame.service systemd-logind.service systemd-user-sessions.service
+# The kiosk takes the console of tty1.
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=$kiosk_account
+PAMName=partygame-kiosk
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+EnvironmentFile=$env_file
+ExecStart=$app_dir/kiosk.sh
+# Chromium closed or crashed: shown again in a few seconds, on the current screen of the game.
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload
+    systemctl disable --quiet getty@tty1.service 2>/dev/null || true
+    systemctl enable --quiet partygame-kiosk
+    systemctl restart partygame-kiosk
+}
+
 # --- Health -----------------------------------------------------------------------------------
 step 'Démarrage'
 port=$(
@@ -168,6 +261,10 @@ for _ in $(seq 60); do
         printf '  Écran TV    : http://%s:%s/display/\n' "${address:-<ip-du-pi>}" "$port"
         printf '  Game master : http://%s:%s/gm/\n' "${address:-<ip-du-pi>}" "$port"
         printf '  Journal     : journalctl -u partygame\n'
+        if $kiosk; then
+            install_kiosk
+            printf '  Kiosque     : écran TV sur la sortie HDMI du Pi (journalctl -u partygame-kiosk)\n'
+        fi
         exit 0
     fi
     sleep 1

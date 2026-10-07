@@ -71,9 +71,10 @@ try {
         Stop-Publish 'le front est absent de la publication (app\wwwroot\index.html).'
     }
 
-    Write-Step 'Packs d''exemple et script d''installation'
+    Write-Step 'Packs d''exemple et scripts d''installation'
     Copy-Item -Recurse (Join-Path $root 'packs') (Join-Path $staging 'packs')
     Copy-Item (Join-Path $PSScriptRoot 'pi\install.sh') $staging
+    Copy-Item (Join-Path $PSScriptRoot 'pi\kiosk.sh') $staging
 
     Write-Step 'Archive'
     # The tar of Windows records no Unix permissions: install.sh and the server would not be executable.

@@ -125,10 +125,11 @@ dotnet run --project tools/PartyGame.Bots -- --url http://192.168.1.10:5000 --co
                    # résumé toutes les 5 s (connectés, intentions envoyées et rejetées, reconnexions, délai de diffusion)
 
 # Publication pour Raspberry Pi (PowerShell, sur le PC) : build du front via start.ps1 -BuildOnly, dotnet publish linux-arm64
-# autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, packs/, install.sh)
+# autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, packs/, install.sh, kiosk.sh)
 .\scripts\publish-pi.ps1     # -Rebuild ; l'archive est faite par scripts/pi/CreateTarball.cs (droits Unix, que le tar de Windows perd)
 # Sur le Pi, depuis le dossier extrait : installe ou met à jour /opt/partygame, le compte partygame et le service systemd
 sudo ./install.sh            # source : scripts/pi/install.sh ; réglages locaux dans /etc/partygame/partygame.env, conservés
+sudo ./install.sh --kiosk    # en plus : écran TV en plein écran sur la sortie HDMI du Pi (cage + Chromium, service partygame-kiosk, scripts/pi/kiosk.sh)
 ```
 
 ## Points d'attention

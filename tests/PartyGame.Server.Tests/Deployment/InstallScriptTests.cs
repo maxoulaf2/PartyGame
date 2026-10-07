@@ -5,8 +5,10 @@ namespace PartyGame.Server.Tests.Deployment;
 
 public sealed class InstallScriptTests
 {
-    [Fact]
-    public async Task InstallScript_Shellcheck_FindsNothing()
+    [Theory]
+    [InlineData("install.sh")]
+    [InlineData("kiosk.sh")]
+    public async Task PiScript_Shellcheck_FindsNothing(string script)
     {
         var shellcheck = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
@@ -15,7 +17,7 @@ public sealed class InstallScriptTests
         Assert.SkipWhen(shellcheck is null, "shellcheck is not installed");
 
         var startInfo = new ProcessStartInfo(shellcheck!) { RedirectStandardOutput = true, RedirectStandardError = true };
-        startInfo.ArgumentList.Add(Path.Combine(RepositoryRoot.Find(), "scripts", "pi", "install.sh"));
+        startInfo.ArgumentList.Add(Path.Combine(RepositoryRoot.Find(), "scripts", "pi", script));
         using var process = Process.Start(startInfo)!;
         var output = await process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
         await process.WaitForExitAsync(TestContext.Current.CancellationToken);
