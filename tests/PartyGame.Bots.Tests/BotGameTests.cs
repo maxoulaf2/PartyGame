@@ -101,6 +101,8 @@ public sealed class BotGameTests : IAsyncDisposable
             Assert.All(players.Where(p => p.Behavior == BotBehavior.Fast), p => Assert.True(p.Snapshot!.Score > 0, p.Nickname));
             Assert.All(players.Where(p => p.Behavior == BotBehavior.Silent), p => Assert.Equal(0, p.Snapshot!.Score));
             Assert.True(stats.Reconnections > 0, "The flaky bots never came back.");
+            Assert.True(stats.Arbitrations > 0, "No buzzer was arbitrated between fast bots.");
+            Assert.Equal(0, stats.UnfairArbitrations);
             Assert.All(playing, task => Assert.False(task.IsFaulted, task.Exception?.ToString()));
         }
         finally

@@ -37,6 +37,7 @@ internal sealed class BotPlayer : IAsyncDisposable
     private readonly List<PlayerRoundIntent> _acknowledged = [];
     private PlayerSnapshot? _snapshot;
     private SentIntent? _unacknowledged;
+    private ((RoundId, int, int) Opening, long PressedAt)? _buzz;
 
     private string? _token;
     private long _clientSeq;
@@ -246,6 +247,7 @@ internal sealed class BotPlayer : IAsyncDisposable
 
                 var buzz = new BuzzerBuzz(round.RoundId, view.QuestionNumber, view.Opening, ServerNow);
                 (intent, reflects) = (buzz, s => BuzzerBot.Reflects(s, buzz));
+                Buzzed((round.RoundId, view.QuestionNumber, view.Opening), buzz.PressedAt);
                 break;
             case BlindTestPlayerView view when view.Buzzer == BuzzerButtonState.Open:
                 if (!IsDue((round.RoundId, view.TrackNumber, view.Opening), now => BuzzerBot.BuzzAt(view.OpensAt ?? now, _behavior, _random)))
@@ -255,6 +257,7 @@ internal sealed class BotPlayer : IAsyncDisposable
 
                 var trackBuzz = new BlindTestBuzz(round.RoundId, view.TrackNumber, view.Opening, ServerNow);
                 (intent, reflects) = (trackBuzz, s => BlindTestBot.Reflects(s, trackBuzz));
+                Buzzed((round.RoundId, view.TrackNumber, view.Opening), trackBuzz.PressedAt);
                 break;
             default:
                 return;
@@ -267,6 +270,15 @@ internal sealed class BotPlayer : IAsyncDisposable
         }
 
         await SendAsync(sent, cancellationToken).ConfigureAwait(false);
+    }
+
+    private void Buzzed((RoundId, int, int) opening, long pressedAt)
+    {
+        _stats.Buzzed(opening, pressedAt, _behavior == BotBehavior.Fast);
+        lock (_gate)
+        {
+            _buzz = (opening, pressedAt);
+        }
     }
 
     /// <summary>
@@ -336,10 +348,24 @@ internal sealed class BotPlayer : IAsyncDisposable
                 sent.Measured = true;
                 _stats.BroadcastDelay(sent.Clock.Elapsed);
             }
+
+            if (_buzz is { } buzz && WonOpening(snapshot) == buzz.Opening)
+            {
+                _stats.WonBuzz(buzz.Opening, buzz.PressedAt);
+                _buzz = null;
+            }
         }
 
         _wakeUps.Writer.TryWrite(null);
     }
+
+    /// <summary>The buzzer opening the snapshot shows the bot won, if any.</summary>
+    private static (RoundId, int, int)? WonOpening(PlayerSnapshot snapshot) => snapshot.RoundView switch
+    {
+        BuzzerPlayerView { Buzzer: BuzzerButtonState.Won } view => (snapshot.Round!.RoundId, view.QuestionNumber, view.Opening),
+        BlindTestPlayerView { Buzzer: BuzzerButtonState.Won } view => (snapshot.Round!.RoundId, view.TrackNumber, view.Opening),
+        _ => null,
+    };
 
     /// <summary>
     /// Estimates the offset of the server clock as the phones do: the sample of the shortest round trip is the most

@@ -7,6 +7,9 @@ internal sealed class BotStats
 {
     private readonly Lock _gate = new();
     private readonly List<double> _delays = [];
+
+    // Per buzzer opening: the earliest press of a fast bot, and that of the winner, in server time.
+    private readonly Dictionary<object, (long? EarliestFast, long? Winner)> _openings = [];
     private int _sent;
     private int _rejected;
     private int _reconnections;
@@ -31,6 +34,58 @@ internal sealed class BotStats
         lock (_gate)
         {
             _delays.Add(delay.TotalMilliseconds);
+        }
+    }
+
+    /// <summary>Records a buzz sent.</summary>
+    /// <param name="opening">The buzzer opening it is aimed at.</param>
+    /// <param name="pressedAt">When the bot pressed, in server time (milliseconds).</param>
+    /// <param name="fast">
+    /// Whether a fast bot pressed: they all press as the buzzer opens and never drop their connection, so their buzzes
+    /// arrive within the arbitration window and the earliest of them must win.
+    /// </param>
+    public void Buzzed(object opening, long pressedAt, bool fast)
+    {
+        lock (_gate)
+        {
+            var current = _openings.GetValueOrDefault(opening);
+            if (fast && (current.EarliestFast is null || pressedAt < current.EarliestFast))
+            {
+                _openings[opening] = current with { EarliestFast = pressedAt };
+            }
+        }
+    }
+
+    /// <summary>Records the press of the bot that won <paramref name="opening"/>.</summary>
+    public void WonBuzz(object opening, long pressedAt)
+    {
+        lock (_gate)
+        {
+            _openings[opening] = _openings.GetValueOrDefault(opening) with { Winner = pressedAt };
+        }
+    }
+
+    /// <summary>The openings a fast bot pressed and someone won.</summary>
+    public int Arbitrations
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _openings.Values.Count(o => o is { EarliestFast: not null, Winner: not null });
+            }
+        }
+    }
+
+    /// <summary>The arbitrations won by a later press than that of a fast bot: the order of arrival prevailed.</summary>
+    public int UnfairArbitrations
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _openings.Values.Count(o => o.EarliestFast < o.Winner);
+            }
         }
     }
 

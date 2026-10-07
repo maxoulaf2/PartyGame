@@ -1,6 +1,6 @@
 ### US-E21-04 — Test de charge avec 20 bots sur le Pi
 
-**Statut :** À faire
+**Statut :** En cours
 
 **En tant que** opérateur
 **je veux** savoir si le Pi 3 tient une soirée de 20 joueurs, écran TV compris
