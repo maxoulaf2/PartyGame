@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.BlindTest;
-using PartyGame.Engine.Modes.QuizBuzzer;
 using PartyGame.Engine.Modes.OpenQuestion;
 using PartyGame.Engine.Modes.Quiz;
+using PartyGame.Engine.Modes.QuizBuzzer;
 
 namespace PartyGame.Server.Games;
 

@@ -43,7 +43,7 @@
                 <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
                 <span class="nickname">{player.nickname}</span>
                 {#if !player.isConnected}
-                    <!-- Dimmed and marked with an icon: never told apart by colour alone. -->
+                    <!-- Dashed and marked with an icon: never told apart by colour alone. -->
                     <ConnectionIcon connected={false} />
                     <span class="visually-hidden">({fr.display.disconnected})</span>
                 {/if}
@@ -84,8 +84,9 @@
         overflow-wrap: anywhere;
     }
 
+    /* A dashed outline rather than a fade, which would fall short of 7:1. */
     .disconnected {
-        opacity: 0.5;
+        border-style: dashed;
     }
 
     .visually-hidden {

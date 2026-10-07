@@ -425,14 +425,10 @@
     }
 
     /* The correct choice stands out by an icon, a label, a cream sticker and its drop shadow; the
-       others fade, their nicknames staying readable. */
+       others stay on a duller sticker, readable from the back of the room. */
     .revealed .choices > li.correct {
         background: var(--color-surface);
         box-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
-    }
-
-    .wrong .choice {
-        opacity: 0.6;
     }
 
     /* The count, then the nicknames below it, over the whole width left: 20 nicknames of 16

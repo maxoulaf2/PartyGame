@@ -5,14 +5,14 @@ using PartyGame.Contracts.Serialization;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
-using PartyGame.Engine.Modes.QuizBuzzer;
 using PartyGame.Engine.Modes.Common;
+using PartyGame.Engine.Modes.QuizBuzzer;
 using PartyGame.Engine.Projections;
 using PartyGame.Engine.State;
 using PartyGame.Engine.Tests.Modes.BlindTest;
-using PartyGame.Engine.Tests.Modes.QuizBuzzer;
 using PartyGame.Engine.Tests.Modes.OpenQuestion;
 using PartyGame.Engine.Tests.Modes.Quiz;
+using PartyGame.Engine.Tests.Modes.QuizBuzzer;
 
 namespace PartyGame.Engine.Tests.Modes;
 

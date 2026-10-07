@@ -208,8 +208,10 @@
 
     header {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
     }
 
     .progress {
@@ -229,7 +231,8 @@
     .choices {
         display: grid;
         flex: 1 1 auto;
-        grid-template-columns: 1fr 1fr;
+        /* Never wider than the screen, even with the text of the phone enlarged. */
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-auto-rows: 1fr;
         gap: 16px;
         margin: 0;
@@ -250,7 +253,7 @@
         /* Ink on the light colors of the choices: the shape and the letter stay contrasted. */
         color: var(--color-ink);
         font: inherit;
-        font-size: 46px;
+        font-size: min(46px, 11vw);
         cursor: pointer;
         touch-action: manipulation;
     }
@@ -325,7 +328,8 @@
         align-items: center;
         justify-content: center;
         gap: 22px;
-        padding: 40px 24px;
+        /* Room above for the progress, which never covers the verdict on a small or zoomed screen. */
+        padding: 110px 24px 40px;
         text-align: center;
     }
 
@@ -424,7 +428,7 @@
     }
 
     [data-verdict='Correct'] .earned {
-        font-size: 128px;
+        font-size: min(128px, 32vw);
         line-height: 0.9;
         letter-spacing: -0.05em;
         -webkit-text-stroke-width: 4px;
@@ -449,14 +453,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 220px;
-        height: 220px;
+        width: min(220px, 56vw);
+        height: min(220px, 56vw);
         border: var(--sticker-line) solid var(--color-ink);
         border-radius: 32px;
         box-shadow: 0 9px 0 var(--color-ink);
         /* Ink on the light colors of the choices, as on the pad. */
         color: var(--color-ink);
-        font-size: 64px;
+        font-size: min(64px, 16vw);
         transform: rotate(-3deg);
     }
 </style>

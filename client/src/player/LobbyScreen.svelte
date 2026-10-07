@@ -75,7 +75,7 @@
 
     .nickname {
         padding: 32px 16px 38px;
-        font-size: 68px;
+        font-size: min(68px, 17vw);
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.03em;

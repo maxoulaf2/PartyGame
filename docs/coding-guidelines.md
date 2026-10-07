@@ -155,6 +155,7 @@ catch (Exception ex)
 - Écran TV :
   - conçu pour une TV 1080p vue de loin, avec de grands caractères et un fort contraste ;
   - aucun élément essentiel collé aux bords, car certaines TV rognent l'image.
+- Accessibilité : contrastes de 4,5:1 (7:1 sur la TV), aucune information portée par la couleur seule, page joueur utilisable avec le texte agrandi à 200 %. Tout nouveau mode ou écran passe la liste de contrôle de [accessibilite.md](accessibilite.md).
 
 ## Tests
 

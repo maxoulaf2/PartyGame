@@ -70,7 +70,7 @@
                                 <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
                                 <span class="nickname">{player.nickname}</span>
                                 {#if !player.isConnected}
-                                    <!-- Dimmed and marked with an icon: never told apart by colour alone. -->
+                                    <!-- Muted and marked with an icon: never told apart by colour alone. -->
                                     <ConnectionIcon connected={false} />
                                     <span class="visually-hidden">({fr.display.disconnected})</span>
                                 {/if}
@@ -308,8 +308,9 @@
         white-space: nowrap;
     }
 
+    /* Muted rather than faded, which would fall short of 7:1. */
     .disconnected .nickname {
-        opacity: 0.45;
+        color: var(--color-on-surface-muted);
     }
 
     .dense {
