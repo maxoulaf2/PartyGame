@@ -50,6 +50,10 @@ flags=(
     --safebrowsing-disable-auto-update
     --password-store=basic
     "--disable-features=Translate,MediaRouter,OptimizationHints,AutofillServerCommunication"
+    # The Chromium of Raspberry Pi OS still calls Google at startup despite the flags above (updates,
+    # sign-in, push messages): only localhost resolves, and any other request goes to a closed port.
+    "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"
+    --proxy-server=http://127.0.0.1:9
 )
 # Extra flags from partygame.env, for example --disable-gpu if the GPU draws artefacts.
 read -ra extra <<<"${KIOSK_CHROMIUM_FLAGS:-}"
