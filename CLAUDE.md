@@ -83,7 +83,7 @@ Cette section décrit les commandes de référence. La mettre à jour dès qu'un
 
 ```bash
 # Lancement complet (PowerShell) : prérequis, npm ci, contrats, build du front si besoin, port libre, puis serveur
-.\scripts\start.ps1            # -Port 5001, -GameMasterCode 123456, -Rebuild ; charge les packs de packs/
+.\scripts\start.ps1            # -Port 5001, -GameMasterCode 123456, -Rebuild, -BuildOnly (s'arrête après le front) ; charge les packs de packs/
 # Test sur un seul PC (serveur déjà lancé) : écran TV, GM et N joueurs en fenêtres privées isolées
 .\scripts\open-browsers.ps1 3  # -BaseUrl http://localhost:5173 (Vite), -Port 5001, -Browser chrome|edge
 
@@ -124,8 +124,11 @@ dotnet run --project tools/PartyGame.Bots -- --url http://192.168.1.10:5000 --co
                    # --gm-code 123456 : un bot GM mène la partie seul (--pack <id> choisit le pack, sinon le premier valide)
                    # résumé toutes les 5 s (connectés, intentions envoyées et rejetées, reconnexions, délai de diffusion)
 
-# Publication pour Raspberry Pi
-dotnet publish src/PartyGame.Server -c Release -r linux-arm64 --self-contained
+# Publication pour Raspberry Pi (PowerShell, sur le PC) : build du front via start.ps1 -BuildOnly, dotnet publish linux-arm64
+# autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, packs/, install.sh)
+.\scripts\publish-pi.ps1     # -Rebuild ; l'archive est faite par scripts/pi/CreateTarball.cs (droits Unix, que le tar de Windows perd)
+# Sur le Pi, depuis le dossier extrait : installe ou met à jour /opt/partygame, le compte partygame et le service systemd
+sudo ./install.sh            # source : scripts/pi/install.sh ; réglages locaux dans /etc/partygame/partygame.env, conservés
 ```
 
 ## Points d'attention

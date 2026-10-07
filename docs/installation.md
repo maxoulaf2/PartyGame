@@ -1,6 +1,6 @@
 # Installation et lancement
 
-Ce guide s'adresse à l'opérateur : la personne qui installe et lance le serveur le soir de la partie, en pratique souvent le GM. Il sera complété pour le Raspberry Pi (E21) et la préparation sur le terrain (E22).
+Ce guide s'adresse à l'opérateur : la personne qui installe et lance le serveur le soir de la partie, en pratique souvent le GM. L'installation sur un Raspberry Pi est décrite en fin de document ; la préparation sur le terrain le sera avec E22.
 
 ## Lancer le serveur
 
@@ -54,7 +54,7 @@ Une fois la partie lancée, les inscriptions restent ouvertes : pour un retardat
 
 ## Code game master
 
-N'importe qui sur le réseau peut ouvrir `/gm/` : seul le code game master permet de piloter la partie. C'est un code de 6 chiffres, tiré au hasard à chaque démarrage du serveur et affiché uniquement dans la bannière de la console. Il n'est jamais écrit dans les fichiers de `logs/` ni envoyé par le serveur à un navigateur. Après un redémarrage, y compris une reprise après crash, relire le nouveau code dans la console.
+N'importe qui sur le réseau peut ouvrir `/gm/` : seul le code game master permet de piloter la partie. C'est un code de 6 chiffres, tiré au hasard à chaque démarrage du serveur et affiché uniquement dans la bannière de la console. Sous systemd (Raspberry Pi), la sortie de la console part dans le journal : la bannière n'y est pas écrite (voir « Raspberry Pi »). Il n'est jamais écrit dans les fichiers de `logs/` ni envoyé par le serveur à un navigateur. Après un redémarrage, y compris une reprise après crash, relire le nouveau code dans la console.
 
 Pour le développement et les tests E2E, un code fixe peut être imposé par le paramètre `GameMaster:Code` (la bannière l'indique alors par « imposé par GameMaster:Code ») :
 
@@ -238,3 +238,74 @@ Si un téléphone n'arrive même pas à ouvrir la page de diagnostic :
 - certains points d'accès pratiquent l'**isolation des clients** (« AP isolation », « client isolation ») : les appareils du Wi-Fi ne se voient pas entre eux. Elle se désactive dans l'administration de la box ou du point d'accès, quand on y a accès ;
 - tester depuis le PC hôte lui-même, avec l'adresse locale (`http://localhost:5000/diagnostic/`) : si la page fonctionne sur le PC mais pas sur les téléphones, le problème vient du réseau ou du pare-feu (voir plus haut), pas du serveur ;
 - en dernier recours, se replier sur un partage de connexion ou un routeur de voyage (voir E22).
+
+## Raspberry Pi
+
+Le Pi héberge seul la soirée : il démarre le serveur à la mise sous tension, sans clavier ni écran. Cible minimale : Raspberry Pi 3 Model B (1 Go), sous **Raspberry Pi OS Lite 64 bits**. Les Pi 1, 2 et Zero de première génération, comme les systèmes 32 bits, ne sont pas pris en charge. Rien n'est construit sur le Pi : ni SDK .NET ni Node.js.
+
+### Préparer la carte SD
+
+1. Dans [Raspberry Pi Imager](https://www.raspberrypi.com/software/), choisir le modèle, puis *Raspberry Pi OS (other)* > **Raspberry Pi OS Lite (64-bit)**.
+2. Dans les réglages de personnalisation : nom d'hôte (par exemple `partygame`), nom d'utilisateur et mot de passe, Wi-Fi du domicile, et, dans l'onglet *Services*, **activer SSH**.
+3. Démarrer le Pi, puis s'y connecter depuis le PC : `ssh <utilisateur>@partygame.local` (ou son adresse IP, visible dans l'interface de la box).
+
+Le pare-feu n'est pas activé par défaut sur Raspberry Pi OS : aucun port à ouvrir.
+
+### Installer
+
+Sur le PC, depuis la racine du dépôt :
+
+```powershell
+.\scripts\publish-pi.ps1
+```
+
+Le script fait les mêmes vérifications que `start.ps1` et construit le front si besoin, publie le serveur pour `linux-arm64` en mode autonome, puis produit `artifacts\partygame-linux-arm64-<date>-<commit>.tar.gz` (environ 50 Mo) : serveur, front, packs d'exemple et script d'installation. Le suffixe `-modifie` signale une archive faite avec des modifications non commitées.
+
+Copier l'archive sur le Pi, l'extraire et lancer l'installation :
+
+```powershell
+scp artifacts\partygame-linux-arm64-<version>.tar.gz <utilisateur>@partygame.local:
+ssh -t <utilisateur>@partygame.local "tar xzf partygame-linux-arm64-<version>.tar.gz && cd partygame-linux-arm64-<version> && sudo ./install.sh"
+```
+
+`install.sh` vérifie d'abord le système (64 bits), le modèle et l'archive, et s'arrête avant toute modification si l'un d'eux ne convient pas. Il installe ensuite ICU si elle manque (le Pi doit alors avoir accès à Internet), crée le compte système `partygame`, copie le serveur dans `/opt/partygame`, puis active et démarre le service `partygame`. Il se termine par les adresses de l'écran TV et de la console GM.
+
+Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le relance en 2 secondes s'il s'arrête brutalement : la reprise de partie est alors proposée au GM. Vérification depuis un téléphone du même réseau : `http://<ip-du-pi>:5000/health` répond `Healthy`.
+
+| Emplacement | Contenu |
+|---|---|
+| `/opt/partygame` | Serveur et front, remplacés à chaque mise à jour |
+| `/opt/partygame/packs` | Packs ; ceux d'exemple sont ajoutés s'ils manquent, jamais écrasés |
+| `/opt/partygame/data` | Partie en cours |
+| `/opt/partygame/logs` | Fichiers de logs |
+| `/etc/partygame/partygame.env` | Réglages locaux |
+
+### Mettre à jour
+
+Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, mais `data/`, `packs/`, `logs/` et `partygame.env` sont conservés. Une partie en cours est donc proposée à la reprise après la mise à jour.
+
+### Réglages
+
+Les réglages locaux (port, adresse annoncée, dossier des packs, fenêtre d'arbitrage du buzzer) se changent dans un seul fichier, commenté :
+
+```bash
+sudo nano /etc/partygame/partygame.env
+sudo systemctl restart partygame
+```
+
+Un réglage `Section:Nom` de ce guide s'y écrit `Section__Nom=valeur`, par exemple `Network__Port=5001`.
+
+### Journal et code GM
+
+```bash
+systemctl status partygame          # état du service
+journalctl -u partygame -n 50       # dernières lignes du journal
+```
+
+Pour ménager la carte SD, le journal de systemd ne reçoit que les avertissements et les erreurs ; le détail est dans les fichiers de `/opt/partygame/logs`. La bannière n'y est pas écrite, puisqu'elle contient le code GM : il sera affiché sur l'écran TV du kiosque (US-E21-03). D'ici là, pour le lire, lancer le serveur à la main dans la session SSH :
+
+```bash
+sudo systemctl stop partygame
+sudo -u partygame /opt/partygame/PartyGame.Server   # Ctrl+C pour l'arrêter
+sudo systemctl start partygame
+```
