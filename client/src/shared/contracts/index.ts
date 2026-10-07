@@ -66,6 +66,7 @@ export type * from './IncidentList';
 export type * from './JoinRefusal';
 export type * from './JoinRequest';
 export type * from './JoinResult';
+export type * from './KioskGameMasterCode';
 export type * from './NetworkCheckResult';
 export type * from './NetworkDiagnostic';
 export type * from './NetworkDiagnosticReport';

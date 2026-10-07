@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.Connections;
@@ -30,6 +31,7 @@ namespace PartyGame.Server.Hubs;
 /// </remarks>
 internal sealed class GameHub(
     GameMasterCode gameMasterCode,
+    IOptions<GameMasterOptions> gameMasterOptions,
     GameLoop game,
     Snapshots snapshots,
     IGameInputWriter inputs,
@@ -203,7 +205,8 @@ internal sealed class GameHub(
 
     /// <summary>
     /// Gives the connection the role it claims, puts it in the group of that role, and sends it the current snapshot of
-    /// that role, and to the game master the incidents of the server as well. Announcing again replaces the previous role, even when the new announcement is refused. A malformed
+    /// that role, and to the game master the incidents of the server as well; to the TV screen of the kiosk, the code of the
+    /// game master, when the operator enabled it. Announcing again replaces the previous role, even when the new announcement is refused. A malformed
     /// message changes nothing.
     /// </summary>
     /// <param name="message">An <see cref="Announcement"/>.</param>
@@ -241,6 +244,10 @@ internal sealed class GameHub(
         {
             networkHealth.DisplayConnected(Transport(), ReportedRoundTrip());
             await Clients.Caller.ReceiveDisplaySnapshot(snapshots.ForDisplay(state)).ConfigureAwait(false);
+            if (gameMasterOptions.Value.ShowCodeOnLocalDisplay && IsFromThisMachine(Context.GetHttpContext()))
+            {
+                await Clients.Caller.ReceiveGameMasterCode(new KioskGameMasterCode(gameMasterCode.Reveal())).ConfigureAwait(false);
+            }
         }
         else
         {
@@ -1224,6 +1231,17 @@ internal sealed class GameHub(
     private static JoinResult Refused(JoinRefusal refusal) => new(refusal, PlayerId: null, Token: null);
 
     private static bool IsPending(GameState state) => state.Phase == GamePhase.ResumePending;
+
+    /// <summary>
+    /// Whether the connection comes from the machine of the server, such as the kiosk of the Pi, without any proxy: a proxy
+    /// on the machine, such as the one of Vite, would make every device it relays look local (ADR 0006). The headers of a
+    /// proxy are never trusted otherwise.
+    /// </summary>
+    private static bool IsFromThisMachine(HttpContext? http) =>
+        http?.Connection.RemoteIpAddress is { } address
+        && IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address)
+        && !http.Request.Headers.ContainsKey("X-Forwarded-For")
+        && !http.Request.Headers.ContainsKey("Forwarded");
 
     /// <summary>
     /// The round in progress, or <see langword="null"/> outside a round: between two rounds, the last round played is over.

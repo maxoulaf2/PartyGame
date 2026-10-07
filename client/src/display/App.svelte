@@ -75,6 +75,9 @@
     // While paused, the countdowns of the round stand still with the time they had left.
     const roundClock = $derived(pausedClock(clock, paused));
 
+    // Sent by the server to the kiosk of the Pi alone, where nobody sees its console (ADR 0006).
+    let gameMasterCode = $state<string | null>(null);
+
     // Null until the browser tells: no button flashes on a screen whose audio plays already.
     let audioUnlocked = $state<boolean | null>(null);
     const announceAudio = () => {
@@ -104,6 +107,9 @@
         const stopRoundTrips = reportRoundTrips(connection, clock);
         const stopBuild = watchBuild(connection);
         const stopErrors = connectErrorReporting(connection, game);
+        const stopCode = connection.on('ReceiveGameMasterCode', ({ code }) => {
+            gameMasterCode = code;
+        });
         // Told again at every announcement: a restarted server forgets it.
         const disconnect = connectDisplay(game, connection, announceAudio);
         void checkAudio();
@@ -113,6 +119,7 @@
             stopRoundTrips();
             stopBuild();
             stopErrors();
+            stopCode();
             disconnect();
         };
     });
@@ -215,6 +222,10 @@
 
 <ConnectionIndicator {status} tv />
 
+{#if gameMasterCode}
+    <p class="game-master-code">{fill(fr.display.gameMasterCode, { code: gameMasterCode })}</p>
+{/if}
+
 <style>
     /* Every screen fills the TV screen, and its zoom in or out stays within it. */
     .screens {
@@ -264,6 +275,20 @@
         color: var(--color-ink);
         font-size: 8rem;
         font-weight: 800;
+    }
+
+    /* Small and plain, so as not to draw the eye, but at 7:1 on the background; within the 5%
+       margin TVs may crop, over every screen. */
+    .game-master-code {
+        position: fixed;
+        right: 5vw;
+        bottom: 5vh;
+        z-index: 1;
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: 1.5rem;
+        font-weight: 600;
+        pointer-events: none;
     }
 
     /* Above the QR code of the lobby, within the 5% margin TVs may crop. */

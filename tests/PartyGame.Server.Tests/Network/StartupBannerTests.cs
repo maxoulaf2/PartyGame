@@ -83,7 +83,7 @@ public sealed class StartupBannerTests
     {
         var banner = StartupBanner.Format(AddressSelector.Select([Wifi("192.168.1.42")], configured: null), port: 5000, _generatedCode, _packs);
 
-        Assert.Contains($"Code game master    : {_generatedCode.RevealForBanner()}{Environment.NewLine}", banner, StringComparison.Ordinal);
+        Assert.Contains($"Code game master    : {_generatedCode.Reveal()}{Environment.NewLine}", banner, StringComparison.Ordinal);
     }
 
     [Fact]

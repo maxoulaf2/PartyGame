@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -23,11 +24,16 @@ internal static class HubClients
     /// Registers handlers before the connection starts, for the messages the hub sends as soon as it is established.
     /// </param>
     /// <param name="userAgent">The user agent of the browser the connection stands for, if any.</param>
+    /// <param name="configureRequest">
+    /// Changes the request of the WebSocket as the server sees it, such as the address it comes from, which the test server
+    /// leaves unknown.
+    /// </param>
     public static async Task<HubConnection> ConnectAsync(
         WebApplicationFactory<Program> factory,
         string path = "/hub/game",
         Action<HubConnection>? beforeStart = null,
-        string? userAgent = null)
+        string? userAgent = null,
+        Action<HttpRequest>? configureRequest = null)
     {
         var server = factory.Server;
         var connection = new HubConnectionBuilder()
@@ -38,10 +44,15 @@ internal static class HubClients
                 options.WebSocketFactory = async (context, cancellationToken) =>
                 {
                     var client = server.CreateWebSocketClient();
-                    if (userAgent is not null)
+                    client.ConfigureRequest = request =>
                     {
-                        client.ConfigureRequest = request => request.Headers.UserAgent = userAgent;
-                    }
+                        if (userAgent is not null)
+                        {
+                            request.Headers.UserAgent = userAgent;
+                        }
+
+                        configureRequest?.Invoke(request);
+                    };
 
                     return await client.ConnectAsync(context.Uri, cancellationToken).ConfigureAwait(false);
                 };

@@ -126,6 +126,8 @@ export const fr = {
         scanToJoin: 'Scannez pour rejoindre la partie',
         typeAddress: 'ou ouvrez cette adresse :',
         qrCodeLabel: 'QR code pour rejoindre la partie',
+        // Shown in a corner by the TV screen of the kiosk on the Pi alone (ADR 0006).
+        gameMasterCode: 'Code GM : {code}',
         // Shown instead of the QR code when the server knows no address phones can reach.
         joinUnavailable: 'Préparation de la connexion des joueurs…',
         playersJoined: {

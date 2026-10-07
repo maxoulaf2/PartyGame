@@ -295,6 +295,7 @@ Le script installe en plus `cage` (un affichage qui ne montre qu'une application
 - **Plantage :** si Chromium se ferme ou plante, systemd le relance en 2 secondes, sur l'écran courant de la partie. Le profil du navigateur est neuf à chaque lancement et reste en mémoire : ni restauration de session ni écriture sur la carte SD.
 - **Veille :** `cage` n'a pas d'économiseur d'écran ; l'écran ne se met pas en veille.
 - **Réseau :** Chromium est lancé sans mises à jour, synchronisation, traduction, suggestions ni rapports de plantage : il ne contacte que le serveur local.
+- **Code GM :** affiché en petit dans le coin inférieur droit, sur tous les écrans de la partie, et renouvelé à chaque redémarrage du serveur. Seul l'écran TV ouvert sur le Pi lui-même le reçoit, jamais un écran TV ouvert depuis un autre appareil ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)). Quiconque regarde la TV peut le lire : à réserver aux soirées entre amis. Pour le masquer, `GameMaster__ShowCodeOnLocalDisplay=false` dans `partygame.env`, puis `sudo systemctl restart partygame`.
 - **Accélération graphique :** en cas d'artefacts à l'image, ajouter `KIOSK_CHROMIUM_FLAGS=--disable-gpu` dans `partygame.env`.
 
 Après un changement de `partygame.env` : `sudo systemctl restart partygame-kiosk`. Journal : `journalctl -u partygame-kiosk -n 50`. Pour retirer le kiosque : `sudo systemctl disable --now partygame-kiosk && sudo rm /etc/systemd/system/partygame-kiosk.service && sudo systemctl enable --now getty@tty1`.
@@ -329,7 +330,7 @@ systemctl status partygame          # état du service
 journalctl -u partygame -n 50       # dernières lignes du journal
 ```
 
-Pour ménager la carte SD, le journal de systemd ne reçoit que les avertissements et les erreurs ; le détail est dans les fichiers de `/opt/partygame/logs`. La bannière n'y est pas écrite, puisqu'elle contient le code GM : il sera affiché sur l'écran TV du kiosque (US-E21-03). D'ici là, pour le lire, lancer le serveur à la main dans la session SSH :
+Pour ménager la carte SD, le journal de systemd ne reçoit que les avertissements et les erreurs ; le détail est dans les fichiers de `/opt/partygame/logs`. La bannière n'y est pas écrite, puisqu'elle contient le code GM : il est affiché sur l'écran TV du kiosque (voir « Écran TV en kiosque »). Sans kiosque, ou si l'écran TV est ouvert sur un autre appareil, lancer le serveur à la main dans la session SSH pour le lire :
 
 ```bash
 sudo systemctl stop partygame
