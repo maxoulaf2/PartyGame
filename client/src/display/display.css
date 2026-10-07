@@ -25,3 +25,9 @@
         transform: scale(0.96);
     }
 }
+
+/* The kiosk of the Pi has no mouse, but its compositor still draws a cursor in the middle of the screen. */
+:root.kiosk,
+:root.kiosk * {
+    cursor: none !important;
+}
