@@ -54,4 +54,8 @@ flags=(
 # Extra flags from partygame.env, for example --disable-gpu if the GPU draws artefacts.
 read -ra extra <<<"${KIOSK_CHROMIUM_FLAGS:-}"
 
-exec cage -- "$browser" "${flags[@]}" "${extra[@]}" "$url/display/"
+# The interface of Chromium in French: it never offers to translate the French pages.
+export LANGUAGE=fr
+
+# ?kiosk hides the mouse cursor on the TV screen.
+exec cage -- "$browser" "${flags[@]}" "${extra[@]}" "$url/display/?kiosk"
