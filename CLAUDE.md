@@ -122,7 +122,8 @@ npm run e2e        # Playwright sur le build : iPhone (WebKit), Pixel (Chromium)
 dotnet run --project tools/PartyGame.Bots -- --url http://192.168.1.10:5000 --count 10
                    # --behavior random|fast|slow|silent|flaky, ou un mélange : random:6,flaky:2,silent:2
                    # --gm-code 123456 : un bot GM mène la partie seul (--pack <id> choisit le pack, sinon le premier valide)
-                   # résumé toutes les 5 s (connectés, intentions envoyées et rejetées, reconnexions, délai de diffusion)
+                   # résumé toutes les 5 s (connectés, intentions envoyées et rejetées, reconnexions, délai de diffusion,
+                   # buzzers arbitrés et ceux gagnés par un buzz plus tardif que celui d'un bot fast)
 
 # Publication pour Raspberry Pi (PowerShell, sur le PC) : build du front via start.ps1 -BuildOnly, dotnet publish linux-arm64
 # autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, packs/, install.sh, kiosk.sh)

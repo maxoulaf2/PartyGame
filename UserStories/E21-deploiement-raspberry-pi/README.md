@@ -21,7 +21,7 @@ Le Pi disponible est un **Raspberry Pi 3 Model B v1.2** : 4 cœurs Cortex-A53 à
 | [US-E21-01](US-E21-01-publication-et-installation.md) | Publication et installation sur le Pi | Terminée | — |
 | [US-E21-02](US-E21-02-ecran-tv-en-kiosque.md) | Écran TV en kiosque sur le Pi | Terminée | US-E21-01 |
 | [US-E21-03](US-E21-03-code-gm-sur-le-kiosque.md) | Code GM affiché sur l'écran TV du kiosque | Terminée | US-E21-02 |
-| [US-E21-04](US-E21-04-test-de-charge.md) | Test de charge avec 20 bots sur le Pi | À faire | US-E21-02 |
+| [US-E21-04](US-E21-04-test-de-charge.md) | Test de charge avec 20 bots sur le Pi | En cours | US-E21-02 |
 
 ## Décisions
 
