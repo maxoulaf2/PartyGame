@@ -18,6 +18,9 @@
 .PARAMETER Rebuild
     Reconstruit le front même s'il semble à jour.
 
+.PARAMETER BuildOnly
+    S'arrête après le build du front, sans lancer le serveur (utilisé par publish-pi.ps1).
+
 .EXAMPLE
     .\scripts\start.ps1
     .\scripts\start.ps1 -Port 5001 -GameMasterCode 123456
@@ -30,7 +33,9 @@ param(
     [ValidatePattern('^\d{6}$')]
     [string] $GameMasterCode,
 
-    [switch] $Rebuild
+    [switch] $Rebuild,
+
+    [switch] $BuildOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -158,6 +163,10 @@ try {
             Pop-Location
         }
         Set-Content -Path $buildStamp -Value $hash -Encoding ASCII
+    }
+
+    if ($BuildOnly) {
+        exit 0
     }
 
     # --- Network ------------------------------------------------------------------------------

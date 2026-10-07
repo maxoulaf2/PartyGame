@@ -55,12 +55,17 @@ try
     var packs = app.LoadPacks();
     app.PrepareDataDirectory();
     var game = app.LoadGame();
-    app.Lifetime.ApplicationStarted.Register(() => Console.Out.Write(StartupBanner.Format(
-        app.Services.GetRequiredService<AddressSelection>(),
-        app.Services.GetRequiredService<IOptions<NetworkOptions>>().Value.Port,
-        app.Services.GetRequiredService<GameMasterCode>(),
-        packs,
-        game.State.Phase == GamePhase.ResumePending)));
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var selection = app.Services.GetRequiredService<AddressSelection>();
+        var port = app.Services.GetRequiredService<IOptions<NetworkOptions>>().Value.Port;
+        var host = selection.Address?.ToString() ?? "localhost";
+        app.Logger.ServerReady(host, port);
+        if (!ServerLogging.ConsoleIsJournal)
+        {
+            Console.Out.Write(StartupBanner.Format(selection, port, app.Services.GetRequiredService<GameMasterCode>(), packs, game.State.Phase == GamePhase.ResumePending));
+        }
+    });
 
     app.Run();
     return 0;

@@ -43,6 +43,30 @@ public sealed partial class GameMasterStartupTests : IDisposable
         AssertNotInLogFiles("482913");
     }
 
+    [Fact]
+    public async Task Startup_OutputToSystemdJournal_WritesNeitherBannerNorInformationToConsole()
+    {
+        var port = ServerProcess.GetFreePort();
+        var environment = ServerEnvironment(port);
+        environment["GameMaster__Code"] = "482913";
+        environment["JOURNAL_STREAM"] = "8:12345";
+        using var server = ServerProcess.Start(environment);
+        using var client = new HttpClient();
+
+        using var response = await server.WaitForResponseAsync(client, new Uri($"http://localhost:{port}/health"), _startupTimeout);
+        var deadline = DateTime.UtcNow + _startupTimeout;
+        while (!_logs.ReadAllLogs().Contains("PartyGame ready", StringComparison.Ordinal) && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Contains($"\"Port\":{port}", _logs.ReadAllLogs(), StringComparison.Ordinal);
+        Assert.DoesNotContain("482913", server.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("PartyGame est prêt", server.Output, StringComparison.Ordinal);
+        Assert.DoesNotContain("PartyGame ready", server.Output, StringComparison.Ordinal);
+        AssertNotInLogFiles("482913");
+    }
+
     [Theory]
     [InlineData("12345")]
     [InlineData("abcdef")]

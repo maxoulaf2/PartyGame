@@ -11,6 +11,13 @@ internal static class ServerLogging
 {
     public const string FileNamePattern = "partygame-.log";
 
+    /// <summary>
+    /// Whether the standard output goes to the systemd journal, as for the service on the Raspberry Pi. The journal
+    /// is a log, kept on the SD card: it gets neither the banner, which holds the game master code, nor the
+    /// Information events that the log files already keep.
+    /// </summary>
+    public static bool ConsoleIsJournal => Environment.GetEnvironmentVariable("JOURNAL_STREAM") is not null;
+
     public static Logger CreateLogger(IConfiguration configuration, bool console = true)
     {
         var options = configuration.GetSection(LogFileOptions.SectionName).Get<LogFileOptions>() ?? new LogFileOptions();
@@ -24,7 +31,9 @@ internal static class ServerLogging
             .Filter.ByExcluding(IsPortInUseStackTrace);
         if (console)
         {
-            logger.WriteTo.Console(formatProvider: CultureInfo.InvariantCulture);
+            logger.WriteTo.Console(
+                formatProvider: CultureInfo.InvariantCulture,
+                restrictedToMinimumLevel: ConsoleIsJournal ? LogEventLevel.Warning : LogEventLevel.Verbose);
         }
 
         return logger
