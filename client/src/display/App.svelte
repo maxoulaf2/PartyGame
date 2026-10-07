@@ -4,7 +4,7 @@
     import ConnectionIndicator from '../shared/components/ConnectionIndicator.svelte';
     import ViewBoundary from '../shared/components/ViewBoundary.svelte';
     import WaitingScreen from '../shared/components/WaitingScreen.svelte';
-    import type { DisplaySnapshot } from '../shared/contracts';
+    import type { DisplayRoundView, DisplaySnapshot } from '../shared/contracts';
     import { watchBuild } from '../shared/connection/buildCheck';
     import { ClockSync } from '../shared/connection/clockSync.svelte';
     import { ConnectionStatus } from '../shared/connection/connectionStatus.svelte';
@@ -19,7 +19,7 @@
     import { SnapshotStore } from '../shared/connection/snapshotStore.svelte';
     import { fill } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
-    import { selectGameScreen } from '../shared/gameScreen';
+    import { selectGameScreen, type GameScreen } from '../shared/gameScreen';
     import { pausedClock } from '../shared/pausedClock';
     import { findDisplayView } from '../modes/registry';
     import { AmbientSound } from './ambientSound';
@@ -37,13 +37,15 @@
     // The TV screen has nothing to wait for but its snapshot, marked stale while disconnected.
     const status = new ConnectionStatus(() => game.fresh);
 
-    const screen = $derived(game.current && selectGameScreen(game.current, findDisplayView));
+    type DisplayScreen = GameScreen<
+        DisplayRoundView,
+        NonNullable<ReturnType<typeof findDisplayView>>
+    >;
+    const screen: DisplayScreen | null = $derived(
+        game.current && selectGameScreen(game.current, findDisplayView),
+    );
     // A pack the game master previews from the lobby, shown by the view of its mode as in a game.
     const preview = $derived(screen?.kind === 'lobby' ? (game.current?.preview ?? null) : null);
-    const PreviewView = $derived(preview && findDisplayView(preview.view));
-    // Outside a round and the rankings, the lobby stays on screen with what is going on: its QR code
-    // still lets late arrivals join, since registration stays open.
-    const notice = $derived(screen?.kind === 'waiting' ? fr.display.inProgress : null);
     // The lobby shows the QR code already, as does the screen it shows while waiting.
     const joinCodeAddress = $derived(
         game.current?.joinCodeShown &&
@@ -126,18 +128,23 @@
     <!-- The screen going out fades away over the one coming in, stacked in the same place: never
          an empty screen between them. Going out, a screen keeps what it showed. -->
     <div class="screens">
-        {#key screenKey}
+        <!-- Keyed by the screen: the one going out keeps its last value, never reading the next one. -->
+        {#each [{ key: screenKey, snapshot: game.current, screen, preview }] as shown (shown.key)}
             <div class="screen" in:screenIn out:screenOut>
-                {@render current()}
+                {@render current(shown.snapshot, shown.screen, shown.preview)}
             </div>
-        {/key}
+        {/each}
     </div>
 </ViewBoundary>
 
-{#snippet current()}
+{#snippet current(
+    snapshot: DisplaySnapshot | null,
+    screen: DisplayScreen | null,
+    preview: DisplaySnapshot['preview'],
+)}
     {#if screen?.kind === 'round'}
         {@const ModeView = screen.component}
-        <ViewBoundary shown={game.current} fallback={continuing}>
+        <ViewBoundary shown={snapshot} fallback={continuing}>
             <ModeView
                 view={screen.view}
                 round={screen.round}
@@ -146,7 +153,8 @@
             />
         </ViewBoundary>
     {:else if preview}
-        <ViewBoundary shown={game.current} fallback={continuing}>
+        {@const PreviewView = findDisplayView(preview.view)}
+        <ViewBoundary shown={snapshot} fallback={continuing}>
             {#if PreviewView}
                 <PreviewView
                     view={preview.view}
@@ -168,19 +176,20 @@
         </p>
     {:else if screen?.kind === 'roundIntro'}
         <RoundIntroScreen round={screen.round} />
-    {:else if game.current && screen?.kind === 'betweenRounds'}
-        <RankingScreen snapshot={game.current} round={screen.round} />
-    {:else if game.current && screen?.kind === 'finished'}
-        <FinalRankingScreen
-            ranking={game.current.ranking}
-            finishedAt={game.current.finishedAt}
-            {clock}
-        />
-    {:else if game.current?.phase === 'ResumePending'}
+    {:else if snapshot && screen?.kind === 'betweenRounds'}
+        <RankingScreen {snapshot} round={screen.round} />
+    {:else if snapshot && screen?.kind === 'finished'}
+        <FinalRankingScreen ranking={snapshot.ranking} finishedAt={snapshot.finishedAt} {clock} />
+    {:else if snapshot?.phase === 'ResumePending'}
         <!-- Restarted, the server waits for the game master: the game comes back as it was. -->
         <WaitingScreen title={fr.app.name} message={fr.display.resumePending} />
-    {:else if game.current}
-        <LobbyScreen snapshot={game.current} {notice} />
+    {:else if snapshot}
+        <!-- Outside a round and the rankings, the lobby stays on screen with what is going on: its
+             QR code still lets late arrivals join, since registration stays open. -->
+        <LobbyScreen
+            {snapshot}
+            notice={screen?.kind === 'waiting' ? fr.display.inProgress : null}
+        />
     {:else}
         <!-- Until the server first answers, the TV screen waits neutrally. -->
         <WaitingScreen title={fr.app.name} message={fr.display.waiting} />
