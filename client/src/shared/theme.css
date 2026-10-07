@@ -43,9 +43,9 @@
 
     /* The choices of a question, by letter: a color and a shape (a clip-path) each, so that
        no choice is ever told apart by its color alone. */
-    --choice-a-color: #ff5a6e;
+    --choice-a-color: #ff7f8e;
     --choice-a-shape: polygon(50% 4%, 100% 96%, 0% 96%);
-    --choice-b-color: #4ba3ff;
+    --choice-b-color: #62b0ff;
     --choice-b-shape: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
     --choice-c-color: #ffb224;
     --choice-c-shape: circle(50%);

@@ -154,7 +154,8 @@ test('/display/ shows players as they join, then dims those who leave', async ({
     const left = playerList(page).locator('li', { hasText: nicknames[0] });
     await expect(left).toContainText(fr.display.disconnected);
     await expect(left.locator('svg')).toBeVisible();
-    expect(Number(await left.evaluate((item) => getComputedStyle(item).opacity))).toBeLessThan(1);
+    // Dashed rather than faded, which would fall short of the contrast of the TV screen.
+    await expect(left).toHaveCSS('border-top-style', 'dashed');
 
     await Promise.all(phones.slice(1).map((phone) => phone.context().close()));
 });
@@ -988,15 +989,16 @@ test('/display/ reveals the correct answer, who chose each choice, and who did n
 
     await page.goto('/display/');
 
-    // The correct choice is told by an icon and a label, the others are dimmed.
+    // The correct choice is told by an icon and a label, the others stay on a duller sticker.
     const choices = page.getByRole('list', { name: fr.modes.quiz.choicesLabel });
     const correct = choices.locator(':scope > li', { hasText: 'Canberra' });
     await expect(correct.getByText(fr.modes.quiz.correct)).toBeVisible();
     await expect(page.getByText(fr.modes.quiz.correct)).toHaveCount(1);
-    const opacities = await choices
-        .locator(':scope > li .choice')
-        .evaluateAll((items) => items.map((item) => Number(getComputedStyle(item).opacity)));
-    expect(opacities).toEqual([0.6, 1, 0.6, 0.6]);
+    const [wrong, right, ...others] = await choices
+        .locator(':scope > li')
+        .evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundColor));
+    expect(right).not.toBe(wrong);
+    expect(others).toEqual([wrong, wrong]);
     // Under each choice, how many chose it and who, in order of arrival.
     await expect(choicePlayers(page, 'B').getByRole('listitem')).toHaveText(['Zoé', 'Noé']);
     await expect(choicePlayers(page, 'A').getByRole('listitem')).toHaveText(['Max']);

@@ -23,7 +23,8 @@
         gap: 6px;
         margin: 0;
         color: var(--color-ink);
-        font-size: 76px;
+        /* Within the screen, even with the text of the phone enlarged. */
+        font-size: min(76px, 19.5vw);
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.03em;

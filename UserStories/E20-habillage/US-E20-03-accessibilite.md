@@ -1,6 +1,6 @@
 ### US-E20-03 — Vérification de l'accessibilité
 
-**Statut :** À faire
+**Statut :** Terminée
 
 **En tant que** joueur daltonien, malvoyant ou assis au fond de la pièce
 **je veux** que chaque information soit lisible et compréhensible sans dépendre de la couleur

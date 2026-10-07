@@ -90,6 +90,15 @@
         margin: 0;
     }
 
+    /* Yellow on the violet ground falls short of 7:1 from the back of the room: on an ink pill. */
+    .round,
+    .listen,
+    .answer {
+        padding: 0.1em 0.5em;
+        border-radius: 999px;
+        background: var(--color-ink);
+    }
+
     .round {
         color: var(--color-accent);
         overflow-wrap: anywhere;
@@ -116,7 +125,8 @@
     }
 
     .listen {
-        margin-top: 2vh;
+        width: fit-content;
+        margin: 2vh auto 0;
         color: var(--color-accent);
         font-size: 3rem;
     }
@@ -144,6 +154,7 @@
     }
 
     .answer {
+        align-self: center;
         color: var(--color-accent);
         font-size: 4.5rem;
         font-weight: 800;

@@ -13,10 +13,10 @@
 }
 
 :root {
-    --color-bg: #6a3df5;
+    --color-bg: #4a22cc;
     --color-surface: #fff6e5;
     --color-text: #fff6e5;
-    --color-text-muted: #e2d9ff;
+    --color-text-muted: #ebe4ff;
     --color-accent: #ffc531;
     --color-ink: #1b1530;
     --color-on-surface: var(--color-ink);
@@ -25,19 +25,19 @@
 
     /* The colors of the stickers, all light enough for ink. The four first are those of the
        choices, which also flood a phone with its verdict. */
-    --color-pink: #ff5a6e;
-    --color-blue: #4ba3ff;
+    --color-pink: #ff7f8e;
+    --color-blue: #62b0ff;
     --color-orange: #ffb224;
     --color-green: #3ccf8e;
     --color-lilac: #c3aaff;
     --color-rose: #ff8fb3;
     /* What fades behind: the wrong choices of a reveal, the empty part of a countdown. */
-    --color-violet-light: #8f6cff;
+    --color-violet-light: #b096ff;
     --color-night: #2d2152;
     /* The rank of a player off the podium, on cream. */
     --color-sand: #e9e0cc;
     /* The label of the correct choice, on cream. */
-    --color-correct-text: #1a7a50;
+    --color-correct-text: #0f5c38;
 
     /* The outline of every sticker, thicker on the TV screen. */
     --sticker-line: 3px;
