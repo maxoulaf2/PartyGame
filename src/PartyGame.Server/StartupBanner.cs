@@ -47,7 +47,7 @@ internal static class StartupBanner
         Line(banner, "Écran TV", $"http://{host}:{port}/display/");
         Line(banner, "Game master", $"http://{host}:{port}/gm/");
         var codeOrigin = gameMasterCode.IsConfigured ? $" (imposé par {GameMasterOptions.CodeSetting})" : string.Empty;
-        Line(banner, "Code game master", gameMasterCode.RevealForBanner() + codeOrigin);
+        Line(banner, "Code game master", gameMasterCode.Reveal() + codeOrigin);
 
         var others = selection.OtherCandidates.ToList();
         if (others.Count > 0)

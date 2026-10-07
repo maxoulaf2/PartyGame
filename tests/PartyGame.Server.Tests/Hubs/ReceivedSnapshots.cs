@@ -25,6 +25,7 @@ internal sealed class ReceivedSnapshots : IDisposable
             Subscribe(connection, nameof(IGameClient.ReceivePlayerSnapshot)),
             Subscribe(connection, nameof(IGameClient.ReceiveIncidents)),
             Subscribe(connection, nameof(IGameClient.ReceiveNetworkHealth)),
+            Subscribe(connection, nameof(IGameClient.ReceiveGameMasterCode)),
         ];
     }
 
@@ -40,7 +41,7 @@ internal sealed class ReceivedSnapshots : IDisposable
         }
     }
 
-    /// <summary>Every snapshot and list of incidents received so far, as JSON.</summary>
+    /// <summary>Every snapshot, list of incidents and code of the game master received so far, as JSON.</summary>
     public IReadOnlyList<string> Messages
     {
         get
@@ -61,6 +62,8 @@ internal sealed class ReceivedSnapshots : IDisposable
     public IReadOnlyList<IncidentList> Incidents => Of<IncidentList>(nameof(IGameClient.ReceiveIncidents));
 
     public IReadOnlyList<NetworkHealth> NetworkHealth => Of<NetworkHealth>(nameof(IGameClient.ReceiveNetworkHealth));
+
+    public IReadOnlyList<KioskGameMasterCode> GameMasterCodes => Of<KioskGameMasterCode>(nameof(IGameClient.ReceiveGameMasterCode));
 
     public void Dispose()
     {

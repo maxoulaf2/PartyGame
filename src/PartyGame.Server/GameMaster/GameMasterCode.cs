@@ -6,7 +6,8 @@ namespace PartyGame.Server.GameMaster;
 
 /// <summary>
 /// The secret that lets the game master drive the game, since anybody on the network can open <c>/gm/</c>.
-/// It is checked here and never handed out: only the startup banner reveals it, on the console, out of the log files.
+/// It is checked here and never handed out but in two places: the startup banner, on the console, out of the log files;
+/// and the TV screen of the kiosk, connected from the server itself, when the operator enabled it (ADR 0006).
 /// </summary>
 internal sealed class GameMasterCode
 {
@@ -43,8 +44,10 @@ internal sealed class GameMasterCode
         return CryptographicOperations.FixedTimeEquals(_code, Encoding.UTF8.GetBytes(candidate.Trim()));
     }
 
-    /// <summary>The code itself, for the startup banner only.</summary>
-    public string RevealForBanner() => Encoding.ASCII.GetString(_code);
+    /// <summary>
+    /// The code itself, for its only two readers: the startup banner, and the TV screen of the kiosk. Never logged.
+    /// </summary>
+    public string Reveal() => Encoding.ASCII.GetString(_code);
 
     private static string Generate() =>
         RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", CultureInfo.InvariantCulture);

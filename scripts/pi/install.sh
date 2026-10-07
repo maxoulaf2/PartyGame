@@ -161,6 +161,9 @@ else
 #Buzzer__ArbitrationMilliseconds=250
 
 # Kiosque de l'écran TV (sudo ./install.sh --kiosk). Après un changement : sudo systemctl restart partygame-kiosk
+# Code GM affiché dans un coin de l'écran TV du kiosque (défaut : true avec --kiosk). Après un changement :
+#   sudo systemctl restart partygame
+#GameMaster__ShowCodeOnLocalDisplay=false
 # Flags de Chromium en plus, par exemple --disable-gpu si l'image présente des artefacts.
 #KIOSK_CHROMIUM_FLAGS=--disable-gpu
 # Carte son de l'écran TV (défaut : la première sortie HDMI ; liste : cat /proc/asound/cards).
@@ -186,6 +189,8 @@ Group=$account
 WorkingDirectory=$app_dir
 ExecStart=$app_dir/PartyGame.Server
 Environment=ASPNETCORE_ENVIRONMENT=Production
+# The kiosk shows the code of the game master, which nobody sees on the console of a Pi (ADR 0006).
+Environment=GameMaster__ShowCodeOnLocalDisplay=$kiosk
 EnvironmentFile=$env_file
 # The game is saved at each change and resumed after a restart (E11).
 Restart=always

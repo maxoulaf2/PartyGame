@@ -35,4 +35,10 @@ public interface IGameClient
     /// How the devices reach the server, sent to the game master alone, every few seconds and right after the announcement.
     /// </summary>
     Task ReceiveNetworkHealth(NetworkHealth health);
+
+    /// <summary>
+    /// The code of the game master, sent right after the announcement to the TV screen connected from the server itself
+    /// alone, when the operator enabled it.
+    /// </summary>
+    Task ReceiveGameMasterCode(KioskGameMasterCode code);
 }

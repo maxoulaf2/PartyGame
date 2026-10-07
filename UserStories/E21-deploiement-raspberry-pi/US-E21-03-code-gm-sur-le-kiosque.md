@@ -1,6 +1,6 @@
 ### US-E21-03 — Code GM affiché sur l'écran TV du kiosque
 
-**Statut :** À faire
+**Statut :** En cours (reste la vérification sur le Pi branché à une TV)
 
 **En tant que** game master
 **je veux** lire le code GM sur la TV branchée au Pi

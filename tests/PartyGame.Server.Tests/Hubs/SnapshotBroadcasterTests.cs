@@ -153,6 +153,8 @@ public sealed class SnapshotBroadcasterTests
 
             public Task ReceiveNetworkHealth(NetworkHealth health) => throw new NotSupportedException();
 
+            public Task ReceiveGameMasterCode(KioskGameMasterCode code) => throw new NotSupportedException();
+
             private Task Send()
             {
                 if (group == hub.FailingGroup)

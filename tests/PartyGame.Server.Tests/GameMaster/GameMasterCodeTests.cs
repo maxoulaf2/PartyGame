@@ -9,7 +9,7 @@ public sealed class GameMasterCodeTests
     {
         var code = GameMasterCode.Create(new GameMasterOptions());
 
-        Assert.Matches("^[0-9]{6}$", code.RevealForBanner());
+        Assert.Matches("^[0-9]{6}$", code.Reveal());
         Assert.False(code.IsConfigured);
     }
 
@@ -17,7 +17,7 @@ public sealed class GameMasterCodeTests
     public void Create_NoCodeConfigured_GeneratesADifferentCodeAtEachStart()
     {
         // Twenty draws all equal would happen by chance once in 10^114 runs.
-        var codes = Enumerable.Range(0, 20).Select(_ => GameMasterCode.Create(new GameMasterOptions()).RevealForBanner());
+        var codes = Enumerable.Range(0, 20).Select(_ => GameMasterCode.Create(new GameMasterOptions()).Reveal());
 
         Assert.True(codes.Distinct(StringComparer.Ordinal).Count() > 1);
     }
@@ -29,7 +29,7 @@ public sealed class GameMasterCodeTests
     {
         var code = GameMasterCode.Create(new GameMasterOptions { Code = configured });
 
-        Assert.Matches("^[0-9]{6}$", code.RevealForBanner());
+        Assert.Matches("^[0-9]{6}$", code.Reveal());
         Assert.False(code.IsConfigured);
     }
 
@@ -38,7 +38,7 @@ public sealed class GameMasterCodeTests
     {
         var code = GameMasterCode.Create(new GameMasterOptions { Code = " 012345 " });
 
-        Assert.Equal("012345", code.RevealForBanner());
+        Assert.Equal("012345", code.Reveal());
         Assert.True(code.IsConfigured);
     }
 
