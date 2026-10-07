@@ -1,6 +1,6 @@
 ### US-E21-01 — Publication et installation sur le Pi
 
-**Statut :** En cours
+**Statut :** Terminée
 
 **En tant que** opérateur
 **je veux** préparer une archive du serveur sur mon PC puis l'installer sur le Pi en une commande
