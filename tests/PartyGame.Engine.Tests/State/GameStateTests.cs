@@ -16,7 +16,7 @@ public sealed class GameStateTests
         var catalog = new PackCatalog(Games.PackDirectory, [Games.Pack, Games.ValidPack("autre", "Autre", Games.TwoRounds)]);
 
         // When
-        var state = GameState.Create(gameId, "192.168.1.42", Games.JoinAddressCandidates, catalog);
+        var state = GameState.Create(gameId, "192.168.1.42", Games.JoinAddressCandidates, catalog, new Random(42));
 
         // Then
         Assert.Equal(gameId, state.GameId);
@@ -41,7 +41,7 @@ public sealed class GameStateTests
         var catalog = new PackCatalog(Games.PackDirectory, [Games.InvalidPack("a-casse"), Games.Pack]);
 
         // When
-        var state = GameState.Create(new GameId(Guid.NewGuid()), "192.168.1.42", [], catalog);
+        var state = GameState.Create(new GameId(Guid.NewGuid()), "192.168.1.42", [], catalog, new Random(42));
 
         // Then
         Assert.Equal(Games.PackId, state.SelectedPackId);
@@ -55,7 +55,7 @@ public sealed class GameStateTests
         var catalog = new PackCatalog(Games.PackDirectory, [Games.InvalidPack("a-casse")]);
 
         // When
-        var state = GameState.Create(new GameId(Guid.NewGuid()), "192.168.1.42", [], catalog);
+        var state = GameState.Create(new GameId(Guid.NewGuid()), "192.168.1.42", [], catalog, new Random(42));
 
         // Then
         Assert.Null(state.SelectedPackId);

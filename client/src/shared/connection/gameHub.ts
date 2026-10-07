@@ -33,6 +33,7 @@ import type {
     SelectPackRequest,
     SelectPackResult,
     ShowJoinCodeRequest,
+    SetAmbientSoundRequest,
     ShowPreviewStepRequest,
     SkipRoundRequest,
     StartPreviewRequest,
@@ -74,6 +75,7 @@ export interface GameHubMethods {
     SkipRound: { args: [request: SkipRoundRequest]; result: null };
     ReturnToLobby: { args: [request: ReturnToLobbyRequest]; result: null };
     ShowJoinCode: { args: [request: ShowJoinCodeRequest]; result: null };
+    SetAmbientSound: { args: [request: SetAmbientSoundRequest]; result: null };
     PauseGame: { args: [request: PauseGameRequest]; result: null };
     AdjustScore: { args: [request: AdjustScoreRequest]; result: null };
     ReorderRounds: { args: [request: ReorderRoundsRequest]; result: null };

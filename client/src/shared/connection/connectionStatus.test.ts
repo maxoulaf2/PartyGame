@@ -21,6 +21,7 @@ function snapshot(version: number): DisplaySnapshot {
         preview: null,
         finishedAt: null,
         pausedAt: null,
+        sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
     };
 }
 

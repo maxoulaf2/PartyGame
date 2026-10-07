@@ -54,12 +54,13 @@ internal static class GameLoopExtensions
             var saved = services.GetRequiredService<SavedGameLoader>().Load();
             return new GameLoop(
                 saved is null
-                    ? GameState.Create(gameId, address, candidates, catalog)
+                    ? GameState.Create(gameId, address, candidates, catalog, Random.Shared)
                     : GameState.CreateResumePending(
                         gameId,
                         address,
                         candidates,
                         catalog,
+                        Random.Shared,
                         new PendingGame(saved.Game, saved.SavedAt, PackMediaFiles.Missing(saved.Game, services.GetRequiredService<IOptions<PersistenceOptions>>().Value.FullPackCacheDirectory))),
                 Random.Shared.Next(),
                 services.GetRequiredService<GameInputQueue>(),

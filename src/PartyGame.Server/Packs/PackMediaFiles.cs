@@ -98,13 +98,14 @@ internal sealed class PackMediaFiles(GameLoop game, IOptions<PersistenceOptions>
     /// <returns>The path, or <see langword="null"/> when the game has no media file with this identifier.</returns>
     internal static string? Find(GameState state, MediaId id, string cacheDirectory)
     {
-        var (packId, files) = state switch
+        // In the lobby, the media files of the game are the music of the pack chosen, which plays during a preview as well.
+        var (packId, media) = state switch
         {
-            { Pack: not null, SelectedPackId: { } selected } => (selected, state.Media),
-            { Preview: { } preview } => (preview.PackId, preview.Media),
-            _ => (null, PackMedia.Empty),
+            { SelectedPackId: { } selected } when state.Media.Find(id) is { } found => ((string?)selected, (MediaPath?)found),
+            { Preview: { } preview } when preview.Media.Find(id) is { } found => (preview.PackId, found),
+            _ => ((string?)null, (MediaPath?)null),
         };
-        if (packId is null || files.Find(id) is not { } media)
+        if (packId is null || media is not { } path)
         {
             return null;
         }
@@ -116,7 +117,7 @@ internal sealed class PackMediaFiles(GameLoop game, IOptions<PersistenceOptions>
             folder = Path.GetFullPath(Path.Combine(cacheDirectory, packId));
         }
 
-        var file = Path.GetFullPath(Path.Combine([folder, .. media.Value.Split('/')]));
+        var file = Path.GetFullPath(Path.Combine([folder, .. path.Value.Split('/')]));
 
         // The loading refuses any path out of the pack. Checked again all the same: a file out of it would expose the disk.
         return file.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal) ? file : null;

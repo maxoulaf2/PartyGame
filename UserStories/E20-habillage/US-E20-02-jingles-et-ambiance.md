@@ -1,6 +1,6 @@
 ### US-E20-02 — Jingles et sons d'ambiance
 
-**Statut :** À faire
+**Statut :** Terminée
 
 **En tant que** public
 **je veux** entendre une musique d'attente dans le lobby et un jingle aux moments clés de la partie
@@ -25,6 +25,11 @@ Un son illisible pendant la partie : la TV le remonte au serveur, qui le journal
 - Pack : section facultative `sounds` dans `pack.json` (`lobby`, `roundIntro`, `reveal`, `podium`), chaque valeur étant le chemin d'un MP3 du pack ; régénérer `schemas/pack.schema.json` et mettre à jour `docs/guide-packs.md`.
 - Projection `Display` : l'URL `/media/<identifiant>` de chaque son du pack, et l'indicateur « Sons d'ambiance ». Le réglage est un état de la partie, enregistré, modifié par une intention GM `SetAmbientSound(enabled)`, idempotente par nature.
 - La TV joue jingles et musique avec un second élément `<audio>`, distinct de celui des extraits ; la détection de l'écran courant réutilise `shared/gameScreen.ts`.
+- Réalisation : contenu. `PackSounds` (`sounds` dans `pack.json`) porte quatre `MediaPath` marqués `[AudioFile]` : la lecture générique du descripteur les vérifie (fichier présent, `.mp3`, lisible) et les ajoute aux médias du pack, sans code propre.
+- Réalisation : moteur. `GameState.AmbientSound` (vrai par défaut, gardé au retour au lobby) est modifié par `SetAmbientSound` dans toutes les phases ; une valeur inchangée est acceptée sans changement. La musique du lobby du pack choisi reçoit un identifiant de média dès le choix du pack (`PackChoice.WithLobbyMusic`, appelé à la création, au choix, au rechargement des packs et au retour au lobby), puisque les autres médias ne sont tirés qu'au lancement : `GameState.Create` reçoit donc un générateur aléatoire. La projection `Display` porte `DisplaySounds` (indicateur et URL de chaque son du pack, jamais de chemin), la projection `GameMaster` le seul indicateur.
+- Réalisation : serveur. `SetAmbientSound` (`SetAmbientSoundRequest`), `[GameMasterOnly]`, ne répond rien. `PackMediaFiles` sert la musique du lobby avant le lancement, aperçu en cours compris. Un son qui échoue passe par `ReportClientError` (journalisé en `Warning`), sans nouvelle méthode du hub.
+- Réalisation : client. `display/ambientSound.ts` : `JingleCues` choisit le jingle d'un écran (introduction, phase `Revealed` de tout mode, podium) une seule fois, jamais pour l'écran à l'ouverture de la page, ni pendant un extrait, une pause ou avec les sons coupés ; `AmbientSound` joue la musique (volume 0,35, en boucle) et les jingles sur un `<audio data-audio="ambient">`, celui des extraits étant `data-audio="excerpt"`. Case « Sons d'ambiance » dans la console GM. Sons embarqués en WAV synthétisés (CC0, 600 Ko), décrits dans `client/src/assets/sounds/LICENSES.md`.
+- Réalisation : tests. `AmbientSoundTests` (moteur), scénarios « pack sounds » et « sounds off » de `SnapshotsLeakTests`, `PackSoundsProblemsTests`, `SetAmbientSoundTests` et `LobbyMusicTests` côté serveur, `ambientSound.test.ts` et `e2e/ambientSound.spec.ts`.
 
 **Hors périmètre**
 - Un réglage de volume par son.

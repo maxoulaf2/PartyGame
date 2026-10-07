@@ -76,6 +76,7 @@ public sealed class GamePersistenceTests : IAsyncDisposable
             "192.168.1.42",
             [],
             new PackCatalog("packs", []),
+            new Random(42),
             new PendingGame(State(version: 2), _time.GetUtcNow(), []));
 
         // When: the media files of the game found are checked again
@@ -245,7 +246,7 @@ public sealed class GamePersistenceTests : IAsyncDisposable
 
     private static GameState State(long version)
     {
-        var state = GameState.Create(new GameId(Guid.Parse("6f9619ff-8b86-d011-b42d-00cf4fc964ff")), "192.168.1.42", [], new PackCatalog("packs", []));
+        var state = GameState.Create(new GameId(Guid.Parse("6f9619ff-8b86-d011-b42d-00cf4fc964ff")), "192.168.1.42", [], new PackCatalog("packs", []), new Random(42));
         return state with { Version = version };
     }
 

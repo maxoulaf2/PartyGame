@@ -6,6 +6,7 @@
 import type { DisplayPlayer } from './DisplayPlayer';
 import type { DisplayPreview } from './DisplayPreview';
 import type { DisplayRoundView } from './DisplayRoundView';
+import type { DisplaySounds } from './DisplaySounds';
 import type { GameId } from './GameId';
 import type { Phase } from './Phase';
 import type { RankedPlayer } from './RankedPlayer';
@@ -25,4 +26,5 @@ export interface DisplaySnapshot {
     readonly preview: DisplayPreview | null;
     readonly finishedAt: number | null;
     readonly pausedAt: number | null;
+    readonly sounds: DisplaySounds;
 }

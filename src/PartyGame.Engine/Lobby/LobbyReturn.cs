@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using PartyGame.Contracts;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
-using PartyGame.Engine.Packs;
 using PartyGame.Engine.State;
 
 namespace PartyGame.Engine.Lobby;
@@ -33,17 +32,18 @@ internal static class LobbyReturn
         // A new identifier makes the request obsolete once handled: sent again, it never ends the new game. The catalog,
         // the pack chosen and the address are kept, so that the same pack can be played again at once.
         return new Transition(
-            state with
-            {
-                GameId = NewGameId(context.Random),
-                Phase = GamePhase.Lobby,
-                Players = [.. state.Players.Select(p => p with { Score = 0, JoinedAfterEnd = false })],
-                Pack = null,
-                Media = PackMedia.Empty,
-                CurrentRound = null,
-                Schedule = RoundSchedule.Empty,
-                PausedAt = null,
-            },
+            PackChoice.WithLobbyMusic(
+                state with
+                {
+                    GameId = NewGameId(context.Random),
+                    Phase = GamePhase.Lobby,
+                    Players = [.. state.Players.Select(p => p with { Score = 0, JoinedAfterEnd = false })],
+                    Pack = null,
+                    CurrentRound = null,
+                    Schedule = RoundSchedule.Empty,
+                    PausedAt = null,
+                },
+                context.Random),
             effects);
     }
 

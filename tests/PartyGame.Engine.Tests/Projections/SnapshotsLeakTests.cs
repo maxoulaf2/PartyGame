@@ -77,6 +77,10 @@ public sealed class SnapshotsLeakTests
 
         yield return ("illustrated pack", Games.PlayedUpTo(phase, Games.IllustratedLobbyWith("Zoé", "Max")));
 
+        // The sounds of a pack reach the TV screen by their URL only, from the lobby on for its music.
+        yield return ("pack sounds", Games.PlayedUpTo(phase, Games.SoundLobbyWith("Zoé", "Max")));
+        yield return ("sounds off", Games.PlayedUpTo(phase, Games.SoundLobbyWith("Zoé", "Max")) with { AmbientSound = false });
+
         yield return ("described rounds", Games.PlayedUpTo(phase, DescribedLobby()));
 
         yield return ("other address chosen", Games.PlayedUpTo(phase, Games.Accepted(Games.LobbyWith("Zoé"), Games.ChooseAddress(Games.OtherAddress))));

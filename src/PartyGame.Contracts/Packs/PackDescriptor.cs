@@ -61,4 +61,10 @@ public sealed record PackDescriptor
     [MinLength(1)]
     [Description("Activités du pack, jouées dans cet ordre : chacune est une manche de la partie.")]
     public required ImmutableArray<RoundDescriptor> Rounds { get; init; }
+
+    /// <summary>
+    /// The sounds of the pack, which replace those of the build, or <see langword="null"/> to keep them all.
+    /// </summary>
+    [Description("Sons facultatifs du pack : musique d'attente et jingles, à la place des sons embarqués.")]
+    public PackSounds? Sounds { get; init; }
 }

@@ -86,6 +86,7 @@ describe('connectDisplay', () => {
             preview: null,
             finishedAt: null,
             pausedAt: null,
+            sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
         });
 
         expect(store.current?.players.map((player) => player.nickname)).toEqual(['Zoé']);
@@ -109,6 +110,7 @@ describe('connectDisplay', () => {
             preview: null,
             finishedAt: null,
             pausedAt: null,
+            sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
         };
         handlers.get('ReceiveDisplaySnapshot')?.(shown);
 

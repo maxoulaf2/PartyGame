@@ -36,4 +36,5 @@ export interface GameMasterSnapshot {
     readonly preview: GameMasterPreview | null;
     readonly pausedAt: number | null;
     readonly schedule: readonly GameMasterScheduledRound[];
+    readonly ambientSound: boolean;
 }

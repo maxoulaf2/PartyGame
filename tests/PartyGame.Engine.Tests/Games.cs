@@ -59,7 +59,7 @@ internal static class Games
             FakeJson.Options);
 
     public static GameState NewLobby() =>
-        GameState.Create(new GameId(Guid.Parse("6f9619ff-8b86-d011-b42d-00cf4fc964ff")), JoinAddress, JoinAddressCandidates, Catalog);
+        GameState.Create(new GameId(Guid.Parse("6f9619ff-8b86-d011-b42d-00cf4fc964ff")), JoinAddress, JoinAddressCandidates, Catalog, new Random(42));
 
     /// <summary>
     /// A valid pack of the given rounds, with the media files they reference, as the loading lists them.
@@ -89,6 +89,39 @@ internal static class Games
     public static GameState IllustratedLobbyWith(params string[] nicknames)
     {
         var pack = IllustratedPack();
+        return Accepted(Accepted(LobbyWith(nicknames), Loaded(Pack, pack)), Select(pack.Id));
+    }
+
+    /// <summary>The music of the lobby of <see cref="SoundPack"/>.</summary>
+    public static readonly MediaPath LobbyMusic = new("sons/attente-du-lobby.mp3");
+
+    /// <summary>The jingle of the reveals of <see cref="SoundPack"/>.</summary>
+    public static readonly MediaPath RevealJingle = new("sons/fanfare-revelation.mp3");
+
+    /// <summary>A pack of <see cref="TwoRounds"/> with its own music of the lobby and jingle of the reveals.</summary>
+    public static CatalogPack SoundPack() =>
+        new(
+            "ambiance",
+            "Soirée sonore",
+            TwoRounds.Length,
+            new PackDescriptor
+            {
+                FormatVersion = 1,
+                Title = "Soirée sonore",
+                Rounds = TwoRounds,
+                Sounds = new PackSounds { Lobby = LobbyMusic, Reveal = RevealJingle },
+            },
+            [])
+        {
+            Media = [LobbyMusic, RevealJingle],
+        };
+
+    /// <summary>
+    /// A lobby with the given players, where <see cref="SoundPack"/> is chosen.
+    /// </summary>
+    public static GameState SoundLobbyWith(params string[] nicknames)
+    {
+        var pack = SoundPack();
         return Accepted(Accepted(LobbyWith(nicknames), Loaded(Pack, pack)), Select(pack.Id));
     }
 
@@ -164,6 +197,7 @@ internal static class Games
             JoinAddress,
             JoinAddressCandidates,
             Catalog,
+            new Random(42),
             new PendingGame(saved, SavedAt, [.. missing]));
 
     public static ResumeSavedGame Resume(GameState pending) => new(pending.PendingGame!.Game.GameId, Now);

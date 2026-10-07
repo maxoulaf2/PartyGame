@@ -77,7 +77,7 @@ Le schéma ne voit pas tout : l'existence des médias et la cohérence des donn�
 | Usage | Formats acceptés |
 |---|---|
 | Images (questions, visuels du blind test) | `.jpg`, `.jpeg`, `.png`, `.webp` |
-| Sons (extraits du blind test) | `.mp3` |
+| Sons (extraits du blind test, musique d'attente et jingles) | `.mp3` |
 
 - **Chemins relatifs au dossier du pack,** avec `/` pour séparer les dossiers, même sous Windows : `"images/tour-eiffel.jpg"`. Un média hors du dossier du pack est refusé.
 - **Casse exacte.** Majuscules et minuscules doivent être exactement celles du fichier : `images/Drapeau.png` et `images/drapeau.png` sont deux fichiers différents. Windows ne fait pas la différence, mais le Raspberry Pi si : le serveur la vérifie partout, pour qu'un pack préparé sur un PC marche aussi sur le Pi. Le plus sûr est de nommer ses fichiers en minuscules, sans espace ni accent.
@@ -98,6 +98,24 @@ Un morceau de blind test n'a pas besoin d'être découpé : le descripteur indiq
 4. Inutile de retirer les étiquettes du fichier (titre, artiste, pochette) : le serveur les supprime quand il sert le MP3, elles ne dévoilent pas la réponse.
 
 Pour vérifier que l'extrait commence au bon endroit, écoutez-le dans l'aperçu sur la TV (voir plus bas).
+
+### Musique d'attente et jingles
+
+L'écran TV joue une musique d'attente en boucle dans le lobby, et un jingle à l'introduction de chaque manche, à chaque révélation d'une réponse et au podium final. Le serveur embarque des sons par défaut ; la section facultative `sounds` du descripteur remplace ceux de votre choix par des MP3 du pack :
+
+```json
+"sounds": {
+  "lobby": "sons/attente.mp3",
+  "roundIntro": "sons/manche.mp3",
+  "reveal": "sons/revelation.mp3",
+  "podium": "sons/podium.mp3"
+}
+```
+
+- Chaque son est facultatif : un son absent reste celui embarqué.
+- La musique d'attente tourne en boucle : préférez un morceau calme dont la fin s'enchaîne avec le début. Les jingles doivent être courts (quelques secondes).
+- Aucun jingle ne joue pendant un extrait de blind test, et la pause de la partie coupe celui en cours.
+- Le game master peut couper la musique et les jingles depuis sa console (« Sons d'ambiance ») ; les extraits du blind test restent joués.
 
 ## Vérifier le pack avec `validate`
 

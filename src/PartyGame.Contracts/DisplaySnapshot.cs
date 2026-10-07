@@ -46,6 +46,7 @@ namespace PartyGame.Contracts;
 /// <see langword="null"/> while it is not paused. The countdowns of the screens stand still at that time, and the phones
 /// show the pause instead of anything interactive.
 /// </param>
+/// <param name="Sounds">The sounds the TV screen plays besides the excerpts: the music of the lobby and the jingles.</param>
 public sealed record DisplaySnapshot(
     GameId GameId,
     long Version,
@@ -59,4 +60,5 @@ public sealed record DisplaySnapshot(
     bool JoinCodeShown,
     DisplayPreview? Preview,
     long? FinishedAt,
-    long? PausedAt);
+    long? PausedAt,
+    DisplaySounds Sounds);

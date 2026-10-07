@@ -97,6 +97,9 @@ internal sealed class GameHub(
     /// <summary>SignalR target of <see cref="ShowJoinCodeAsync"/>, as the clients call it.</summary>
     public const string ShowJoinCode = nameof(ShowJoinCode);
 
+    /// <summary>SignalR target of <see cref="SetAmbientSoundAsync"/>, as the clients call it.</summary>
+    public const string SetAmbientSound = nameof(SetAmbientSound);
+
     /// <summary>SignalR target of <see cref="StartPreviewAsync"/>, as the clients call it.</summary>
     public const string StartPreview = nameof(StartPreview);
 
@@ -768,6 +771,28 @@ internal sealed class GameHub(
         // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
         await inputs
             .SubmitAsync(new Engine.Inputs.ShowJoinCode(request.Shown, timeProvider.GetUtcNow()), CancellationToken.None)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Turns the music of the lobby and the jingles of the TV screen on or off at the request of the game master. The
+    /// request names the outcome rather than toggling, so that a double tap or two consoles agree. Nothing is answered: the
+    /// snapshots show the setting either way.
+    /// </summary>
+    /// <param name="message">A <see cref="SetAmbientSoundRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(SetAmbientSound)]
+    public async Task SetAmbientSoundAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<SetAmbientSoundRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(SetAmbientSound, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
+        await inputs
+            .SubmitAsync(new Engine.Inputs.SetAmbientSound(request.Enabled, timeProvider.GetUtcNow()), CancellationToken.None)
             .ConfigureAwait(false);
     }
 

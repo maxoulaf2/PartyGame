@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using PartyGame.Contracts;
+using PartyGame.Contracts.Packs;
 using PartyGame.Engine.Lobby;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Packs;
@@ -43,7 +44,8 @@ public sealed class Snapshots(GameModes modes)
                     previewMode.ProjectForDisplay(shown.Round, state with { Players = [], Media = preview.Media }))
                 : null,
             FinishedAtOf(state),
-            PausedAtOf(state));
+            PausedAtOf(state),
+            SoundsOf(state));
     }
 
     /// <summary>
@@ -75,7 +77,8 @@ public sealed class Snapshots(GameModes modes)
                 ? new GameMasterPreview(preview.PackId, preview.Round, step, shown.HasExcerpt)
                 : null,
             PausedAtOf(state),
-            ScheduleOf(state));
+            ScheduleOf(state),
+            state.AmbientSound);
     }
 
     /// <summary>
@@ -100,6 +103,20 @@ public sealed class Snapshots(GameModes modes)
             StandingOf(state, player),
             FinishedAtOf(state),
             PausedAtOf(state));
+    }
+
+    /// <summary>
+    /// The sounds of the pack in play, or of the pack chosen in the lobby, by the URL of their media file: those without one
+    /// are the sounds of the build. Never their path.
+    /// </summary>
+    private static DisplaySounds SoundsOf(GameState state)
+    {
+        var pack = state.Pack ?? (state.SelectedPackId is { } packId ? state.Catalog.Find(packId)?.Descriptor : null);
+        var sounds = pack?.Sounds;
+        return new DisplaySounds(state.AmbientSound, Url(sounds?.Lobby), Url(sounds?.RoundIntro), Url(sounds?.Reveal), Url(sounds?.Podium));
+
+        // In the lobby, only the music of the lobby has an identifier yet.
+        string? Url(MediaPath? path) => path is { } media && state.Media.Files.ContainsValue(media) ? state.Media.UrlOf(media) : null;
     }
 
     private static long? PausedAtOf(GameState state) => state.PausedAt?.ToUnixTimeMilliseconds();
