@@ -25,6 +25,17 @@ browser=$(command -v chromium-browser || command -v chromium)
 profile=${XDG_RUNTIME_DIR:-/tmp}/partygame-kiosk
 rm -rf "$profile"
 
+# cage draws its cursor in the middle of the screen until the mouse first moves over the page, which then
+# hides it (?kiosk): its cursor theme is a single transparent pixel, in the Xcursor format.
+themes=${XDG_RUNTIME_DIR:-/tmp}/partygame-cursors
+cursors=$themes/default/cursors
+mkdir -p "$cursors"
+# Header and table of contents (one 24 px image at byte 28), then the image: 1 × 1, transparent.
+printf 'Xcur\x10\0\0\0\0\0\1\0\1\0\0\0\2\0\xfd\xff\x18\0\0\0\x1c\0\0\0''$\0\0\0\2\0\xfd\xff\x18\0\0\0\1\0\0\0\1\0\0\0\1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0' \
+    >"$cursors/default"
+cp "$cursors/default" "$cursors/left_ptr"
+export XCURSOR_PATH=$themes XCURSOR_THEME=default
+
 flags=(
     --kiosk
     --ozone-platform=wayland
