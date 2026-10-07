@@ -22,8 +22,15 @@ function screenChange(): TransitionConfig {
     };
 }
 
-/** The TV screen coming in. */
-export const screenIn: (node: Element) => TransitionConfig = screenChange;
+/**
+ * The TV screen coming in, or coming back while it was going out, when the screen returns to it
+ * within the change: part of the page again.
+ */
+export function screenIn(node: Element): TransitionConfig {
+    node.removeAttribute('inert');
+    node.removeAttribute('aria-hidden');
+    return screenChange();
+}
 
 /**
  * The TV screen going out, no longer part of the page: out of reach of a click and of assistive
