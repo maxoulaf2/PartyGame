@@ -1,7 +1,7 @@
 {
   "json.schemas": [
     {
-      "fileMatch": ["/packs/*/pack.json"],
+      "fileMatch": ["/packs/*/pack.json", "/sample-packs/*/pack.json"],
       "url": "./schemas/pack.schema.json"
     }
   ]

@@ -45,11 +45,11 @@ public sealed class PackStartupTests : IDisposable
     }
 
     [Fact]
-    public async Task Startup_RepositoryPacks_AreLoadedValidWithTheRegisteredModes()
+    public async Task Startup_SamplePacks_AreLoadedValidWithTheRegisteredModes()
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseScratchDirectory(_logs.Path)
-            .UseSetting(PacksOptions.DirectorySetting, Path.Combine(RepositoryRoot.Find(), "packs")));
+            .UseSetting(PacksOptions.DirectorySetting, Path.Combine(RepositoryRoot.Find(), "sample-packs")));
 
         var library = factory.Services.GetRequiredService<PackLibrary>();
 

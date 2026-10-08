@@ -1,6 +1,6 @@
 # Guide de rédaction des packs
 
-Ce guide explique comment écrire un pack de contenu, le vérifier, le faire défiler sur la TV et le partager, sans lire le code. Le plus simple est de partir du pack [`packs/soiree-exemple`](../packs/soiree-exemple/pack.json), qui enchaîne une manche de chaque mode : copiez son dossier, renommez-le, puis remplacez les questions par les vôtres.
+Ce guide explique comment écrire un pack de contenu, le vérifier, le faire défiler sur la TV et le partager, sans lire le code. Le plus simple est de partir du pack [`sample-packs/soiree-exemple`](../sample-packs/soiree-exemple/pack.json), qui enchaîne une manche de chaque mode : copiez son dossier, renommez-le, puis remplacez les questions par les vôtres.
 
 ## Structure d'un pack
 
@@ -67,7 +67,7 @@ Chaque manche s'ouvre sur un écran d'introduction : la TV affiche son numéro (
 
 Le schéma [`schemas/pack.schema.json`](../schemas/pack.schema.json) décrit chaque propriété et ses limites. VS Code s'en sert pour compléter les noms de propriétés, afficher leur description au survol et souligner une erreur pendant la saisie.
 
-- **Pack dans le dossier `packs/` du dépôt :** rien à faire, le dépôt associe déjà le schéma à chaque `packs/*/pack.json`.
+- **Pack dans le dossier `packs/` du dépôt :** rien à faire, le dépôt associe déjà le schéma à chaque `packs/*/pack.json` (et `sample-packs/*/pack.json`).
 - **Pack ailleurs :** indiquez le chemin du schéma dans la propriété `$schema`, relatif au fichier `pack.json`, par exemple `"$schema": "../PartyGame/schemas/pack.schema.json"`. Pour un pack à partager, une copie de `pack.schema.json` à côté de `pack.json` (`"$schema": "pack.schema.json"`) fonctionne partout.
 
 Le schéma ne voit pas tout : l'existence des médias et la cohérence des données (une seule bonne réponse, par exemple) ne sont vérifiées que par `validate` et par le serveur.

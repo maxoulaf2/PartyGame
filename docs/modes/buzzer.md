@@ -59,7 +59,7 @@ La structure, les bornes et l'existence des images sont vérifiées comme pour t
 
 ### Exemple complet
 
-Le pack [packs/buzzer-exemple](../../packs/buzzer-exemple/pack.json) suit le même modèle, avec dix questions.
+Le pack [sample-packs/buzzer-exemple](../../sample-packs/buzzer-exemple/pack.json) suit le même modèle, avec dix questions.
 
 ```json
 {

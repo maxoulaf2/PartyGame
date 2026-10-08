@@ -80,7 +80,7 @@ En plus de la structure et des bornes, le mode vérifie chaque question. Un prob
 
 ### Exemple complet
 
-Un pack de deux manches. La première accorde un bonus de rapidité et contient une image et une question à la durée surchargée. La seconde réduit la durée de réponse et mélange les propositions. Le pack [packs/quiz-exemple](../../packs/quiz-exemple/pack.json) suit le même modèle, avec dix questions.
+Un pack de deux manches. La première accorde un bonus de rapidité et contient une image et une question à la durée surchargée. La seconde réduit la durée de réponse et mélange les propositions. Le pack [sample-packs/quiz-exemple](../../sample-packs/quiz-exemple/pack.json) suit le même modèle, avec dix questions.
 
 ```json
 {

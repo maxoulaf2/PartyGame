@@ -65,7 +65,7 @@ Un problème rend le pack invalide, et le GM le voit avant le lancement avec le 
 
 ### Exemple complet
 
-Le pack [packs/openquestion-exemple](../../packs/openquestion-exemple/pack.json) suit le même modèle, avec dix questions.
+Le pack [sample-packs/openquestion-exemple](../../sample-packs/openquestion-exemple/pack.json) suit le même modèle, avec dix questions.
 
 ```json
 {
