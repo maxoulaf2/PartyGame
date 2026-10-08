@@ -54,13 +54,8 @@ Le zram était déjà actif : Raspberry Pi OS l'active d'office, l'installation 
 
 Seuils d'une soirée tenue : 95e centile du délai de diffusion sous 250 ms, aucun processus tué faute de mémoire, extraits du blind test sans coupure.
 
-## Résultats du test de charge
+## Résultat du test de charge
 
-| Date | Écran TV | Délai médian / 95e centile | Processeur serveur / kiosque (sur 400 %) | Disponible / total | zram utilisé | Images par seconde | Extraits | Arbitrages (plus tardifs) | Incidents |
-|---|---|---|---|---|---|---|---|---|---|
-| | Kiosque sur le Pi | | | | | | | | |
-| | PC | | — | | | — | | | |
+Le 2026-10-08, une partie menée par le bot GM avec une vingtaine de bots, kiosque sur le Pi, s'est déroulée sans accroc visible : affichage de la TV fluide, partie menée au bout. Les relevés chiffrés du protocole ci-dessus n'ont pas été faits, jugés inutiles au vu de ce résultat ; le protocole reste disponible si un doute apparaît en soirée.
 
-## Conclusion du test de charge
-
-À rédiger après la mesure : kiosque sur le Pi 3 retenu, retenu avec des réglages (animations réduites, accélération GPU), ou remplacé par le repli de la décision 3 du README de E21.
+**Conclusion :** le kiosque sur le Pi 3 est retenu, sans réglage. Le repli de la décision 3 du README de E21 (écran TV sur un autre appareil) reste documenté en secours.

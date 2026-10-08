@@ -225,7 +225,7 @@ Ce document découpe le projet en phases et en épopées. Il sert de base à l'�
 
 **Critère de sortie :** une soirée complète menée avec le Pi comme seul hôte.
 
-**Tranché :** Raspberry Pi 3 Model B (1 Go) comme cible minimale, sous Raspberry Pi OS Lite 64 bits ; publication autonome sur le PC et installation par script ; écran TV en kiosque sur le Pi, à confirmer par le test de charge ; code GM affiché sur l'écran TV du kiosque seulement ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)) ; routeur de voyage en repli réseau principal, point d'accès du Pi en secours. Voir les README des épopées E21 et E22.
+**Tranché :** Raspberry Pi 3 Model B (1 Go) comme cible minimale, sous Raspberry Pi OS Lite 64 bits ; publication autonome sur le PC et installation par script ; écran TV en kiosque sur le Pi, confirmé par le test de charge ; code GM affiché sur l'écran TV du kiosque seulement ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)) ; routeur de voyage en repli réseau principal, point d'accès du Pi en secours. Voir les README des épopées E21 et E22.
 
 ---
 

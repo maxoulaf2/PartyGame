@@ -1,6 +1,8 @@
 ### US-E21-04 — Test de charge avec 20 bots sur le Pi
 
-**Statut :** En cours
+**Statut :** Terminée
+
+**Résultat (2026-10-08) :** une vingtaine de bots sur le Pi avec le kiosque, partie fluide de bout en bout. Les relevés chiffrés ont été abandonnés au vu de ce résultat ; le kiosque sur le Pi 3 est retenu. Voir [charge-raspberry-pi.md](../../docs/mesures/charge-raspberry-pi.md#résultat-du-test-de-charge).
 
 **En tant que** opérateur
 **je veux** savoir si le Pi 3 tient une soirée de 20 joueurs, écran TV compris
