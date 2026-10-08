@@ -11,7 +11,7 @@ using PartyGame.Tests.Shared;
 namespace PartyGame.Content.Tests;
 
 /// <summary>
-/// The packs of the repository, used in development, in the tests and for the demonstrations, checked as the server
+/// The sample packs of the repository, used in the tests and for the demonstrations, checked as the server
 /// checks them, with the game modes it registers.
 /// </summary>
 public sealed partial class RepositoryPacksTests
@@ -21,10 +21,10 @@ public sealed partial class RepositoryPacksTests
 
     private static readonly GameModes _modes = new([new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode()]);
 
-    private static readonly PackLibrary _library = new PackLoader(_modes.Validate).LoadAll(Path.Combine(RepositoryRoot.Find(), "packs"), _noCache);
+    private static readonly PackLibrary _library = new PackLoader(_modes.Validate).LoadAll(Path.Combine(RepositoryRoot.Find(), "sample-packs"), _noCache);
 
     [Fact]
-    public void LoadAll_RepositoryPacks_AreAllValid()
+    public void LoadAll_SamplePacks_AreAllValid()
     {
         Assert.NotEmpty(_library.Packs);
         Assert.All(_library.Packs, pack => Assert.True(pack.IsValid, $"{pack.Id}: {string.Join(Environment.NewLine, TestPacks.Describe(pack))}"));
@@ -108,7 +108,7 @@ public sealed partial class RepositoryPacksTests
         // The loader checks the structure and bounds the schema is generated from, then the media and the consistency.
         var page = File.ReadAllText(Path.Combine(RepositoryRoot.Find(), "docs", "modes", $"{mode}.md"));
         var example = Assert.Single(JsonBlock().Matches(page)).Groups[1].Value;
-        var sample = Path.Combine(RepositoryRoot.Find(), "packs", $"{mode}-exemple");
+        var sample = Path.Combine(RepositoryRoot.Find(), "sample-packs", $"{mode}-exemple");
         using var packs = new TestPacks();
         var folder = packs.Add(mode, example);
         foreach (var media in Directory.EnumerateFiles(sample, "*", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != PackDescriptor.FileName))

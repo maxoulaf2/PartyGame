@@ -69,9 +69,9 @@ public sealed class PackValidationCommandTests : IDisposable
     }
 
     [Fact]
-    public void Run_RepositoryPacks_AreAllValid()
+    public void Run_SamplePacks_AreAllValid()
     {
-        var (code, output) = Run(Path.Combine(RepositoryRoot.Find(), "packs"));
+        var (code, output) = Run(Path.Combine(RepositoryRoot.Find(), "sample-packs"));
 
         Assert.Equal(PackValidationCommand.Valid, code);
         Assert.Contains(" packs valides, 0 invalide", output, StringComparison.Ordinal);

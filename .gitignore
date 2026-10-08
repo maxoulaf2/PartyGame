@@ -26,3 +26,7 @@ Thumbs.db
 
 # Client build, produced by npm run build in client/
 src/PartyGame.Server/wwwroot/
+
+# Packs of the local games: the sample packs live in sample-packs/
+packs/*
+!packs/.gitkeep

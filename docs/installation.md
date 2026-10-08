@@ -94,7 +94,7 @@ La bannière liste les packs, avec pour chacun son titre, son nombre de manches 
 
 Dans le lobby, la console GM liste les mêmes packs, avec leurs manches et leur mode de jeu. Le GM y choisit le pack à jouer, dont l'écran TV affiche le titre ; s'il n'y a qu'un pack valide, il est choisi d'office. Pour un pack invalide, « Voir les problèmes » détaille chaque problème en français, avec le fichier et le chemin dans le descripteur. Tant qu'aucun pack n'est choisi, la partie ne peut pas être lancée.
 
-Le dossier se règle par le paramètre `Packs:Directory`. Par défaut, c'est le dossier `packs` à côté de l'exécutable du serveur. Un chemin relatif est lui aussi relatif au dossier de l'exécutable, et non au dossier courant. `scripts/start.ps1` indique le dossier `packs/` du dépôt, sauf si la variable d'environnement `Packs__Directory` en désigne un autre.
+Le dossier se règle par le paramètre `Packs:Directory`. Par défaut, c'est le dossier `packs` à côté de l'exécutable du serveur. Un chemin relatif est lui aussi relatif au dossier de l'exécutable, et non au dossier courant. `scripts/start.ps1` indique le dossier `packs/` du dépôt, sauf si la variable d'environnement `Packs__Directory` en désigne un autre. Ce dossier est vide dans le dépôt, et son contenu n'est pas versionné : les packs d'exemple sont à part, dans `sample-packs/`, pour ne pas apparaître en partie. Pour en jouer un, copiez son dossier dans `packs/`.
 
 | Moyen | Exemple |
 |---|---|
@@ -259,7 +259,7 @@ Sur le PC, depuis la racine du dépôt :
 .\scripts\publish-pi.ps1
 ```
 
-Le script fait les mêmes vérifications que `start.ps1` et construit le front si besoin, publie le serveur pour `linux-arm64` en mode autonome, puis produit `artifacts\partygame-linux-arm64-<date>-<commit>.tar.gz` (environ 50 Mo) : serveur, front, packs d'exemple et script d'installation. Le suffixe `-modifie` signale une archive faite avec des modifications non commitées.
+Le script fait les mêmes vérifications que `start.ps1` et construit le front si besoin, publie le serveur pour `linux-arm64` en mode autonome, puis produit `artifacts\partygame-linux-arm64-<date>-<commit>.tar.gz` (environ 50 Mo) : serveur, front et script d'installation. Le suffixe `-modifie` signale une archive faite avec des modifications non commitées.
 
 Copier l'archive sur le Pi, l'extraire et lancer l'installation :
 
@@ -275,7 +275,7 @@ Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le rela
 | Emplacement | Contenu |
 |---|---|
 | `/opt/partygame` | Serveur et front, remplacés à chaque mise à jour |
-| `/opt/partygame/packs` | Packs ; ceux d'exemple sont ajoutés s'ils manquent, jamais écrasés |
+| `/opt/partygame/packs` | Packs déposés par l'opérateur, conservés par les mises à jour |
 | `/opt/partygame/data` | Partie en cours |
 | `/opt/partygame/logs` | Fichiers de logs |
 | `/etc/partygame/partygame.env` | Réglages locaux |

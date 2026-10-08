@@ -86,7 +86,7 @@ Un problème rend le pack invalide, et le GM le voit avant le lancement avec le 
 
 ### Exemple complet
 
-Le pack [packs/blindtest-exemple](../../packs/blindtest-exemple/pack.json) suit le même modèle, avec dix airs du domaine public dont la licence est indiquée dans [LICENCE.md](../../packs/blindtest-exemple/LICENCE.md).
+Le pack [sample-packs/blindtest-exemple](../../sample-packs/blindtest-exemple/pack.json) suit le même modèle, avec dix airs du domaine public dont la licence est indiquée dans [LICENCE.md](../../sample-packs/blindtest-exemple/LICENCE.md).
 
 ```json
 {

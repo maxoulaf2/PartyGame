@@ -55,7 +55,7 @@ model=$(tr -d '\0' </proc/device-tree/model 2>/dev/null || echo 'inconnu')
 [[ $model =~ ^Raspberry\ Pi\ (3|4|5|400|500|Zero\ 2|Compute\ Module\ [345]) ]] \
     || fail "modèle « $model » non pris en charge : il faut un Raspberry Pi 3, 4 ou 5, ou un Zero 2 W."
 
-for file in app/PartyGame.Server app/appsettings.json app/wwwroot/index.html packs kiosk.sh; do
+for file in app/PartyGame.Server app/appsettings.json app/wwwroot/index.html kiosk.sh; do
     [[ -e $source_dir/$file ]] \
         || fail "archive incomplète, $file manque. Refaites l'archive avec .\\scripts\\publish-pi.ps1, recopiez-la et extrayez-la entièrement."
 done
@@ -126,10 +126,6 @@ chmod 755 "$app_dir/PartyGame.Server" "$app_dir/kiosk.sh"
 
 for folder in "${kept[@]}"; do
     mkdir -p "$app_dir/$folder"
-done
-# The sample packs are added, never written over: the operator may have changed or replaced them.
-for pack in "$source_dir"/packs/*/; do
-    [[ -e $app_dir/packs/$(basename "$pack") ]] || cp -R "$pack" "$app_dir/packs/"
 done
 for folder in "${kept[@]}"; do
     chown -R "$account:$account" "$app_dir/$folder"

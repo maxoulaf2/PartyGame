@@ -5,7 +5,7 @@
 .DESCRIPTION
     Construit le front (mêmes vérifications que start.ps1), publie le serveur pour linux-arm64 en
     mode autonome (aucun SDK .NET sur le Pi), puis produit artifacts\partygame-linux-arm64-<version>.tar.gz,
-    qui contient le serveur, le front, les packs d'exemple du dossier packs\ et le script install.sh.
+    qui contient le serveur, le front et le script install.sh.
 
     Sur le Pi :
         tar xzf partygame-linux-arm64-<version>.tar.gz
@@ -71,8 +71,7 @@ try {
         Stop-Publish 'le front est absent de la publication (app\wwwroot\index.html).'
     }
 
-    Write-Step 'Packs d''exemple et scripts d''installation'
-    Copy-Item -Recurse (Join-Path $root 'packs') (Join-Path $staging 'packs')
+    Write-Step 'Scripts d''installation'
     Copy-Item (Join-Path $PSScriptRoot 'pi\install.sh') $staging
     Copy-Item (Join-Path $PSScriptRoot 'pi\kiosk.sh') $staging
 

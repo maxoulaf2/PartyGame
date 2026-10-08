@@ -33,10 +33,10 @@ Un serveur ASP.NET Core sert à la fois le front (fichiers statiques) et un hub 
 
 ## Packs de contenu
 
-Un pack est un dossier, ou un zip de ce dossier, contenant un descripteur `pack.json` et ses médias (MP3, images). Un zip est extrait dans `packs-cache` sous `Persistence:Directory`, puis chargé comme un dossier. Des exemples se trouvent dans `packs/`, et le guide de rédaction dans [docs/guide-packs.md](docs/guide-packs.md).
+Un pack est un dossier, ou un zip de ce dossier, contenant un descripteur `pack.json` et ses médias (MP3, images). Un zip est extrait dans `packs-cache` sous `Persistence:Directory`, puis chargé comme un dossier. Le serveur joue les packs de `packs/` (vide dans le dépôt, contenu non versionné) ; les exemples, utilisés par les tests, sont à part dans `sample-packs/`. Le guide de rédaction est [docs/guide-packs.md](docs/guide-packs.md).
 
 - Chaque activité du descripteur a un champ `type` qui désigne son mode de jeu (désérialisation polymorphe avec System.Text.Json).
-- Le schéma de référence est `schemas/pack.schema.json`. Il est généré depuis les types C# du descripteur (`PartyGame.Contracts.Packs`) par `npm run generate:contracts`, à chaque évolution de leur format. `.vscode/settings.json` l'associe aux fichiers `packs/*/pack.json`.
+- Le schéma de référence est `schemas/pack.schema.json`. Il est généré depuis les types C# du descripteur (`PartyGame.Contracts.Packs`) par `npm run generate:contracts`, à chaque évolution de leur format. `.vscode/settings.json` l'associe aux fichiers `packs/*/pack.json` et `sample-packs/*/pack.json`.
 - Un pack est entièrement validé au chargement : structure, existence des médias référencés, cohérence des données. Une partie ne doit jamais échouer en cours de route à cause du contenu. Les erreurs sont remontées au GM avant le lancement, avec un message précis (fichier, chemin dans le descripteur, problème).
 - Les médias sont servis avec prise en charge des requêtes partielles (Range), pour pouvoir démarrer un extrait au milieu d'un morceau. Ils le sont sous `/media/<identifiant>`, un identifiant tiré au hasard au lancement de la partie : le chemin d'un média n'apparaît jamais dans une URL ni dans une projection.
 
@@ -70,7 +70,8 @@ tools/
   PartyGame.TypeGen/     Générateur des types TypeScript, par réflexion sur PartyGame.Contracts
   PartyGame.Bots/        Simulateur de joueurs (bots clients SignalR) et bot GM, outil console et bibliothèque des tests
 tests/                   Un projet de test par projet de src/ et de tools/
-packs/                   Packs d'exemple, utilisés en développement et dans les tests
+packs/                   Packs joués par le serveur en développement (vide, contenu non versionné)
+sample-packs/            Packs d'exemple, utilisés dans les tests et à copier dans packs/ pour les jouer
 schemas/                 JSON Schema des descripteurs de packs
 docs/                    Documentation et décisions d'architecture
 ```
@@ -126,7 +127,7 @@ dotnet run --project tools/PartyGame.Bots -- --url http://192.168.1.10:5000 --co
                    # buzzers arbitrés et ceux gagnés par un buzz plus tardif que celui d'un bot fast)
 
 # Publication pour Raspberry Pi (PowerShell, sur le PC) : build du front via start.ps1 -BuildOnly, dotnet publish linux-arm64
-# autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, packs/, install.sh, kiosk.sh)
+# autonome, puis archive artifacts/partygame-linux-arm64-<date>-<commit>.tar.gz (serveur, front, install.sh, kiosk.sh)
 .\scripts\publish-pi.ps1     # -Rebuild ; l'archive est faite par scripts/pi/CreateTarball.cs (droits Unix, que le tar de Windows perd)
 # Sur le Pi, depuis le dossier extrait : installe ou met à jour /opt/partygame, le compte partygame et le service systemd
 sudo ./install.sh            # source : scripts/pi/install.sh ; réglages locaux dans /etc/partygame/partygame.env, conservés
