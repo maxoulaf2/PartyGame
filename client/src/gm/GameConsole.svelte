@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ConfirmDialog from '../shared/components/ConfirmDialog.svelte';
     import ConnectionIcon from '../shared/components/ConnectionIcon.svelte';
     import type { GameMasterSnapshot, PlayerId } from '../shared/contracts';
     import type { ServerClock } from '../shared/connection/clockSync.svelte';
@@ -37,6 +38,16 @@
     let renaming = $state<PlayerId | null>(null);
     // One score adjustment at a time, likewise.
     let adjusting = $state<PlayerId | null>(null);
+    // The player whose removal waits for confirmation, in the lobby only.
+    let removing = $state<{ id: PlayerId; nickname: string } | null>(null);
+    let removalFailed = $state(false);
+
+    async function removePlayer(playerId: PlayerId) {
+        // Once handled, the player is gone from the next snapshot; asked twice, the second is ignored.
+        const outcome = await session.removePlayer(playerId);
+        removing = null;
+        removalFailed = outcome === 'unreachable';
+    }
 
     const connectedCount = $derived(snapshot.players.filter((p) => p.isConnected).length);
 
@@ -237,6 +248,21 @@
                                 {fr.gm.rename.action}
                             </button>
                         {/if}
+                        {#if snapshot.phase === 'Lobby'}
+                            <button
+                                type="button"
+                                disabled={!interactive}
+                                aria-label={fill(fr.gm.removePlayer.actionFor, {
+                                    nickname: player.nickname,
+                                })}
+                                onclick={() => {
+                                    removalFailed = false;
+                                    removing = { id: player.id, nickname: player.nickname };
+                                }}
+                            >
+                                {fr.gm.removePlayer.action}
+                            </button>
+                        {/if}
                         {#if snapshot.phase !== 'Lobby' && adjusting !== player.id}
                             <button
                                 type="button"
@@ -270,6 +296,22 @@
                 </li>
             {/each}
         </ul>
+    {/if}
+    {#if removalFailed}
+        <p class="failed">{fr.gm.removePlayer.failed}</p>
+    {/if}
+    <!-- The game may start meanwhile: the server then refuses, and the dialog closes with the lobby. -->
+    {#if removing !== null && snapshot.phase === 'Lobby'}
+        {@const target = removing}
+        <ConfirmDialog
+            title={fill(fr.gm.removePlayer.confirmTitle, { nickname: target.nickname })}
+            message={fr.gm.removePlayer.confirmMessage}
+            confirmLabel={fr.gm.removePlayer.confirm}
+            cancelLabel={fr.gm.removePlayer.cancel}
+            confirmDisabled={!interactive}
+            onconfirm={() => removePlayer(target.id)}
+            oncancel={() => (removing = null)}
+        />
     {/if}
 {/snippet}
 
@@ -388,6 +430,10 @@
         font: inherit;
         font-weight: 700;
         cursor: pointer;
+    }
+
+    .failed {
+        color: var(--color-accent);
     }
 
     .paused {

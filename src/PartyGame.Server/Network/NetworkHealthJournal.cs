@@ -46,6 +46,15 @@ internal sealed class NetworkHealthJournal(TimeProvider timeProvider)
         }
     }
 
+    /// <summary>Forgets the connection of a player the game master removed, so that the console no longer lists it.</summary>
+    public void PlayerRemoved(PlayerId playerId)
+    {
+        lock (_gate)
+        {
+            _players.Remove(playerId);
+        }
+    }
+
     /// <summary>
     /// Records a connection of a player: their first one when they register, another one when they resume their session.
     /// </summary>

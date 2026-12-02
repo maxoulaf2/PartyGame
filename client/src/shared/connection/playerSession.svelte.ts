@@ -120,6 +120,10 @@ export class PlayerSession {
                 void this.#resume(token);
             }
         });
+        // The game master removed the player from the lobby: the token is no longer valid.
+        const unsubscribeRemoved = this.#connection.on('ReceivePlayerRemoved', () =>
+            this.#forget(),
+        );
         const unsubscribe = this.#connection.on('ReceivePlayerSnapshot', (snapshot) => {
             // The game master may rename the player: the form is filled with the current nickname.
             if (this.#store.accept(snapshot)) {
@@ -140,6 +144,7 @@ export class PlayerSession {
 
         return () => {
             unsubscribeWelcome();
+            unsubscribeRemoved();
             unsubscribe();
             this.#intents.close();
             this.#connection.stop().catch(() => {});
@@ -242,11 +247,8 @@ export class PlayerSession {
         if (refusal === null) {
             this.#identified();
         } else if (refusal === 'SessionUnknown') {
-            // A restarted server or an old evening: the player registers again, nickname filled,
-            // and the intents of the old token are lost with it.
-            this.#token.clear();
-            this.#intents.clear();
-            this.#status = 'registering';
+            // A restarted server or an old evening: the player registers again.
+            this.#forget();
         } else if (refusal === 'GamePending') {
             // Kept: the game master may resume the game it belongs to. Presented again once they
             // decide, at once if the welcome that tells it came first.
@@ -257,6 +259,16 @@ export class PlayerSession {
             }
         }
         // Any other refusal is transient: the token is presented again at the next connection.
+    }
+
+    /**
+     * The server no longer knows the token: the player registers again, nickname filled, and the
+     * intents of the old token are lost with it.
+     */
+    #forget(): void {
+        this.#token.clear();
+        this.#intents.clear();
+        this.#status = 'registering';
     }
 
     /**

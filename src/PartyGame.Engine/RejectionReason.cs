@@ -30,7 +30,8 @@ public enum RejectionReason
     NotEnoughPlayers,
 
     /// <summary>
-    /// The game is already started: a start, a choice of pack and a reload of the packs are only allowed from the lobby.
+    /// The game is already started: a start, a choice of pack, a reload of the packs and the removal of a player are only
+    /// allowed from the lobby.
     /// </summary>
     GameAlreadyStarted,
 

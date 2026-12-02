@@ -122,6 +122,7 @@ export type * from './RecoverSessionRequest';
 export type * from './RecoverSessionResult';
 export type * from './ReloadPacksRefusal';
 export type * from './ReloadPacksResult';
+export type * from './RemovePlayerRequest';
 export type * from './RenamePlayerRefusal';
 export type * from './RenamePlayerRequest';
 export type * from './RenamePlayerResult';

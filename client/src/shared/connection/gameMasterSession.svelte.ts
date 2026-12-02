@@ -80,6 +80,7 @@ type GameMasterIntentMethod =
     | 'SetAmbientSound'
     | 'PauseGame'
     | 'AdjustScore'
+    | 'RemovePlayer'
     | 'ReorderRounds'
     | 'StartPreview'
     | 'ShowPreviewStep'
@@ -207,6 +208,15 @@ export class GameMasterSession {
     async rename(playerId: PlayerId, nickname: string): Promise<RenameOutcome> {
         const result = await this.#request('RenamePlayer', { playerId, nickname });
         return result === null ? 'unreachable' : (result.refusal ?? 'renamed');
+    }
+
+    /**
+     * Removes a player from the lobby: their phone returns to the registration form. The server
+     * alone decides whether they can be removed; the list reaches the console through the next
+     * snapshot.
+     */
+    removePlayer(playerId: PlayerId): Promise<IntentOutcome> {
+        return this.#send('RemovePlayer', { playerId });
     }
 
     /**

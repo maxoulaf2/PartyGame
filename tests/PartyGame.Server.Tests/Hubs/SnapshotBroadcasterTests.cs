@@ -149,6 +149,8 @@ public sealed class SnapshotBroadcasterTests
 
             public Task ReceivePlayerSnapshot(PlayerSnapshot snapshot) => Send();
 
+            public Task ReceivePlayerRemoved() => throw new NotSupportedException();
+
             public Task ReceiveIncidents(IncidentList incidents) => throw new NotSupportedException();
 
             public Task ReceiveNetworkHealth(NetworkHealth health) => throw new NotSupportedException();

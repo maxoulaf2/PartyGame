@@ -544,6 +544,18 @@ export const fr = {
                 failed: 'Le renommage n’a pas abouti : réessayez.',
             },
         },
+        // Lobby only: once the game is started, rounds and scores refer to every player.
+        removePlayer: {
+            action: 'Retirer',
+            // Read by screen readers: several « Retirer » buttons must be told apart.
+            actionFor: 'Retirer {nickname}',
+            confirmTitle: 'Retirer {nickname} ?',
+            confirmMessage:
+                'Le joueur disparaît de la liste et de la TV. Son téléphone revient à l’inscription : il pourra rejoindre à nouveau.',
+            confirm: 'Retirer',
+            cancel: 'Annuler',
+            failed: 'Le retrait n’a pas pu être demandé : réessayez.',
+        },
         // The programme of the rounds, once the game is started: the TV and the phones never see it.
         schedule: {
             title: 'Programme',

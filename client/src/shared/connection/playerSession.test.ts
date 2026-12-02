@@ -157,6 +157,11 @@ function fakeServer(
             reachable = true;
             callbacks.reconnected();
         },
+        /** The game master removes the player: the hub forgets the token and tells the phone. */
+        remove: () => {
+            known.clear();
+            handlers.get('ReceivePlayerRemoved')?.(undefined as never);
+        },
         /** Forgets every token, as a restarted server does. */
         restart: () => {
             known.clear();
@@ -315,6 +320,18 @@ describe('PlayerSession', () => {
 
         expect(store.current?.nickname).toBe('Léa');
         expect(nicknames.value).toBe('Léa');
+    });
+
+    it('forgets the token and shows the form when the game master removes the player', async () => {
+        const { session, server, tokens, nicknames } = await startedSession();
+        await session.join('Zoé');
+
+        server.remove();
+
+        expect(session.status).toBe('registering');
+        expect(tokens.value).toBeNull();
+        expect(nicknames.value).toBe('Zoé');
+        expect(await session.join('Zoé')).toBe('joined');
     });
 
     describe('with a kept token', () => {
