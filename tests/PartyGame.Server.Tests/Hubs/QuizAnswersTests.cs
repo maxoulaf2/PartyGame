@@ -302,7 +302,7 @@ public sealed class QuizAnswersTests : IAsyncDisposable
         var views = toDisplay.Display.Select(snapshot => Assert.IsType<QuizDisplayView>(snapshot.RoundView)).ToList();
         Assert.Equal(
             [(QuizQuestionPhase.Presentation, 1), (QuizQuestionPhase.Locked, 2)],
-            views.Select(view => (view.Phase, view.Choices.Length)));
+            views.Select(view => (view.Phase, view.ShownChoiceCount)));
         Assert.All(views, view => Assert.Null(view.AnswersCloseAt));
         Assert.Equal((1, 1), (views[^1].AnsweredCount, views[^1].ParticipantCount));
         var onPhone = Assert.IsType<QuizPlayerView>(toZoe.Player[0].RoundView);

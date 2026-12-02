@@ -574,7 +574,7 @@ function quizView(view: Partial<QuizDisplayView> = {}): QuizDisplayView {
             { letter: 'C', text: 'Melbourne' },
             { letter: 'D', text: 'Perth' },
         ],
-        choiceCount: 4,
+        shownChoiceCount: 4,
         answersCloseAt: null,
         answeredCount: 0,
         participantCount: 0,
@@ -664,7 +664,7 @@ test('/display/ shows the number of the question alone until the game master sho
             [fakePlayer(1, 'Zoé')],
             advertisedAddress,
             'Round',
-            quizView({ text: null, choices: [] }),
+            quizView({ text: null, shownChoiceCount: 0 }),
         ),
     );
 
@@ -684,39 +684,63 @@ test('/display/ shows the number of the question alone until the game master sho
 test('/display/ shows the choices one by one, each in the room it keeps once all are shown', async ({
     page,
 }) => {
+    // A long choice, which wraps and takes the smaller type, still to show; the countdown and the
+    // count of the answers, still to show as well.
+    const choices = quizView().choices.map((choice) =>
+        choice.letter === 'C'
+            ? { ...choice, text: 'Melbourne, la ville la plus peuplée de l’État de Victoria' }
+            : choice,
+    );
     // Without the fade, so that every box is measured where it stays.
-    const boxesOf = async (target: Page, shownCount: number) => {
+    const boxesOf = async (target: Page, view: Partial<QuizDisplayView>) => {
         await target.emulateMedia({ reducedMotion: 'reduce' });
-        const view = quizView();
         await serveDisplaySnapshot(
             target,
             fakeSnapshot(
                 [fakePlayer(1, 'Zoé')],
                 advertisedAddress,
                 'Round',
-                quizView({ choices: view.choices.slice(0, shownCount) }),
+                quizView({ choices, ...view }),
             ),
         );
         await target.goto('/display/');
-        const choices = target
+        const shown = target
             .getByRole('list', { name: fr.modes.quiz.choicesLabel })
             .getByRole('listitem');
-        await expect(choices).toHaveText(
-            ['A Sydney', 'B Canberra', 'C Melbourne', 'D Perth'].slice(0, shownCount),
-        );
+        await expect(shown).toHaveCount(view.shownChoiceCount ?? 4);
         const heading = target.getByRole('heading', { name: 'Quelle est la capitale' });
         return {
             heading: await heading.boundingBox(),
-            choices: await Promise.all((await choices.all()).map((choice) => choice.boundingBox())),
+            progress: await target.getByText('Question 3/5').boundingBox(),
+            choices: await Promise.all(
+                (await target.locator('ol > li').all()).map((choice) => choice.boundingBox()),
+            ),
         };
     };
 
-    const partly = await boxesOf(page, 2);
-    const full = await boxesOf(await page.context().newPage(), 4);
+    const before = await boxesOf(page, { shownChoiceCount: 1, participantCount: 0 });
+    const counting = await boxesOf(await page.context().newPage(), {
+        shownChoiceCount: 2,
+        answeredCount: 3,
+        participantCount: 12,
+    });
+    const full = await boxesOf(await page.context().newPage(), {
+        phase: 'Answering',
+        answersCloseAt: Date.now() + 60_000,
+        answeredCount: 3,
+        participantCount: 12,
+    });
+    const locked = await boxesOf(await page.context().newPage(), {
+        phase: 'Locked',
+        answeredCount: 12,
+        participantCount: 12,
+    });
 
-    // Nothing moves as the other choices show.
-    expect(partly.heading).toEqual(full.heading);
-    expect(partly.choices).toEqual(full.choices.slice(0, 2));
+    // Nothing moves as the other choices, the count of the answers and the countdown show.
+    for (const after of [counting, full, locked]) {
+        expect(before).toEqual(after);
+    }
+    await expect(page.getByText('Melbourne, la ville')).toBeHidden();
 });
 
 test('/display/ fits a long illustrated question and four long choices on a 1080p screen, readable and clear of the edges', async ({
@@ -873,7 +897,7 @@ test('/display/ counts down the answers and shows how many players answered, nev
     expect(first).toBeGreaterThanOrEqual(13);
     expect(first).toBeLessThanOrEqual(16);
     await expect.poll(() => shownSeconds(page), { timeout: 3_000 }).toBe(first - 1);
-    await expect(page.getByText(fr.modes.quiz.timeUp)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.timeUp)).toBeHidden();
     // The question and its choices stay on screen while the players answer.
     await expect(
         page.getByRole('list', { name: fr.modes.quiz.choicesLabel }).getByRole('listitem'),
@@ -884,7 +908,7 @@ test('/display/ counts the answers given while the choices show, without countdo
     page,
 }) => {
     const view = quizView({
-        choices: quizView().choices.slice(0, 2),
+        shownChoiceCount: 2,
         answeredCount: 3,
         participantCount: 9,
     });
@@ -899,7 +923,7 @@ test('/display/ counts the answers given while the choices show, without countdo
         page.getByText(fill(fr.modes.quiz.answered, { answered: 3, participants: 9 })),
     ).toBeVisible();
     await expect(page.getByRole('timer')).toHaveCount(0);
-    await expect(page.getByText(fr.modes.quiz.timeUp)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.timeUp)).toBeHidden();
 });
 
 test('/display/ stops the countdown at 0 and waits for the server to lock the answers', async ({
@@ -920,7 +944,7 @@ test('/display/ stops the countdown at 0 and waits for the server to lock the an
 
     await expect.poll(() => shownSeconds(page), { timeout: 4_000 }).toBe(0);
     // The countdown decides nothing: only a snapshot ends the answers.
-    await expect(page.getByText(fr.modes.quiz.timeUp)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.timeUp)).toBeHidden();
 });
 
 test('/display/ shows that the time is up once the countdown locked the answers', async ({
@@ -935,7 +959,7 @@ test('/display/ shows that the time is up once the countdown locked the answers'
     await page.goto('/display/');
 
     await expect(page.getByText(fr.modes.quiz.timeUp)).toBeVisible();
-    await expect(page.getByText(fr.modes.quiz.allAnswered)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.allAnswered)).toBeHidden();
     await expect(
         page.getByText(fill(fr.modes.quiz.answered, { answered: 2, participants: 3 })),
     ).toBeVisible();
@@ -954,7 +978,7 @@ test('/display/ shows that everybody answered once their last answer locked the 
     await page.goto('/display/');
 
     await expect(page.getByText(fr.modes.quiz.allAnswered)).toBeVisible();
-    await expect(page.getByText(fr.modes.quiz.timeUp)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.timeUp)).toBeHidden();
     await expect(page.getByRole('timer')).toHaveCount(0);
 });
 
@@ -1023,7 +1047,7 @@ test('/display/ reveals the correct answer, who chose each choice, and who did n
     await expect(
         page.getByRole('list', { name: fr.modes.quiz.display.unanswered }).getByRole('listitem'),
     ).toHaveText(['Léa']);
-    await expect(page.getByText(fr.modes.quiz.timeUp)).toHaveCount(0);
+    await expect(page.getByText(fr.modes.quiz.timeUp)).toBeHidden();
 });
 
 test('/display/ fits 20 long nicknames under a single choice on a 1080p screen, readable and clear of the edges', async ({

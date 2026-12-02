@@ -68,11 +68,6 @@ public sealed class QuizLeakTests
                 QuizGames.Started(_rounds, _players),
                 QuizGames.Started([_rounds[0] with { Questions = _rounds[0].Questions.SetItem(0, QuizGames.CapitalQuestion with { Text = "Quelle est la capitale du Canada ?" }) }], _players),
                 Audience.AllButGameMaster),
-            new SecretPair<GameState>(
-                "text of a choice hidden",
-                QuizGames.Shown(QuizGames.Started(_rounds, _players), choiceCount: 2),
-                QuizGames.Shown(QuizGames.Started([_rounds[0] with { Questions = _rounds[0].Questions.SetItem(0, WithChoiceText(QuizGames.CapitalQuestion, 2, "Brisbane")) }], _players), choiceCount: 2),
-                Audience.AllButGameMaster),
 
             CorrectAnswerPair("correct answer", _rounds),
             CorrectAnswerPair("correct answer, shuffled", _shuffled),
@@ -226,12 +221,6 @@ public sealed class QuizLeakTests
         QuizGames.Locked(Next(QuizGames.Revealed(QuizGames.Started([round], _players), (1, QuizChoiceLetter.A), (2, QuizChoiceLetter.A))), (1, QuizChoiceLetter.A));
 
     /// <summary>
-    /// The same question, one of its choices worded otherwise.
-    /// </summary>
-    private static QuizQuestion WithChoiceText(QuizQuestion question, int choice, string text) =>
-        question with { Choices = question.Choices.SetItem(choice, question.Choices[choice] with { Text = text }) };
-
-    /// <summary>
     /// The same game, moved on from its revealed question to the next one.
     /// </summary>
     private static GameState Next(GameState state) => QuizGames.Accepted(state, QuizGames.NextQuestion(state));
@@ -245,7 +234,7 @@ public sealed class QuizLeakTests
     {
         var round = QuizGames.RoundOf(state);
 
-        // The question in progress shows as the game master reads it out: first its text and image, then its choices.
+        // The question in progress shows as the game master reads it out: its text and image.
         if (!round.QuestionShown)
         {
             yield return new Secret(round.Question.Text, Audience.AllButGameMaster);
@@ -255,9 +244,11 @@ public sealed class QuizLeakTests
             }
         }
 
+        // The TV screen gets every choice from the start to lay them out at once, and hides those not shown yet; the
+        // phones never get their texts.
         foreach (var index in round.ChoiceOrder.Skip(round.ShownChoiceCount))
         {
-            yield return new Secret(round.Question.Choices[index].Text, Audience.AllButGameMaster);
+            yield return new Secret(round.Question.Choices[index].Text, Audience.Players);
         }
 
         // The questions to come, and their images, are discovered as they are played.

@@ -72,9 +72,8 @@ public sealed class QuizPresentationTests : IAsyncDisposable
         await FlushAsync(display);
         var views = toDisplay.Display.Skip(presented).Select(s => Assert.IsType<QuizDisplayView>(s.RoundView)).ToList();
         Assert.Equal(2, views.Count);
-        Assert.Equal(("Question ?", 0), (views[0].Text, views[0].Choices.Length));
-        Assert.Equal([new QuizChoiceView(QuizChoiceLetter.A, "Oui")], views[1].Choices);
-        LeakAssert.NoSecretReceived(Viewer.Display, toDisplay.Json, new Secret("Non", Audience.Everyone));
+        Assert.Equal(("Question ?", 0), (views[0].Text, views[0].ShownChoiceCount));
+        Assert.Equal(1, views[1].ShownChoiceCount);
         LeakAssert.NoSecretReceived(Viewer.Display, toDisplay.Json.Take(presented), new Secret("Question ?", Audience.Everyone));
     }
 

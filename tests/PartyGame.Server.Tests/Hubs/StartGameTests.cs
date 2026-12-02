@@ -66,7 +66,7 @@ public sealed class StartGameTests : IAsyncDisposable
         var toTheDisplay = Assert.IsType<QuizDisplayView>(toDisplay.Display[^1].RoundView);
         var toTheGameMaster = Assert.IsType<QuizGameMasterView>(toGameMaster.GameMaster[^1].RoundView);
         var toThePlayer = Assert.IsType<QuizPlayerView>(toZoe.Player[^1].RoundView);
-        Assert.Equal((Phase.Round, QuizQuestionPhase.Presentation, null, 2), (toDisplay.Display[^1].Phase, toTheDisplay.Phase, toTheDisplay.Text, toTheDisplay.ChoiceCount));
+        Assert.Equal((Phase.Round, QuizQuestionPhase.Presentation, null, 2), (toDisplay.Display[^1].Phase, toTheDisplay.Phase, toTheDisplay.Text, toTheDisplay.Choices.Length));
         Assert.Equal(("Question ?", false), (toTheGameMaster.Text, toTheGameMaster.QuestionShown));
         Assert.Equal((Phase.Round, QuizQuestionPhase.Presentation), (toZoe.Player[^1].Phase, toThePlayer.Phase));
         Assert.Equal([QuizChoiceLetter.A, QuizChoiceLetter.B], toThePlayer.Choices);
@@ -76,7 +76,7 @@ public sealed class StartGameTests : IAsyncDisposable
                 new QuizGameMasterChoice(QuizChoiceLetter.B, "Non", Correct: false, Shown: false, AnswerCount: 0),
             ],
             toTheGameMaster.Choices);
-        Assert.Empty(toTheDisplay.Choices);
+        Assert.Equal(0, toTheDisplay.ShownChoiceCount);
         Assert.DoesNotContain("correct", toDisplay.Json[^1], StringComparison.OrdinalIgnoreCase);
         // The phone has a place for the correct choice and the verdict, both empty until the reveal.
         Assert.Equal((null, null), (toThePlayer.CorrectChoice, toThePlayer.Verdict));
