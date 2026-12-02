@@ -747,6 +747,7 @@ export const fr = {
                 // countdown.
                 showQuestion: 'Afficher la question',
                 showChoice: 'Afficher la proposition {letter}',
+                showAll: 'Tout afficher',
                 // Marks the question, or a choice, the TV screen does not show yet.
                 hiddenOnDisplay: 'Pas encore affichée sur la TV',
                 revealAnswer: 'Révéler',

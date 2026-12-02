@@ -20,8 +20,9 @@ import type { OpenQuestionShowQuestion } from './OpenQuestionShowQuestion';
 import type { OpenQuestionSkipQuestion } from './OpenQuestionSkipQuestion';
 import type { QuizNextQuestion } from './QuizNextQuestion';
 import type { QuizRevealAnswer } from './QuizRevealAnswer';
+import type { QuizShowAllChoices } from './QuizShowAllChoices';
 import type { QuizShowChoice } from './QuizShowChoice';
 import type { QuizShowQuestion } from './QuizShowQuestion';
 import type { QuizSkipQuestion } from './QuizSkipQuestion';
 
-export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowChoice | QuizShowQuestion | QuizSkipQuestion;
+export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowAllChoices | QuizShowChoice | QuizShowQuestion | QuizSkipQuestion;

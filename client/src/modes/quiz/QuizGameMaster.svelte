@@ -6,6 +6,7 @@
         QuizGameMasterView,
         QuizNextQuestion,
         QuizRevealAnswer,
+        QuizShowAllChoices,
         QuizShowChoice,
         QuizShowQuestion,
         QuizSkipQuestion,
@@ -23,7 +24,12 @@
         $props();
 
     type Intent =
-        QuizShowQuestion | QuizShowChoice | QuizRevealAnswer | QuizNextQuestion | QuizSkipQuestion;
+        | QuizShowQuestion
+        | QuizShowChoice
+        | QuizShowAllChoices
+        | QuizRevealAnswer
+        | QuizNextQuestion
+        | QuizSkipQuestion;
 
     let sending = $state(false);
     // The question the game master asked to skip, until they confirm or cancel. The dialog goes away
@@ -40,6 +46,11 @@
         view.phase === 'Presentation' && view.questionShown
             ? (view.choices.find((choice) => !choice.shown) ?? null)
             : null,
+    );
+    // The shortcut shows at once what the TV screen still hides: offered while it would show more
+    // than the next step does.
+    const hiddenSteps = $derived(
+        (view.questionShown ? 0 : 1) + view.choices.filter((choice) => !choice.shown).length,
     );
     // The players answer from the first choice shown, while the game master reads out the others.
     const answersOpened = $derived(view.choices.some((choice) => choice.shown));
@@ -195,6 +206,16 @@
                     onclick={() => showChoice(letter)}
                 >
                     {fill(fr.modes.quiz.gm.showChoice, { letter })}
+                </button>
+            {/if}
+            {#if hiddenSteps > 1}
+                <button
+                    type="button"
+                    class="secondary"
+                    disabled={!interactive || sending}
+                    onclick={() => step('quiz.showAllChoices')}
+                >
+                    {fr.modes.quiz.gm.showAll}
                 </button>
             {/if}
         {:else if view.phase === 'Locked'}

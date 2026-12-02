@@ -89,6 +89,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
         {
             GameMasterRoundInput { RoundIntent: QuizShowQuestion show } => ShowQuestion(round, show),
             GameMasterRoundInput { RoundIntent: QuizShowChoice show } => ShowChoice(round, show, game, context),
+            GameMasterRoundInput { RoundIntent: QuizShowAllChoices show } => ShowAllChoices(round, show, game, context),
             GameMasterRoundInput { RoundIntent: QuizRevealAnswer reveal } => RevealAnswer(round, reveal, game),
             GameMasterRoundInput { RoundIntent: QuizNextQuestion next } => NextQuestion(round, next, context),
             GameMasterRoundInput { RoundIntent: QuizSkipQuestion skip } => SkipQuestion(round, skip, context),
@@ -306,7 +307,30 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             return RoundTransition.Rejected(round, reason);
         }
 
-        var shown = round with { ShownChoiceCount = round.ShownChoiceCount + 1 };
+        return ChoicesShown(round, round with { ShownChoiceCount = round.ShownChoiceCount + 1 }, game, context);
+    }
+
+    /// <summary>
+    /// Shows at once on the TV screen everything of the question presented it still hides: its text and image, then every
+    /// choice left. It does what the last choice shown does.
+    /// </summary>
+    private static RoundTransition ShowAllChoices(QuizRound round, QuizShowAllChoices show, GameState game, GameContext context)
+    {
+        RejectionReason? rejection =
+            show.QuestionNumber != round.QuestionNumber ? RejectionReason.QuestionMismatch
+            : round.Phase != QuizPhase.Presentation ? RejectionReason.PhaseMismatch
+            : null;
+        return rejection is { } reason
+            ? RoundTransition.Rejected(round, reason)
+            : ChoicesShown(round, round with { QuestionShown = true, ShownChoiceCount = round.ChoiceOrder.Length }, game, context);
+    }
+
+    /// <summary>
+    /// What follows choices shown on the TV screen: the first one opens the answers to the players registered now; the
+    /// last one starts their countdown, or locks them if every participant answered already.
+    /// </summary>
+    private static RoundTransition ChoicesShown(QuizRound round, QuizRound shown, GameState game, GameContext context)
+    {
         if (!AnswersOpened(round))
         {
             // Fixed now, so that the last answer expected is known: a player who joins later plays the next question.

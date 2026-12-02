@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using PartyGame.Contracts.Packs;
 using PartyGame.Contracts.Quiz;
+using PartyGame.Engine.Effects;
+using PartyGame.Engine.Modes.Quiz;
 using PartyGame.Engine.State;
 
 namespace PartyGame.Engine.Tests.Modes.Quiz;
@@ -268,6 +270,92 @@ public sealed class QuizPresentationTests
 
         // Then
         Assert.Equal(RejectionReason.PhaseMismatch, transition.Rejection);
+        Assert.Same(state, transition.State);
+    }
+
+    [Fact]
+    public void Handle_ShowAllChoices_QuestionHidden_ShowsTheQuestionAndEveryChoiceAndStartsTheCountdown()
+    {
+        // Given: Noé joins before anything shows, and takes part
+        var state = QuizGames.AtQuestion(QuizGames.Started(_rounds, _players), 1);
+        state = QuizGames.Accepted(state, Games.Join("Noé", player: 3));
+
+        // When
+        var transition = QuizGames.Engine.Handle(state, QuizGames.ShowAllChoices(state), Games.Context());
+
+        // Then
+        Assert.Null(transition.Rejection);
+        var display = DisplayOf(transition.State);
+        Assert.Equal(
+            (QuizQuestionPhase.Answering, QuizGames.IllustratedQuestion.Text, state.Media.UrlOf(QuizGames.Flag), 2),
+            (display.Phase, display.Text, display.ImageUrl, display.ShownChoiceCount));
+        Assert.NotNull(display.AnswersCloseAt);
+        Assert.All(GameMasterOf(transition.State).Choices, choice => Assert.True(choice.Shown));
+        Assert.Equal(3, QuizGames.RoundOf(transition.State).Participants.Length);
+        Assert.IsType<ScheduleTimer>(Assert.Single(transition.Effects));
+    }
+
+    [Fact]
+    public void Handle_ShowAllChoices_PartlyShown_ShowsTheRestToTheParticipantsOfTheOpening()
+    {
+        // Given: Noé joins once the first choice showed, too late to take part
+        var state = QuizGames.Shown(QuizGames.Started(_rounds, _players), choiceCount: 1);
+        state = QuizGames.Accepted(state, Games.Join("Noé", player: 3));
+
+        // When
+        var transition = QuizGames.Engine.Handle(state, QuizGames.ShowAllChoices(state), Games.Context());
+
+        // Then
+        Assert.Null(transition.Rejection);
+        var round = QuizGames.RoundOf(transition.State);
+        Assert.Equal((QuizPhase.Answering, 4), (round.Phase, round.ShownChoiceCount));
+        Assert.Equal([Games.PlayerIdOf(1), Games.PlayerIdOf(2)], round.Participants);
+    }
+
+    [Fact]
+    public void Handle_ShowAllChoices_EverybodyAnsweredAlready_LocksTheAnswersWithoutCountdown()
+    {
+        // Given
+        var state = QuizGames.Shown(QuizGames.Started(_rounds, _players), choiceCount: 2);
+        state = QuizGames.Accepted(state, QuizGames.Answer(state, 1, QuizChoiceLetter.A));
+        state = QuizGames.Accepted(state, QuizGames.Answer(state, 2, QuizChoiceLetter.B));
+
+        // When
+        var transition = QuizGames.Engine.Handle(state, QuizGames.ShowAllChoices(state), Games.Context());
+
+        // Then
+        Assert.Null(transition.Rejection);
+        Assert.Empty(transition.Effects);
+        var round = QuizGames.RoundOf(transition.State);
+        Assert.Equal((QuizPhase.Locked, null, 4), (round.Phase, round.AnswersCloseAt, round.ShownChoiceCount));
+    }
+
+    [Fact]
+    public void Handle_ShowAllChoicesTwice_IsRejected()
+    {
+        // Given: sent again, or by a second console, once everything shows
+        var state = QuizGames.Started(_rounds, _players);
+        state = QuizGames.Accepted(state, QuizGames.ShowAllChoices(state));
+
+        // When
+        var transition = QuizGames.Engine.Handle(state, QuizGames.ShowAllChoices(state), Games.Context());
+
+        // Then
+        Assert.Equal(RejectionReason.PhaseMismatch, transition.Rejection);
+        Assert.Same(state, transition.State);
+    }
+
+    [Fact]
+    public void Handle_ShowAllChoices_OtherQuestion_IsRejected()
+    {
+        // Given
+        var state = QuizGames.Started(_rounds, _players);
+
+        // When
+        var transition = QuizGames.Engine.Handle(state, QuizGames.ShowAllChoices(state, questionNumber: 2), Games.Context());
+
+        // Then
+        Assert.Equal(RejectionReason.QuestionMismatch, transition.Rejection);
         Assert.Same(state, transition.State);
     }
 
