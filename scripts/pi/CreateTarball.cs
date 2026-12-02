@@ -1,6 +1,8 @@
 // Packs the staged release into a .tar.gz with Unix permissions, which the tar of Windows cannot record:
 // without them, install.sh and the server would not be executable once extracted on the Pi.
 // Usage: dotnet run scripts/pi/CreateTarball.cs -- <staging folder> <archive> <root folder name in the archive>
+// File-based apps default to PublishAot, which pulls the ILCompiler package for nothing: this script only runs with dotnet run.
+#:property PublishAot=false
 using System.Formats.Tar;
 using System.IO.Compression;
 
