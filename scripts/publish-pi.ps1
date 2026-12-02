@@ -5,7 +5,8 @@
 .DESCRIPTION
     Construit le front (mêmes vérifications que start.ps1), publie le serveur pour linux-arm64 en
     mode autonome (aucun SDK .NET sur le Pi), puis produit artifacts\partygame-linux-arm64-<version>.tar.gz,
-    qui contient le serveur, le front et le script install.sh.
+    qui contient le serveur, le front, le script install.sh et les packs de packs\ (ils remplacent sur
+    le Pi les packs du même nom).
 
     Sur le Pi :
         tar xzf partygame-linux-arm64-<version>.tar.gz
@@ -74,6 +75,13 @@ try {
     Write-Step 'Scripts d''installation'
     Copy-Item (Join-Path $PSScriptRoot 'pi\install.sh') $staging
     Copy-Item (Join-Path $PSScriptRoot 'pi\kiosk.sh') $staging
+
+    # The packs of packs/ replace the ones of the same name on the Pi (install.sh).
+    Write-Step 'Packs'
+    $packs = @(Get-ChildItem (Join-Path $root 'packs') -Exclude '.gitkeep')
+    New-Item -ItemType Directory (Join-Path $staging 'packs') | Out-Null
+    $packs | Copy-Item -Destination (Join-Path $staging 'packs') -Recurse
+    Write-Host "    $($packs.Count) pack(s) : $(($packs | ForEach-Object Name) -join ', ')"
 
     Write-Step 'Archive'
     # The tar of Windows records no Unix permissions: install.sh and the server would not be executable.

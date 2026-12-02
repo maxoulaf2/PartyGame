@@ -259,7 +259,7 @@ Sur le PC, depuis la racine du dépôt :
 .\scripts\publish-pi.ps1
 ```
 
-Le script fait les mêmes vérifications que `start.ps1` et construit le front si besoin, publie le serveur pour `linux-arm64` en mode autonome, puis produit `artifacts\partygame-linux-arm64-<date>-<commit>.tar.gz` (environ 50 Mo) : serveur, front et script d'installation. Le suffixe `-modifie` signale une archive faite avec des modifications non commitées.
+Le script fait les mêmes vérifications que `start.ps1` et construit le front si besoin, publie le serveur pour `linux-arm64` en mode autonome, puis produit `artifacts\partygame-linux-arm64-<date>-<commit>.tar.gz` (environ 50 Mo, plus les packs) : serveur, front, script d'installation et packs du dossier `packs/` du dépôt. Le suffixe `-modifie` signale une archive faite avec des modifications non commitées.
 
 Copier l'archive sur le Pi, l'extraire et lancer l'installation :
 
@@ -275,7 +275,7 @@ Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le rela
 | Emplacement | Contenu |
 |---|---|
 | `/opt/partygame` | Serveur et front, remplacés à chaque mise à jour |
-| `/opt/partygame/packs` | Packs déposés par l'opérateur, conservés par les mises à jour |
+| `/opt/partygame/packs` | Packs de l'archive, qui remplacent ceux du même nom ; les autres packs déposés sur le Pi sont conservés |
 | `/opt/partygame/data` | Partie en cours |
 | `/opt/partygame/logs` | Fichiers de logs |
 | `/etc/partygame/partygame.env` | Réglages locaux |
@@ -311,7 +311,7 @@ L'ancien réglage `overscan_*` de `config.txt` n'a plus d'effet avec le pilote g
 
 ### Mettre à jour
 
-Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, mais `data/`, `packs/`, `logs/` et `partygame.env` sont conservés. Une partie en cours est donc proposée à la reprise après la mise à jour. Les réglages du kiosque n'apparaissent en commentaire que dans un `partygame.env` créé par une installation récente : les ajouter à la main dans un fichier plus ancien.
+Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, les packs de l'archive remplacent ceux du même nom sur le Pi, et `data/`, les autres packs, `logs/` et `partygame.env` sont conservés. Les packs ne sont installés que dans `/opt/partygame/packs`, même si `Packs__Directory` en désigne un autre. Une partie en cours est donc proposée à la reprise après la mise à jour. Les réglages du kiosque n'apparaissent en commentaire que dans un `partygame.env` créé par une installation récente : les ajouter à la main dans un fichier plus ancien.
 
 ### Réglages
 
