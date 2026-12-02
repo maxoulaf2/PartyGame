@@ -47,7 +47,11 @@
     );
 </script>
 
-<main class:revealed={view.reveal !== null} class:crowded>
+<main
+    class:revealed={view.reveal !== null}
+    class:crowded
+    class:illustrated={image !== null && view.text !== null}
+>
     <header>
         <p class="round">{round.title}</p>
         <div class="status">
@@ -85,6 +89,10 @@
             {/if}
         </div>
     </header>
+    {#if image && view.text !== null}
+        {@const src = image}
+        <img {src} alt={fr.modes.quiz.display.imageLabel} onerror={() => imageFailed(src)} />
+    {/if}
     <div class="question" class:long={longQuestion}>
         {#if view.text === null}
             <!-- The game master reads the question out first: it shows right after. -->
@@ -92,14 +100,6 @@
                 {fill(fr.modes.quiz.display.upcoming, { number: view.questionNumber })}
             </p>
         {:else}
-            {#if image}
-                {@const src = image}
-                <img
-                    {src}
-                    alt={fr.modes.quiz.display.imageLabel}
-                    onerror={() => imageFailed(src)}
-                />
-            {/if}
             <h1>{view.text}</h1>
         {/if}
     </div>
@@ -260,11 +260,50 @@
     }
 
     img {
-        flex: none;
-        max-width: 35vw;
-        max-height: 32vh;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
         border-radius: calc(14 * var(--u));
         object-fit: contain;
+    }
+
+    /* An illustrated question gives its image the left third of the screen, as large as it
+       fits, and keeps the question and its choices on the right. */
+    .illustrated {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) auto / 1fr 2fr;
+        column-gap: 3vw;
+    }
+
+    .illustrated header {
+        grid-column: 1 / -1;
+    }
+
+    .illustrated img {
+        grid-area: 2 / 1 / 4 / 2;
+    }
+
+    .illustrated .question,
+    .illustrated .choices {
+        grid-column: 2;
+    }
+
+    /* Long texts on two thirds of the width: a smaller type, still readable from 3 m. */
+    .illustrated .long h1 {
+        font-size: calc(17 * var(--u));
+    }
+
+    .illustrated .choices {
+        grid-template-columns: 1fr;
+        gap: calc(10 * var(--u));
+    }
+
+    .illustrated .choices > li {
+        padding-block: calc(6 * var(--u));
+    }
+
+    .illustrated .choices.long {
+        font-size: calc(16 * var(--u));
     }
 
     h1 {

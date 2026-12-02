@@ -791,6 +791,17 @@ test('/display/ fits a long illustrated question and four long choices on a 1080
         );
     });
     expect(overflows).toBe(false);
+    // The image takes the left third, the question and its choices the rest on its right.
+    const imageBox = await image.boundingBox();
+    const questionBox = await question.boundingBox();
+    expect(imageBox!.width).toBeGreaterThan(viewport.width * 0.25);
+    expect(questionBox!.x).toBeGreaterThan(imageBox!.x + imageBox!.width);
+    // The question stays inside its sticker.
+    const stickerBox = await page.locator('.question').boundingBox();
+    expect(questionBox!.y).toBeGreaterThanOrEqual(stickerBox!.y);
+    expect(questionBox!.y + questionBox!.height).toBeLessThanOrEqual(
+        stickerBox!.y + stickerBox!.height,
+    );
 });
 
 test('/display/ keeps the question on screen without its image when the image fails', async ({
