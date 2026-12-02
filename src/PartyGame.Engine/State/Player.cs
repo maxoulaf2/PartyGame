@@ -9,8 +9,8 @@ namespace PartyGame.Engine.State;
 /// <param name="Id">Identifier of the player, independent of their connections.</param>
 /// <param name="Nickname">Nickname shown to everybody, already normalized by <see cref="NicknameRules"/>.</param>
 /// <param name="IsConnected">
-/// Whether at least one connection of the player is open. A player who leaves stays registered, shown as disconnected:
-/// nobody is ever excluded from the game.
+/// Whether at least one connection of the player is open. A player who leaves stays registered, shown as disconnected,
+/// until the game master removes them from the lobby.
 /// </param>
 /// <param name="LastClientSeq">
 /// The number of the last intent of the player the engine accepted, 0 before the first one: an intent numbered up to it

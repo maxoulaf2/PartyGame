@@ -21,6 +21,7 @@ import type {
     RecoverSessionResult,
     ReloadPacksResult,
     ResolveSavedGameRequest,
+    RemovePlayerRequest,
     RenamePlayerRequest,
     RenamePlayerResult,
     ResumeSessionRequest,
@@ -67,7 +68,7 @@ export interface GameHubMethods {
     };
     SelectPack: { args: [request: SelectPackRequest]; result: SelectPackResult | null };
     ReloadPacks: { args: []; result: ReloadPacksResult | null };
-    // The next eight answer nothing: the snapshots show whether the intent was accepted.
+    // The next ones answer nothing: the snapshots show whether the intent was accepted.
     ResolveSavedGame: { args: [request: ResolveSavedGameRequest]; result: null };
     CheckSavedGameMedia: { args: []; result: null };
     NextRound: { args: [request: NextRoundRequest]; result: null };
@@ -78,6 +79,7 @@ export interface GameHubMethods {
     SetAmbientSound: { args: [request: SetAmbientSoundRequest]; result: null };
     PauseGame: { args: [request: PauseGameRequest]; result: null };
     AdjustScore: { args: [request: AdjustScoreRequest]; result: null };
+    RemovePlayer: { args: [request: RemovePlayerRequest]; result: null };
     ReorderRounds: { args: [request: ReorderRoundsRequest]; result: null };
     StartPreview: { args: [request: StartPreviewRequest]; result: null };
     ShowPreviewStep: { args: [request: ShowPreviewStepRequest]; result: null };

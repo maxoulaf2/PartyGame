@@ -44,6 +44,7 @@ public sealed class GameEngine(GameModes modes) : IGameEngine
             PlayerConnectionLost lost => Presence.ConnectionLost(state, lost),
             PlayerConnectionRestored restored => Presence.ConnectionRestored(state, restored),
             RenamePlayer rename => Renaming.Rename(state, rename),
+            RemovePlayer remove => Removal.Remove(state, remove),
             AdjustScore adjust => ScoreAdjustment.Adjust(state, adjust),
             StartGame start => Launch.Start(state, start, modes, context),
             PauseGame pause => GamePause.Handle(state, pause, modes, context),

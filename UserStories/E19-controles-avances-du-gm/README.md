@@ -24,7 +24,7 @@ Toutes les décisions qui bloquaient l'épopée sont prises (2026-10-06).
 1. **Pause en gel complet :** pendant la pause, les comptes à rebours et l'audio de la TV s'arrêtent, et toute intention de manche est refusée, des joueurs comme du GM. La TV et les téléphones affichent « Pause ». À la reprise, chaque compte à rebours repart du temps qui lui restait, et l'extrait reprend là où il s'était arrêté. Option écartée : un gel accompagné du classement sur la TV.
 2. **Retardataires à 0 point, sans rattrapage automatique :** la règle provisoire de E08 et E09 devient définitive. Un joueur arrivé en cours de partie participe à toute question dont les réponses s'ouvrent après son inscription et commence à 0 point. Le GM peut lui donner des points par l'ajustement manuel des scores (US-E19-02). Options écartées : démarrer avec le score du dernier, et un choix du GM à chaque arrivée.
 3. **Intentions GM par comparaison et échange :** comme les intentions qui nomment l'étape qu'elles font avancer (décision 1 du README de E07), un ajustement de score nomme le score qu'il corrige et un réordonnancement nomme l'ordre qu'il remplace. Une intention renvoyée ou envoyée par une seconde console qui ne voit pas le dernier état est rejetée comme obsolète. Choix de réalisation, ajustable sans nouvelle décision.
-4. **Pas d'exclusion de joueur :** la décision 4 du README de E04 reste valable.
+4. **Pas d'exclusion de joueur en cours de partie :** la décision 4 du README de E04 reste valable ; le retrait n'est possible que dans le lobby (US-E04-07).
 
 ## Ordre de réalisation suggéré
 

@@ -73,6 +73,18 @@ internal sealed class PlayerConnections(IGameInputWriter inputs)
         return true;
     }
 
+    /// <summary>
+    /// Forgets every connection of a player the game master removed: closing them reports nothing, since the loop no
+    /// longer knows the player.
+    /// </summary>
+    public void Forget(PlayerId playerId)
+    {
+        lock (_gate)
+        {
+            _connections.Remove(playerId);
+        }
+    }
+
     /// <summary>Returns whether the connection is the only one of the player.</summary>
     private bool Add(PlayerId playerId, string connectionId)
     {

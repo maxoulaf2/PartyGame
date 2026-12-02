@@ -74,6 +74,9 @@ internal static partial class HubLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Player {PlayerId} renamed {Nickname} by the game master")]
     public static partial void PlayerRenamed(this ILogger logger, Guid playerId, string nickname);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Player {PlayerId} removed from the lobby by the game master")]
+    public static partial void PlayerRemoved(this ILogger logger, Guid playerId);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Game started by the game master with {PlayerCount} players and pack {PackId} ({PackTitle})")]
     public static partial void GameStarted(this ILogger logger, int playerCount, string packId, string packTitle);
 

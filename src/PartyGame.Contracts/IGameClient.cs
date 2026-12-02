@@ -27,6 +27,12 @@ public interface IGameClient
     Task ReceivePlayerSnapshot(PlayerSnapshot snapshot);
 
     /// <summary>
+    /// Tells the phones of a player that the game master removed them: their token is no longer valid, and they return to
+    /// the registration form.
+    /// </summary>
+    Task ReceivePlayerRemoved();
+
+    /// <summary>
     /// Every incident of the server, sent to the game master alone, on each new one and right after the announcement.
     /// </summary>
     Task ReceiveIncidents(IncidentList incidents);

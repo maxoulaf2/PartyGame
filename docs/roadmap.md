@@ -61,7 +61,7 @@ Ce document découpe le projet en phases et en épopées. Il sert de base à l'�
 ### E04 — Lobby
 - Un joueur rejoint avec un pseudo (longueur limitée, doublons refusés) et reçoit un jeton du serveur.
 - L'écran TV affiche le QR code et la liste des joueurs connectés.
-- Le GM voit la liste, peut renommer un joueur (pas d'exclusion), et lance la partie.
+- Le GM voit la liste, peut renommer un joueur ou le retirer tant que la partie n'est pas lancée, et lance la partie.
 - Les inscriptions restent ouvertes après le lancement.
 - Le GM choisit l'interface réseau encodée dans le QR code quand plusieurs sont actives (en E02, seule la configuration le permet).
 

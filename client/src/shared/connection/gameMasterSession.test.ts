@@ -780,6 +780,26 @@ describe('GameMasterSession', () => {
         });
     });
 
+    describe('removePlayer', () => {
+        it('names the player', async () => {
+            const { session, server } = await grantedSession();
+
+            expect(await session.removePlayer(playerId)).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('RemovePlayer', { playerId });
+        });
+
+        it('sends nothing while disconnected', async () => {
+            const { session, server } = await grantedSession();
+            server.drop();
+
+            expect(await session.removePlayer(playerId)).toBe('unreachable');
+            expect(server.connection.invoke).not.toHaveBeenCalledWith(
+                'RemovePlayer',
+                expect.anything(),
+            );
+        });
+    });
+
     describe('skipRound', () => {
         it('names the round in progress', async () => {
             const { session, server } = await grantedSession();

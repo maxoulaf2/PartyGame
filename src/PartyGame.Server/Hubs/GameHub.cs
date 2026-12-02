@@ -63,6 +63,9 @@ internal sealed class GameHub(
     /// <summary>SignalR target of <see cref="RenamePlayerAsync"/>, as the clients call it.</summary>
     public const string RenamePlayer = nameof(RenamePlayer);
 
+    /// <summary>SignalR target of <see cref="RemovePlayerAsync"/>, as the clients call it.</summary>
+    public const string RemovePlayer = nameof(RemovePlayer);
+
     /// <summary>SignalR target of <see cref="StartGameAsync"/>, as the clients call it.</summary>
     public const string StartGame = nameof(StartGame);
 
@@ -276,7 +279,7 @@ internal sealed class GameHub(
             return Refused(JoinRefusal.MessageInvalid);
         }
 
-        if (Context.GetPlayerId() is not null)
+        if (IsIdentified())
         {
             logger.JoinRepeated(Context.ConnectionId);
             return Refused(JoinRefusal.AlreadyJoined);
@@ -332,8 +335,8 @@ internal sealed class GameHub(
     /// identity comes from the token alone, never from a connection identifier.
     /// </summary>
     /// <remarks>
-    /// The token is looked up in the state without going through the loop: tokens are never removed, and the state read
-    /// is immutable. Only the change of presence goes through the loop.
+    /// The token is looked up in the state without going through the loop: the state read is immutable. Only the change of
+    /// presence goes through the loop.
     /// </remarks>
     /// <param name="message">A <see cref="ResumeSessionRequest"/>.</param>
     [HubMethodName(ResumeSession)]
@@ -345,7 +348,7 @@ internal sealed class GameHub(
             return new ResumeSessionResult(ResumeSessionRefusal.MessageInvalid, PlayerId: null);
         }
 
-        if (Context.GetPlayerId() is not null)
+        if (IsIdentified())
         {
             logger.ResumeRepeated(Context.ConnectionId);
             return new ResumeSessionResult(ResumeSessionRefusal.AlreadyIdentified, PlayerId: null);
@@ -376,10 +379,15 @@ internal sealed class GameHub(
             return new ResumeSessionResult(ResumeSessionRefusal.ResumeFailed, PlayerId: null);
         }
 
-        // Read once in the group: a change made since is broadcast as well, and the phone keeps the newest. Players are
-        // never removed, so the player of a known token is there.
+        // Read once in the group: a change made since is broadcast as well, and the phone keeps the newest.
         var state = game.State;
-        var player = state.Players.First(p => p.Id == playerId);
+        if (state.Players.FirstOrDefault(p => p.Id == playerId) is not { } player)
+        {
+            // The game master removed the player meanwhile: the phone registers again.
+            await ReportConnectionLostAsync(playerId).ConfigureAwait(false);
+            return new ResumeSessionResult(ResumeSessionRefusal.SessionUnknown, PlayerId: null);
+        }
+
         logger.SessionResumed(playerId.Value, Context.ConnectionId);
         networkHealth.PlayerConnected(playerId, Transport(), ReportedRoundTrip());
         await Clients.Caller.ReceivePlayerSnapshot(snapshots.ForPlayer(state, player)).ConfigureAwait(false);
@@ -392,8 +400,7 @@ internal sealed class GameHub(
     /// stays anonymous until then.
     /// </summary>
     /// <remarks>
-    /// The code is looked up in the state without going through the loop, like a token: codes are never removed, and the
-    /// state read is immutable.
+    /// The code is looked up in the state without going through the loop, like a token: the state read is immutable.
     /// </remarks>
     /// <param name="message">A <see cref="RecoverSessionRequest"/>.</param>
     [HubMethodName(RecoverSession)]
@@ -458,10 +465,41 @@ internal sealed class GameHub(
             });
         }
 
-        // Logged as normalized by the engine. Players are never removed, so the renamed one is still there.
-        var renamed = game.State.Players.First(p => p.Id == request.PlayerId);
-        logger.PlayerRenamed(request.PlayerId.Value, renamed.Nickname);
+        // Logged as normalized by the engine, unless the player was removed meanwhile.
+        var renamed = game.State.Players.FirstOrDefault(p => p.Id == request.PlayerId);
+        logger.PlayerRenamed(request.PlayerId.Value, renamed?.Nickname ?? request.Nickname);
         return new RenamePlayerResult(Refusal: null);
+    }
+
+    /// <summary>
+    /// Removes a player from the lobby at the request of the game master. The loop alone decides whether the player can be
+    /// removed; their phones are told so, forget their token and return to the registration form. Nothing is answered: the
+    /// snapshots show the list of players either way.
+    /// </summary>
+    /// <param name="message">A <see cref="RemovePlayerRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(RemovePlayer)]
+    public async Task RemovePlayerAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<RemovePlayerRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(RemovePlayer, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the removal may be accepted whoever is left to see it.
+        var outcome = await inputs
+            .SubmitAsync(new Engine.Inputs.RemovePlayer(request.PlayerId, timeProvider.GetUtcNow()), CancellationToken.None)
+            .ConfigureAwait(false);
+        if (outcome.Status != InputStatus.Accepted)
+        {
+            return;
+        }
+
+        logger.PlayerRemoved(request.PlayerId.Value);
+        playerConnections.Forget(request.PlayerId);
+        networkHealth.PlayerRemoved(request.PlayerId);
+        await Clients.Group(HubGroups.Player(request.PlayerId)).ReceivePlayerRemoved().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1227,6 +1265,12 @@ internal sealed class GameHub(
 
         await base.OnDisconnectedAsync(exception).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Whether the connection acts for a player still registered: one whose player the game master removed may register
+    /// or resume another session.
+    /// </summary>
+    private bool IsIdentified() => Context.GetPlayerId() is { } playerId && game.State.Players.Any(p => p.Id == playerId);
 
     private static JoinResult Refused(JoinRefusal refusal) => new(refusal, PlayerId: null, Token: null);
 

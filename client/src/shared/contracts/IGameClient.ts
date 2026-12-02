@@ -16,6 +16,7 @@ export interface IGameClient {
     ReceiveDisplaySnapshot(snapshot: DisplaySnapshot): void;
     ReceiveGameMasterSnapshot(snapshot: GameMasterSnapshot): void;
     ReceivePlayerSnapshot(snapshot: PlayerSnapshot): void;
+    ReceivePlayerRemoved(): void;
     ReceiveIncidents(incidents: IncidentList): void;
     ReceiveNetworkHealth(health: NetworkHealth): void;
     ReceiveGameMasterCode(code: KioskGameMasterCode): void;
