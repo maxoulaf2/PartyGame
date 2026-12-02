@@ -150,11 +150,13 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             round.Descriptor.Questions.Length,
             PhaseOf(round),
 
-            // Nothing the TV screen does not show yet is sent: anyone may read its snapshots.
+            // The question is not sent before the TV screen shows it: anyone may read its snapshots.
             round.QuestionShown ? round.Question.Text : null,
             round.QuestionShown && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
+
+            // Every choice from the start, so that the screen lays them out once: nothing moves as they show.
             PublicChoicesOf(round),
-            round.ChoiceOrder.Length,
+            round.ShownChoiceCount,
             CloseTimeOf(round),
 
             // How many answered, never what: the choices stay secret until the reveal.
@@ -512,10 +514,10 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             .Select(player => (player, round.Answers.TryGetValue(player.Id, out var answer) ? answer.Choice : (QuizChoiceLetter?)null));
 
     /// <summary>
-    /// The choices of the question in progress the TV screen shows so far: nothing tells the correct one.
+    /// The choices of the question in progress, shown or not, in the order they show in: nothing tells the correct one.
     /// </summary>
     private static ImmutableArray<QuizChoiceView> PublicChoicesOf(QuizRound round) =>
-        [.. ShownChoicesOf(round).Take(round.ShownChoiceCount).Select(shown => new QuizChoiceView(shown.Letter, shown.Choice.Text))];
+        [.. ShownChoicesOf(round).Select(shown => new QuizChoiceView(shown.Letter, shown.Choice.Text))];
 
     /// <summary>
     /// When the answers close, while their countdown runs: the screens count down to it.

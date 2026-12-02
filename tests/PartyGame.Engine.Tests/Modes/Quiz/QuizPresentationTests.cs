@@ -26,9 +26,9 @@ public sealed class QuizPresentationTests
         var display = DisplayOf(state);
         var gameMaster = GameMasterOf(state);
 
-        // Then: the TV screen keeps the room of the four choices, without any text
-        Assert.Equal((QuizQuestionPhase.Presentation, null, null, 4), (display.Phase, display.Text, display.ImageUrl, display.ChoiceCount));
-        Assert.Empty(display.Choices);
+        // Then: the TV screen gets the four choices to lay them out at once, none of them shown
+        Assert.Equal((QuizQuestionPhase.Presentation, null, null, 0), (display.Phase, display.Text, display.ImageUrl, display.ShownChoiceCount));
+        Assert.Equal(["Canberra", "Sydney", "Melbourne", "Perth"], display.Choices.Select(c => c.Text));
         Assert.Equal((QuizGames.CapitalQuestion.Text, false), (gameMaster.Text, gameMaster.QuestionShown));
         Assert.Equal(["Canberra", "Sydney", "Melbourne", "Perth"], gameMaster.Choices.Select(c => c.Text));
         Assert.All(gameMaster.Choices, choice => Assert.False(choice.Shown));
@@ -75,7 +75,7 @@ public sealed class QuizPresentationTests
         Assert.Empty(transition.Effects);
         var display = DisplayOf(transition.State);
         Assert.Equal((QuizQuestionPhase.Presentation, QuizGames.CapitalQuestion.Text), (display.Phase, display.Text));
-        Assert.Empty(display.Choices);
+        Assert.Equal(0, display.ShownChoiceCount);
         var gameMaster = GameMasterOf(transition.State);
         Assert.True(gameMaster.QuestionShown);
         Assert.All(gameMaster.Choices, choice => Assert.False(choice.Shown));
@@ -149,7 +149,7 @@ public sealed class QuizPresentationTests
         // Then
         Assert.Null(transition.Rejection);
         Assert.Empty(transition.Effects);
-        Assert.Equal([new QuizChoiceView(QuizChoiceLetter.A, "Canberra")], DisplayOf(transition.State).Choices);
+        Assert.Equal(1, DisplayOf(transition.State).ShownChoiceCount);
         Assert.Equal([true, false, false, false], GameMasterOf(transition.State).Choices.Select(c => c.Shown));
         Assert.Equal(QuizQuestionPhase.Presentation, DisplayOf(transition.State).Phase);
     }
@@ -164,8 +164,9 @@ public sealed class QuizPresentationTests
         state = QuizGames.Accepted(state, QuizGames.ShowChoice(state, QuizChoiceLetter.C));
 
         // Then
-        Assert.Equal(["Canberra", "Sydney", "Melbourne"], DisplayOf(state).Choices.Select(c => c.Text));
-        Assert.Equal([QuizChoiceLetter.A, QuizChoiceLetter.B, QuizChoiceLetter.C], DisplayOf(state).Choices.Select(c => c.Letter));
+        Assert.Equal(3, DisplayOf(state).ShownChoiceCount);
+        Assert.Equal(["Canberra", "Sydney", "Melbourne"], DisplayOf(state).Choices.Take(3).Select(c => c.Text));
+        Assert.Equal([QuizChoiceLetter.A, QuizChoiceLetter.B, QuizChoiceLetter.C], DisplayOf(state).Choices.Take(3).Select(c => c.Letter));
         Assert.Equal([true, true, true, false], GameMasterOf(state).Choices.Select(c => c.Shown));
     }
 
@@ -180,7 +181,7 @@ public sealed class QuizPresentationTests
         state = QuizGames.Accepted(state, QuizGames.ShowChoice(state, QuizChoiceLetter.A));
 
         // Then
-        Assert.Equal([new QuizChoiceView(QuizChoiceLetter.A, first)], DisplayOf(state).Choices);
+        Assert.Equal(new QuizChoiceView(QuizChoiceLetter.A, first), DisplayOf(state).Choices[0]);
     }
 
     [Fact]
@@ -281,8 +282,7 @@ public sealed class QuizPresentationTests
 
         // Then
         var display = DisplayOf(next);
-        Assert.Equal((2, QuizQuestionPhase.Presentation, null, null, 2), (display.QuestionNumber, display.Phase, display.Text, display.ImageUrl, display.ChoiceCount));
-        Assert.Empty(display.Choices);
+        Assert.Equal((2, QuizQuestionPhase.Presentation, null, null, 0), (display.QuestionNumber, display.Phase, display.Text, display.ImageUrl, display.ShownChoiceCount));
         Assert.False(GameMasterOf(next).QuestionShown);
     }
 
@@ -296,8 +296,7 @@ public sealed class QuizPresentationTests
         var next = QuizGames.Accepted(state, QuizGames.SkipQuestion(state));
 
         // Then
-        Assert.Equal((2, null), (DisplayOf(next).QuestionNumber, DisplayOf(next).Text));
-        Assert.Empty(DisplayOf(next).Choices);
+        Assert.Equal((2, null, 0), (DisplayOf(next).QuestionNumber, DisplayOf(next).Text, DisplayOf(next).ShownChoiceCount));
     }
 
     private static QuizDisplayView DisplayOf(GameState state) =>

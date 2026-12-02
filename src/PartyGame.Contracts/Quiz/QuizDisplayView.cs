@@ -5,7 +5,9 @@ namespace PartyGame.Contracts.Quiz;
 /// <summary>
 /// What a quiz round shows on the TV screen: the question in progress, never its correct answer before the reveal, nor
 /// what any player chose: only how many answered. Both show once the answer is revealed. During the presentation, the
-/// question and its choices show as the game master reads them out: nothing the TV screen does not show yet is sent.
+/// question and its choices show as the game master reads them out. The text of the question and its image are sent
+/// once shown; the texts of the choices are all sent from the start, so that the screen lays them out once and nothing
+/// moves as they show: they never tell the correct one.
 /// </summary>
 /// <param name="QuestionNumber">Number of the question in the round, from 1.</param>
 /// <param name="QuestionCount">Number of questions of the round.</param>
@@ -18,12 +20,11 @@ namespace PartyGame.Contracts.Quiz;
 /// the TV screen shows it.
 /// </param>
 /// <param name="Choices">
-/// The choices shown so far, in the order shown, which is the order of their letters: they show one by one during the
-/// presentation, the countdown starting with the last one.
+/// Every choice of the question, shown or not, in the order of their letters, which is the order they show in: they
+/// show one by one during the presentation, the countdown starting with the last one.
 /// </param>
-/// <param name="ChoiceCount">
-/// How many choices the question has, shown or not, so that the screen keeps their room: the phones show as many
-/// buttons from the start, each unlocked as its choice shows.
+/// <param name="ShownChoiceCount">
+/// How many choices show so far: the first ones of <paramref name="Choices"/>. The others keep their room, hidden.
 /// </param>
 /// <param name="AnswersCloseAt">
 /// When the answers close, in milliseconds since the Unix epoch on the clock of the server, while their countdown runs;
@@ -44,7 +45,7 @@ public sealed record QuizDisplayView(
     string? Text,
     string? ImageUrl,
     ImmutableArray<QuizChoiceView> Choices,
-    int ChoiceCount,
+    int ShownChoiceCount,
     long? AnswersCloseAt,
     int AnsweredCount,
     int ParticipantCount,

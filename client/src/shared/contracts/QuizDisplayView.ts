@@ -15,7 +15,7 @@ export interface QuizDisplayView {
     readonly text: string | null;
     readonly imageUrl: string | null;
     readonly choices: readonly QuizChoiceView[];
-    readonly choiceCount: number;
+    readonly shownChoiceCount: number;
     readonly answersCloseAt: number | null;
     readonly answeredCount: number;
     readonly participantCount: number;

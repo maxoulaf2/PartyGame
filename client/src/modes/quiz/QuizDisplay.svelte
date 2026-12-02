@@ -29,14 +29,13 @@
         return view.reveal?.answers.filter((answer) => answer.choice === letter) ?? [];
     }
 
+    const locked = $derived(view.phase === 'Locked');
+    const everybodyAnswered = $derived(view.answeredCount === view.participantCount);
+
     const unanswered = $derived(
         view.reveal?.answers.filter((answer) => answer.choice === null) ?? [],
     );
 
-    const letters: readonly QuizChoiceLetter[] = ['A', 'B', 'C', 'D'];
-    // The choices the game master has not shown yet keep their room, so that nothing moves on
-    // screen as they show one by one.
-    const hiddenLetters = $derived(letters.slice(view.choices.length, view.choiceCount));
     // Long texts take a smaller type, so that a question of 200 characters, its image and four
     // choices of 80 characters still fit at once.
     const longQuestion = $derived((view.text?.length ?? 0) > 80);
@@ -61,30 +60,33 @@
                     count: view.questionCount,
                 })}
             </p>
-            {#if view.phase !== 'Revealed' && view.participantCount > 0}
+            {#if view.phase !== 'Revealed'}
                 <!-- How many answered, never what: the choices stay secret until the reveal. The
-                     answers open with the first choice shown. -->
-                <p class="answered">
+                     answers open with the first choice shown; the count keeps its room before, so
+                     that nothing moves as it shows. -->
+                <p class="answered" class:shown={view.participantCount > 0}>
                     {fill(fr.modes.quiz.answered, {
                         answered: view.answeredCount,
                         participants: view.participantCount,
                     })}
                 </p>
-            {/if}
-            {#if view.answersCloseAt !== null}
-                <p class="countdown">
-                    <Countdown
-                        closeAt={view.answersCloseAt}
-                        {clock}
-                        label={fr.modes.quiz.timeLeft}
-                        ring
-                    />
-                </p>
-            {:else if view.phase === 'Locked'}
-                <p class="time-up">
-                    {view.answeredCount === view.participantCount
-                        ? fr.modes.quiz.allAnswered
-                        : fr.modes.quiz.timeUp}
+                <!-- The countdown and the end of the answers on top of each other, the room of the
+                     widest kept from the start. -->
+                <p class="answers-end">
+                    <span class="countdown" class:shown={view.answersCloseAt !== null}>
+                        <Countdown
+                            closeAt={view.answersCloseAt ?? 0}
+                            {clock}
+                            label={fr.modes.quiz.timeLeft}
+                            ring
+                        />
+                    </span>
+                    <span class="time-up" class:shown={locked && everybodyAnswered}
+                        >{fr.modes.quiz.allAnswered}</span
+                    >
+                    <span class="time-up" class:shown={locked && !everybodyAnswered}
+                        >{fr.modes.quiz.timeUp}</span
+                    >
                 </p>
             {/if}
         </div>
@@ -104,9 +106,14 @@
         {/if}
     </div>
     <ol class="choices" class:long={longChoices} aria-label={fr.modes.quiz.choicesLabel}>
-        {#each view.choices as choice (choice.letter)}
+        <!-- Every choice from the start, those not shown yet hidden in their room: nothing moves on
+             screen as they show one by one. -->
+        {#each view.choices as choice, index (choice.letter)}
             {@const correct = view.reveal?.correctChoice === choice.letter}
+            {@const hidden = index >= view.shownChoiceCount}
             <li
+                class:hidden-choice={hidden}
+                aria-hidden={hidden}
                 class:correct
                 class:wrong={view.reveal !== null && !correct}
                 style:--choice-color={choiceColor(choice.letter)}
@@ -142,14 +149,6 @@
                         {/if}
                     </div>
                 {/if}
-            </li>
-        {/each}
-        {#each hiddenLetters as letter (letter)}
-            <li class="hidden-choice" aria-hidden="true">
-                <div class="choice">
-                    <span class="badge"><ChoiceMarker {letter} color="var(--color-ink)" /></span>
-                    <span class="text">&nbsp;</span>
-                </div>
             </li>
         {/each}
     </ol>
@@ -212,6 +211,32 @@
         font-size: calc(17 * var(--u));
     }
 
+    .answered,
+    .answers-end > *:not(.shown) {
+        visibility: hidden;
+    }
+
+    .answered.shown {
+        visibility: visible;
+    }
+
+    /* Wide enough for two-digit counts, so that it keeps its width as the answers come. */
+    .answered {
+        min-width: 12em;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+    }
+
+    .answers-end {
+        display: grid;
+        justify-items: end;
+        align-items: center;
+    }
+
+    .answers-end > * {
+        grid-area: 1 / 1;
+    }
+
     .progress,
     .time-up {
         padding: calc(5 * var(--u)) calc(14 * var(--u));
@@ -234,7 +259,7 @@
     }
 
     /* The seconds left, readable from the back of the room. */
-    .countdown {
+    .answers-end .countdown {
         font-size: calc(26 * var(--u));
     }
 
@@ -381,7 +406,8 @@
     @media (prefers-reduced-motion: no-preference) {
         h1,
         img,
-        .choices > li {
+        /* A hidden choice is already there: it fades in as it shows. */
+        .choices > li:not(.hidden-choice) {
             animation: appear 0.4s ease-out;
         }
     }

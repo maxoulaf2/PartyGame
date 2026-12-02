@@ -61,7 +61,7 @@ function displayView(view: Partial<QuizDisplayView> = {}): QuizDisplayView {
             { letter: 'A', text: 'Sydney' },
             { letter: 'B', text: 'Canberra' },
         ],
-        choiceCount: 2,
+        shownChoiceCount: 2,
         answersCloseAt: null,
         answeredCount: 0,
         participantCount: 0,

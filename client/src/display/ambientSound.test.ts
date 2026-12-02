@@ -47,8 +47,11 @@ function quiz(phase: QuizDisplayView['phase'], questionNumber = 1): DisplaySnaps
         phase,
         text: 'Question ?',
         imageUrl: null,
-        choices: [],
-        choiceCount: 2,
+        choices: [
+            { letter: 'A', text: 'Oui' },
+            { letter: 'B', text: 'Non' },
+        ],
+        shownChoiceCount: 0,
         answersCloseAt: null,
         answeredCount: 0,
         participantCount: 1,
