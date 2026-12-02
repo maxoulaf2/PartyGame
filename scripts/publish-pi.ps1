@@ -5,8 +5,8 @@
 .DESCRIPTION
     Construit le front (mêmes vérifications que start.ps1), publie le serveur pour linux-arm64 en
     mode autonome (aucun SDK .NET sur le Pi), puis produit artifacts\partygame-linux-arm64-<version>.tar.gz,
-    qui contient le serveur, le front, le script install.sh et les packs de packs\ (ils remplacent sur
-    le Pi les packs du même nom).
+    qui contient le serveur, le front, le script install.sh et les packs de packs\ (sur le Pi, ils
+    remplacent tous les packs : un pack retiré de packs\ y est supprimé).
 
     Sur le Pi :
         tar xzf partygame-linux-arm64-<version>.tar.gz
@@ -76,7 +76,7 @@ try {
     Copy-Item (Join-Path $PSScriptRoot 'pi\install.sh') $staging
     Copy-Item (Join-Path $PSScriptRoot 'pi\kiosk.sh') $staging
 
-    # The packs of packs/ replace the ones of the same name on the Pi (install.sh).
+    # The packs of the Pi become a copy of packs/ (install.sh).
     Write-Step 'Packs'
     $packs = @(Get-ChildItem (Join-Path $root 'packs') -Exclude '.gitkeep')
     New-Item -ItemType Directory (Join-Path $staging 'packs') | Out-Null

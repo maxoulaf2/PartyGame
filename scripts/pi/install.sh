@@ -3,8 +3,8 @@
 # scripts/publish-pi.ps1. Run it with sudo from that folder: sudo ./install.sh, or sudo ./install.sh --kiosk
 # to also show the TV screen on the Pi's HDMI output. Once installed, the kiosk is kept by later updates.
 #
-# The binaries in /opt/partygame are replaced, and so are the packs of the same name as the archive's; data/
-# (the saved game), the other packs, logs/ and the local settings in /etc/partygame/partygame.env are kept. Every check runs before the first change.
+# The binaries in /opt/partygame are replaced, and packs/ becomes a copy of the archive's; data/ (the saved
+# game), logs/ and the local settings in /etc/partygame/partygame.env are kept. Every check runs before the first change.
 set -euo pipefail
 
 readonly app_dir=/opt/partygame
@@ -127,14 +127,11 @@ chmod 755 "$app_dir/PartyGame.Server" "$app_dir/kiosk.sh"
 for folder in "${kept[@]}"; do
     mkdir -p "$app_dir/$folder"
 done
-# The packs of the archive replace the ones of the same name; the other packs of the Pi are kept.
+# The packs of the Pi mirror the ones of the archive: a pack removed from packs/ on the PC is removed here.
 if [[ -d $source_dir/packs ]]; then
-    for pack in "$source_dir"/packs/*; do
-        [[ -e $pack ]] || continue
-        rm -rf "${app_dir:?}/packs/$(basename "$pack")"
-        cp -R "$pack" "$app_dir/packs/"
-        printf '    Pack %s\n' "$(basename "$pack")"
-    done
+    find "$app_dir/packs" -mindepth 1 -delete
+    cp -R "$source_dir/packs/." "$app_dir/packs/"
+    printf "    Packs remplacés par ceux de l'archive\n"
 fi
 for folder in "${kept[@]}"; do
     chown -R "$account:$account" "$app_dir/$folder"
