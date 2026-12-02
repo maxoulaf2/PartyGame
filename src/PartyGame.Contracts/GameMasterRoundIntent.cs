@@ -23,6 +23,7 @@ namespace PartyGame.Contracts;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(QuizShowQuestion), "quiz.showQuestion")]
 [JsonDerivedType(typeof(QuizShowChoice), "quiz.showChoice")]
+[JsonDerivedType(typeof(QuizShowAllChoices), "quiz.showAllChoices")]
 [JsonDerivedType(typeof(QuizRevealAnswer), "quiz.revealAnswer")]
 [JsonDerivedType(typeof(QuizNextQuestion), "quiz.nextQuestion")]
 [JsonDerivedType(typeof(QuizSkipQuestion), "quiz.skipQuestion")]

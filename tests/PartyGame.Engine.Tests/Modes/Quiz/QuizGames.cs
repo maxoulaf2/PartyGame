@@ -105,6 +105,10 @@ internal static class QuizGames
     public static GameMasterRoundInput ShowChoice(GameState state, QuizChoiceLetter choice, int? questionNumber = null) =>
         new(new QuizShowChoice(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, choice), Games.Now);
 
+    /// <summary>The game master shows at once what the TV screen still hides of the question in progress.</summary>
+    public static GameMasterRoundInput ShowAllChoices(GameState state, int? questionNumber = null) =>
+        new(new QuizShowAllChoices(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber), Games.Now);
+
     /// <summary>
     /// The same game, its question in progress shown on the TV screen if it is not yet, then its next choices, up to the
     /// given count: the first one opens the answers, the last one starts their countdown.

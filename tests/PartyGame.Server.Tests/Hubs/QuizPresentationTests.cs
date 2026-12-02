@@ -103,6 +103,28 @@ public sealed class QuizPresentationTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ShowAllChoices_QuestionHidden_ShowsEverythingAndStartsTheCountdownOnTheDisplay()
+    {
+        // Given
+        await using var display = await HubClients.ConnectAsync(_factory);
+        await using var gameMaster = await ConnectGameMasterAsync();
+        await AnnounceAsync(display, Role.Display);
+        await using var zoe = await JoinAsync("Zoé");
+        await gameMaster.StartGameAndFirstRoundAsync(Game, Ct);
+        await FlushAsync(display);
+        using var toDisplay = new ReceivedSnapshots(display);
+
+        // When
+        await SendAsync(gameMaster, new QuizShowAllChoices(RoundId, 1));
+
+        // Then: one snapshot, with everything shown at once
+        await FlushAsync(display);
+        var view = Assert.IsType<QuizDisplayView>(Assert.Single(toDisplay.Display).RoundView);
+        Assert.Equal((QuizQuestionPhase.Answering, "Question ?", 2), (view.Phase, view.Text, view.ShownChoiceCount));
+        Assert.NotNull(view.AnswersCloseAt);
+    }
+
+    [Fact]
     public async Task ShowQuestion_FromAPlayer_IsIgnored()
     {
         // Given
