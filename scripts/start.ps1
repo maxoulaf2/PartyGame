@@ -13,7 +13,8 @@
     Port d'écoute. Par défaut : la variable d'environnement Network__Port, sinon 5000.
 
 .PARAMETER GameMasterCode
-    Code GM imposé (6 chiffres), pour le développement. À ne pas utiliser pour une vraie soirée.
+    Code GM imposé (6 chiffres) pour ce lancement. Pour un code fixe permanent, la variable
+    d'environnement GameMaster__Code (docs/installation.md, « Code game master »).
 
 .PARAMETER Rebuild
     Reconstruit le front même s'il semble à jour.
