@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "title": "Soirée top",
+  "rounds": [
+    {
+      "type": "top",
+      "title": "Le grand classement",
+      "penaltySeconds": 2,
+      "questions": [
+        { "text": "Les pays les plus peuplés du monde", "answers": ["Inde", "Chine", "États-Unis"] },
+        { "text": "Les océans, du plus grand au plus petit", "answers": ["Pacifique", "Atlantique"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "formatVersion": 1,
+  "title": "Tops d'exemple",
+  "description": "Cinq classements à reconstituer au buzzer, pour découvrir le mode top.",
+  "rounds": [
+    {
+      "type": "top",
+      "title": "Le grand classement",
+      "penaltySeconds": 8,
+      "questions": [
+        { "text": "Les océans, du plus grand au plus petit", "answers": ["Pacifique", "Atlantique", "Indien", "Austral", "Arctique"] },
+        { "text": "Les planètes du système solaire, de la plus grande à la plus petite", "answers": ["Jupiter", "Saturne", "Uranus", "Neptune", "Terre", "Vénus", "Mars", "Mercure"] },
+        { "text": "Les pays les plus peuplés du monde", "answers": ["Inde", "Chine", "États-Unis", "Indonésie", "Pakistan"] },
+        { "text": "Les continents, du plus peuplé au moins peuplé (hors Antarctique)", "answers": ["Asie", "Afrique", "Europe", "Amérique du Nord", "Amérique du Sud", "Océanie"] },
+        {
+          "text": "Les plus hauts sommets du monde",
+          "answers": ["Everest", "K2", "Kangchenjunga", "Lhotse", "Makalu", "Cho Oyu", "Dhaulagiri", "Manaslu", "Nanga Parbat", "Annapurna"]
+        }
+      ]
+    }
+  ]
+}

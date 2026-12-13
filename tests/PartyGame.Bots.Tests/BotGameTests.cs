@@ -44,6 +44,7 @@ public sealed class BotGameTests : IAsyncDisposable
             .. quizzes,
             new { type = "openquestion", title = "Libre", answerSeconds = 5, questions = new[] { new { text = "Capitale ?", answer = "Paris" } } },
             new { type = "buzzer", title = "Buzzer", questions = new[] { new { text = "Question ?", answer = "Réponse" } } },
+            new { type = "top", title = "Top", penaltySeconds = 1, questions = new[] { new { text = "Classement ?", answers = new[] { "Un", "Deux", "Trois" } } } },
             new { type = "blindtest", title = "Blind test", tracks = new[] { new { excerpt = new { file = "extrait.mp3", duration = 5 }, title = "Titre", artist = "Artiste" } } },
         ];
         File.WriteAllBytes(Path.Combine(pack.FullName, "extrait.mp3"), Mp3Samples.Constant(383));

@@ -7,5 +7,6 @@ import type { BlindTestDisplayView } from './BlindTestDisplayView';
 import type { BuzzerDisplayView } from './BuzzerDisplayView';
 import type { OpenQuestionDisplayView } from './OpenQuestionDisplayView';
 import type { QuizDisplayView } from './QuizDisplayView';
+import type { TopDisplayView } from './TopDisplayView';
 
-export type DisplayRoundView = BlindTestDisplayView | BuzzerDisplayView | OpenQuestionDisplayView | QuizDisplayView;
+export type DisplayRoundView = BlindTestDisplayView | BuzzerDisplayView | OpenQuestionDisplayView | QuizDisplayView | TopDisplayView;

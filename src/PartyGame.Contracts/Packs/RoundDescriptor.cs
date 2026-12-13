@@ -16,6 +16,7 @@ namespace PartyGame.Contracts.Packs;
 [JsonDerivedType(typeof(BuzzerRoundDescriptor), "buzzer")]
 [JsonDerivedType(typeof(BlindTestRoundDescriptor), "blindtest")]
 [JsonDerivedType(typeof(OpenQuestionRoundDescriptor), "openquestion")]
+[JsonDerivedType(typeof(TopRoundDescriptor), "top")]
 [Description("Activité du pack, jouée comme une manche. Son type désigne le mode de jeu qui la joue.")]
 public abstract record RoundDescriptor
 {

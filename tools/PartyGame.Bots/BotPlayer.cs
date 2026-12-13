@@ -9,6 +9,7 @@ using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Serialization;
+using PartyGame.Contracts.Top;
 
 namespace PartyGame.Bots;
 
@@ -259,6 +260,17 @@ internal sealed class BotPlayer : IAsyncDisposable
                 (intent, reflects) = (trackBuzz, s => BlindTestBot.Reflects(s, trackBuzz));
                 Buzzed((round.RoundId, view.TrackNumber, view.Opening), trackBuzz.PressedAt);
                 break;
+            case TopPlayerView view when view.Buzzer == BuzzerButtonState.Open:
+                // A penalty in progress delays the press: the buzz drawn for this opening waits for its end.
+                if (!IsDue((round.RoundId, view.QuestionNumber, view.Opening), now => BuzzerBot.BuzzAt(Math.Max(now, view.BlockedUntil ?? 0), _behavior, _random)))
+                {
+                    return;
+                }
+
+                var topBuzz = new TopBuzz(round.RoundId, view.QuestionNumber, view.Opening, ServerNow);
+                (intent, reflects) = (topBuzz, s => TopBot.Reflects(s, topBuzz));
+                Buzzed((round.RoundId, view.QuestionNumber, view.Opening), topBuzz.PressedAt);
+                break;
             default:
                 return;
         }
@@ -364,6 +376,7 @@ internal sealed class BotPlayer : IAsyncDisposable
     {
         BuzzerPlayerView { Buzzer: BuzzerButtonState.Won } view => (snapshot.Round!.RoundId, view.QuestionNumber, view.Opening),
         BlindTestPlayerView { Buzzer: BuzzerButtonState.Won } view => (snapshot.Round!.RoundId, view.TrackNumber, view.Opening),
+        TopPlayerView { Buzzer: BuzzerButtonState.Won } view => (snapshot.Round!.RoundId, view.QuestionNumber, view.Opening),
         _ => null,
     };
 

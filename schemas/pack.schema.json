@@ -446,6 +446,92 @@
               "questions"
             ],
             "additionalProperties": false
+          },
+          {
+            "description": "Manche de tops : chaque question a une liste classée de réponses cachées. Les joueurs buzzent pour en proposer une à voix haute : le game master la dévoile si elle est dans la liste, sinon le joueur est bloqué quelques secondes.",
+            "properties": {
+              "type": {
+                "description": "Manche de tops : chaque question a une liste classée de réponses cachées. Les joueurs buzzent pour en proposer une à voix haute : le game master la dévoile si elle est dans la liste, sinon le joueur est bloqué quelques secondes.",
+                "const": "top"
+              },
+              "title": {
+                "description": "Titre de la manche, affiché à tous.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "description": {
+                "description": "Présentation facultative de la manche, affichée avec la règle du mode quand la manche est annoncée.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "points": {
+                "description": "Points de toute réponse trouvée, quel que soit son rang, de 0 à 10 000. 200 si absent.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "rankBonus": {
+                "description": "Bonus de la réponse n° 1, ajouté aux points : il décroît avec le rang, jusqu'à 0 pour la dernière réponse. De 0 à 10 000, 300 si absent.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "penaltySeconds": {
+                "description": "Secondes pendant lesquelles un joueur ne peut plus buzzer après une mauvaise réponse, de 0 à 60. 10 si absent.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "questions": {
+                "description": "Questions de la manche, de 1 à 50, posées dans cet ordre.",
+                "type": "array",
+                "items": {
+                  "description": "Question d'une manche de tops, avec ses réponses classées.",
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "description": "Texte de la question ou thème du top, affiché sur l'écran TV à l'ouverture du buzzer.",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "answers": {
+                      "description": "Réponses, de la n° 1 à la dernière du classement : de 2 à 10, chacune de 1 à 60 caractères et sans doublon (casse, accents et article initial ignorés).",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 2,
+                      "maxItems": 10
+                    },
+                    "image": {
+                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "answers"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 50
+              }
+            },
+            "required": [
+              "title",
+              "questions"
+            ],
+            "additionalProperties": false
           }
         ]
       },

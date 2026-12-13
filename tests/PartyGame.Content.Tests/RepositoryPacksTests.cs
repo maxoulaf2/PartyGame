@@ -6,6 +6,7 @@ using PartyGame.Engine.Modes.BlindTest;
 using PartyGame.Engine.Modes.OpenQuestion;
 using PartyGame.Engine.Modes.Quiz;
 using PartyGame.Engine.Modes.QuizBuzzer;
+using PartyGame.Engine.Modes.Top;
 using PartyGame.Tests.Shared;
 
 namespace PartyGame.Content.Tests;
@@ -19,7 +20,7 @@ public sealed partial class RepositoryPacksTests
     // The repository holds no zip pack: nothing is ever extracted there.
     private static readonly string _noCache = Path.Combine(Path.GetTempPath(), "partygame-tests", "no-cache");
 
-    private static readonly GameModes _modes = new([new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode()]);
+    private static readonly GameModes _modes = new([new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode(), new TopMode()]);
 
     private static readonly PackLibrary _library = new PackLoader(_modes.Validate).LoadAll(Path.Combine(RepositoryRoot.Find(), "sample-packs"), _noCache);
 
@@ -54,6 +55,17 @@ public sealed partial class RepositoryPacksTests
 
         Assert.Equal(10, round.Questions.Length);
         Assert.Contains(round.Questions, question => question.Image is not null);
+    }
+
+    [Fact]
+    public void SampleTopPack_Content_CoversWhatTheDemonstrationShows()
+    {
+        var pack = Assert.Single(_library.Packs, pack => pack.Id == "top-exemple");
+        Assert.True(pack.IsValid);
+        var round = Assert.IsType<TopRoundDescriptor>(Assert.Single(pack.Descriptor.Rounds));
+
+        Assert.Equal(5, round.Questions.Length);
+        Assert.Contains(round.Questions, question => question.Answers.Length == 10);
     }
 
     [Fact]
@@ -92,7 +104,7 @@ public sealed partial class RepositoryPacksTests
         Assert.True(pack.IsValid);
 
         Assert.Equal(
-            [typeof(QuizRoundDescriptor), typeof(OpenQuestionRoundDescriptor), typeof(BuzzerRoundDescriptor), typeof(BlindTestRoundDescriptor)],
+            [typeof(QuizRoundDescriptor), typeof(OpenQuestionRoundDescriptor), typeof(BuzzerRoundDescriptor), typeof(TopRoundDescriptor), typeof(BlindTestRoundDescriptor)],
             pack.Descriptor.Rounds.Select(round => round.GetType()));
         Assert.True(File.Exists(Path.Combine(pack.Folder, "LICENCE.md")));
     }
@@ -102,6 +114,7 @@ public sealed partial class RepositoryPacksTests
     [InlineData("buzzer")]
     [InlineData("blindtest")]
     [InlineData("openquestion")]
+    [InlineData("top")]
     public void ModeDocumentation_Example_IsAValidPack(string mode)
     {
         // Given: the complete example of docs/modes/<mode>.md, in a copy of the sample pack of the mode, whose media it uses.

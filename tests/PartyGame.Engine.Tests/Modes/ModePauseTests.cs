@@ -7,12 +7,14 @@ using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.Common;
 using PartyGame.Engine.Modes.QuizBuzzer;
+using PartyGame.Engine.Modes.Top;
 using PartyGame.Engine.Projections;
 using PartyGame.Engine.State;
 using PartyGame.Engine.Tests.Modes.BlindTest;
 using PartyGame.Engine.Tests.Modes.OpenQuestion;
 using PartyGame.Engine.Tests.Modes.Quiz;
 using PartyGame.Engine.Tests.Modes.QuizBuzzer;
+using PartyGame.Engine.Tests.Modes.Top;
 
 namespace PartyGame.Engine.Tests.Modes;
 
@@ -25,7 +27,7 @@ public sealed class ModePauseTests
 {
     private static readonly string[] _players = ["Zoé", "Max", "Léa"];
 
-    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, OpenQuestionGames.Mode, BlindTestGames.Mode]);
+    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, OpenQuestionGames.Mode, BlindTestGames.Mode, TopGames.Mode]);
 
     private static readonly GameEngine _engine = new(_modes);
 
@@ -74,6 +76,19 @@ public sealed class ModePauseTests
             OpenQuestionGames.Locked(started, (1, "Vinci")),
             OpenQuestionGames.Judged(started, [1], (1, "Vinci")),
             OpenQuestionGames.Revealed(started, [1], (1, "Vinci")));
+    }
+
+    [Fact]
+    public void PauseThenResume_EveryTopPhase_ResumesAsAfterARestart()
+    {
+        var started = TopGames.Started(TopGames.Round(TopGames.IllustratedQuestion, TopGames.LastQuestion), _players);
+        AssertEveryPhase<TopPhase>(
+            state => TopGames.RoundOf(state).Phase,
+            started,
+            TopGames.Played(started, (1, null)),
+            TopGames.Buzzed(started, (2, 1000)),
+            TopGames.Answering(TopGames.Played(started, (1, 2)), (2, 1000)),
+            TopGames.Played(started, (1, 2), (2, 1)));
     }
 
     [Fact]

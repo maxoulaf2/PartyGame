@@ -4,6 +4,7 @@ using PartyGame.Engine.Modes.BlindTest;
 using PartyGame.Engine.Modes.OpenQuestion;
 using PartyGame.Engine.Modes.Quiz;
 using PartyGame.Engine.Modes.QuizBuzzer;
+using PartyGame.Engine.Modes.Top;
 
 namespace PartyGame.Server.Games;
 
@@ -19,6 +20,7 @@ internal static class GameModeExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameMode, BuzzerMode>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameMode, BlindTestMode>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameMode, OpenQuestionMode>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameMode, TopMode>());
         services.TryAddSingleton(provider => new GameModes(provider.GetServices<IGameMode>()));
         return services;
     }

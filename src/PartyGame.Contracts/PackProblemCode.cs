@@ -182,4 +182,16 @@ public enum PackProblemCode
     /// of the answer, and the <c>answer</c> parameter its text.
     /// </summary>
     OpenQuestionAnswerNotNumeric,
+
+    /// <summary>
+    /// An answer of a top question is empty, or longer than 60 characters. The path is the one of the answer, and the
+    /// <c>max</c> parameter the longest length allowed.
+    /// </summary>
+    TopAnswerLengthOutOfRange,
+
+    /// <summary>
+    /// An answer of a top question repeats an earlier one, once case, accents, punctuation, spaces and a leading article are
+    /// removed. The path is the one of the repeated answer, and the <c>answer</c> parameter its text.
+    /// </summary>
+    TopAnswerDuplicated,
 }

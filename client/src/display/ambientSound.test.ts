@@ -6,6 +6,7 @@ import type {
     QuizDisplayView,
     RoundId,
     RoundInfo,
+    TopDisplayView,
 } from '../shared/contracts';
 import { JingleCues } from './ambientSound';
 
@@ -83,6 +84,27 @@ function jingles(...snapshots: DisplaySnapshot[]) {
     return snapshots.map((snapshot) => cues.next(snapshot, now));
 }
 
+function top(found: readonly string[], phase: TopDisplayView['phase'] = 'Open'): DisplaySnapshot {
+    const answers = ['Inde', 'Chine', 'États-Unis'];
+    const view: TopDisplayView = {
+        type: 'top',
+        questionNumber: 1,
+        questionCount: 1,
+        phase,
+        text: 'Les pays les plus peuplés',
+        imageUrl: null,
+        answers: answers.map((text, index) => ({
+            rank: index + 1,
+            text: phase === 'Revealed' || found.includes(text) ? text : null,
+            points: 200,
+            revealed: phase === 'Revealed' || found.includes(text),
+            foundBy: found.includes(text) ? 'Zoé' : null,
+        })),
+        winner: null,
+    };
+    return { ...lobby, version: 3, phase: 'Round', round, roundView: view };
+}
+
 describe('JingleCues', () => {
     it('plays the jingle of each key screen as it comes', () => {
         expect(
@@ -111,6 +133,19 @@ describe('JingleCues', () => {
                 quiz('Revealed', 2),
             ),
         ).toEqual([null, 'reveal', null, 'reveal']);
+    });
+
+    it('plays the reveal of each answer of a top as it is found, and of the rest', () => {
+        expect(
+            jingles(
+                top([]),
+                top([]),
+                top(['Chine']),
+                top(['Chine']),
+                top(['Chine', 'Inde']),
+                top(['Chine', 'Inde'], 'Revealed'),
+            ),
+        ).toEqual([null, null, 'reveal', null, 'reveal', 'reveal']);
     });
 
     it('plays nothing for the screen the page opens on', () => {

@@ -19,6 +19,9 @@ import OpenQuestionPlayer from './openquestion/OpenQuestionPlayer.svelte';
 import QuizDisplay from './quiz/QuizDisplay.svelte';
 import QuizGameMaster from './quiz/QuizGameMaster.svelte';
 import QuizPlayer from './quiz/QuizPlayer.svelte';
+import TopDisplay from './top/TopDisplay.svelte';
+import TopGameMaster from './top/TopGameMaster.svelte';
+import TopPlayer from './top/TopPlayer.svelte';
 
 /** Every type of round view the server may send, whatever the role. */
 type RoundViewType =
@@ -38,6 +41,7 @@ export const modes = {
         display: OpenQuestionDisplay,
         gm: OpenQuestionGameMaster,
     },
+    top: { player: TopPlayer, display: TopDisplay, gm: TopGameMaster },
 } satisfies { readonly [T in RoundViewType]: ModeViews<T> };
 
 /** What every page tells of a mode when one of its rounds is announced. */

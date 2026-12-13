@@ -24,5 +24,10 @@ import type { QuizShowAllChoices } from './QuizShowAllChoices';
 import type { QuizShowChoice } from './QuizShowChoice';
 import type { QuizShowQuestion } from './QuizShowQuestion';
 import type { QuizSkipQuestion } from './QuizSkipQuestion';
+import type { TopAskQuestion } from './TopAskQuestion';
+import type { TopJudge } from './TopJudge';
+import type { TopNextQuestion } from './TopNextQuestion';
+import type { TopRevealAnswers } from './TopRevealAnswers';
+import type { TopSkipQuestion } from './TopSkipQuestion';
 
-export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowAllChoices | QuizShowChoice | QuizShowQuestion | QuizSkipQuestion;
+export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowAllChoices | QuizShowChoice | QuizShowQuestion | QuizSkipQuestion | TopAskQuestion | TopJudge | TopNextQuestion | TopRevealAnswers | TopSkipQuestion;

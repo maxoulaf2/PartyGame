@@ -31,6 +31,16 @@ export function jingleScreen(
     if (phase === 'RoundIntro' && round) {
         return { jingle: 'roundIntro', key: `roundIntro/${round.roundId}` };
     }
+    // A top reveals its ranking answer by answer: each one revealed is a screen of its own.
+    if (phase === 'Round' && round && roundView?.type === 'top') {
+        const revealed = roundView.answers.filter((answer) => answer.text !== null).length;
+        return revealed === 0
+            ? null
+            : {
+                  jingle: 'reveal',
+                  key: `reveal/${round.roundId}/${roundView.questionNumber}/${revealed}`,
+              };
+    }
     // Every mode names the reveal of its step the same way.
     if (phase === 'Round' && round && roundView?.phase === 'Revealed') {
         return { jingle: 'reveal', key: `reveal/${round.roundId}` };
