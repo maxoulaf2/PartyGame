@@ -17,7 +17,7 @@ Le script vérifie que tout est en ordre avant de lancer le serveur, et s'arrêt
 - le front est reconstruit (`npm run build`) si ses sources ou `PartyGame.Contracts` ont changé depuis le dernier build, après avoir vérifié que les types TypeScript générés sont à jour. Une empreinte des sources est conservée dans `wwwroot/.build-stamp` : un build lancé par un autre moyen est donc refait au lancement suivant ;
 - le port est libre, et aucun réseau n'est déclaré « public » dans Windows (voir le pare-feu plus bas).
 
-Paramètres : `-Port 5001` pour changer de port, `-GameMasterCode 123456` pour imposer le code GM (développement seulement), `-Rebuild` pour forcer la reconstruction du front. `Get-Help .\scripts\start.ps1 -Detailed` les décrit. Le script charge les packs du dossier `packs/` du dépôt (voir « Dossier des packs »).
+Paramètres : `-Port 5001` pour changer de port, `-GameMasterCode 123456` pour imposer le code GM le temps de ce lancement (voir « Code game master »), `-Rebuild` pour forcer la reconstruction du front. `Get-Help .\scripts\start.ps1 -Detailed` les décrit. Le script charge les packs du dossier `packs/` du dépôt (voir « Dossier des packs »).
 
 Sans le script, l'équivalent manuel est :
 
@@ -54,17 +54,19 @@ Une fois la partie lancée, les inscriptions restent ouvertes : pour un retardat
 
 ## Code game master
 
-N'importe qui sur le réseau peut ouvrir `/gm/` : seul le code game master permet de piloter la partie. C'est un code de 6 chiffres, tiré au hasard à chaque démarrage du serveur et affiché uniquement dans la bannière de la console. Sous systemd (Raspberry Pi), la sortie de la console part dans le journal : la bannière n'y est pas écrite (voir « Raspberry Pi »). Il n'est jamais écrit dans les fichiers de `logs/` ni envoyé par le serveur à un navigateur. Après un redémarrage, y compris une reprise après crash, relire le nouveau code dans la console.
+N'importe qui sur le réseau peut ouvrir `/gm/` : seul le code game master permet de piloter la partie. C'est un code de 6 chiffres, affiché uniquement dans la bannière de la console. Sous systemd (Raspberry Pi), la sortie de la console part dans le journal : la bannière n'y est pas écrite (voir « Raspberry Pi »). Il n'est jamais écrit dans les fichiers de `logs/` ni envoyé par le serveur à un navigateur.
 
-Pour le développement et les tests E2E, un code fixe peut être imposé par le paramètre `GameMaster:Code` (la bannière l'indique alors par « imposé par GameMaster:Code ») :
+Par défaut, le code est tiré au hasard à chaque démarrage du serveur : après un redémarrage, y compris une reprise après crash, relire le nouveau code dans la console. Pour garder toujours le même code, et que le téléphone du GM, qui le mémorise, n'ait jamais à le ressaisir, le fixer par le paramètre `GameMaster:Code` ([ADR 0007](adr/0007-code-gm-fixe.md)). La bannière l'indique alors par « imposé par GameMaster:Code ».
 
 | Moyen | Exemple |
 |---|---|
-| Fichier `appsettings.json` du serveur | `"GameMaster": { "Code": "123456" }` |
-| Variable d'environnement | `GameMaster__Code=123456` (PowerShell : `$env:GameMaster__Code = "123456"`) |
-| Argument de ligne de commande | `dotnet run --project src/PartyGame.Server -- --GameMaster:Code=123456` |
+| Variable d'environnement de l'utilisateur Windows, permanente (ouvrir un nouveau terminal ensuite) | `setx GameMaster__Code 482917` |
+| Variable d'environnement, pour le terminal courant | PowerShell : `$env:GameMaster__Code = "482917"` |
+| Paramètre de `start.ps1`, pour ce lancement | `.\scripts\start.ps1 -GameMasterCode 482917` |
+| Argument de ligne de commande | `dotnet run --project src/PartyGame.Server -- --GameMaster:Code=482917` |
+| Raspberry Pi | `GameMaster__Code=482917` dans `/etc/partygame/partygame.env` (voir « Raspberry Pi »), puis `sudo systemctl restart partygame` |
 
-Une valeur qui n'est pas faite d'exactement 6 chiffres arrête le serveur au démarrage. Un code imposé reste lisible par quiconque accède au fichier ou à l'environnement du PC : ne pas l'utiliser pour une vraie soirée.
+Une valeur qui n'est pas faite d'exactement 6 chiffres arrête le serveur au démarrage. Le fichier `appsettings.json` du dépôt est versionné : ne pas y écrire le code d'une vraie soirée. Un code fixe est lisible par quiconque accède à l'environnement du PC ou à `partygame.env`, et un code qui a fuité reste valable tant qu'on ne l'a pas changé : éviter les codes évidents (`123456`, `000000`, une date de naissance), et le changer si des invités l'ont vu.
 
 ## Adresse annoncée aux téléphones
 
@@ -296,7 +298,7 @@ Le script installe en plus `cage` (un affichage qui ne montre qu'une application
 - **Veille :** `cage` n'a pas d'économiseur d'écran ; l'écran ne se met pas en veille.
 - **Affichage :** ni curseur de souris (la page est ouverte avec `?kiosk`), ni proposition de traduction (Chromium est en français).
 - **Réseau :** Chromium est lancé sans mises à jour, synchronisation, traduction, suggestions ni rapports de plantage. Comme il tente malgré tout de joindre Google au démarrage, il ne peut résoudre que `localhost`, et toute autre requête est envoyée vers un port fermé : il ne contacte que le serveur local.
-- **Code GM :** affiché en petit dans le coin inférieur droit, sur tous les écrans de la partie, et renouvelé à chaque redémarrage du serveur. Seul l'écran TV ouvert sur le Pi lui-même le reçoit, jamais un écran TV ouvert depuis un autre appareil ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)). Quiconque regarde la TV peut le lire : à réserver aux soirées entre amis. Pour le masquer, `GameMaster__ShowCodeOnLocalDisplay=false` dans `partygame.env`, puis `sudo systemctl restart partygame`.
+- **Code GM :** affiché en petit dans le coin inférieur droit, sur tous les écrans de la partie, et renouvelé à chaque redémarrage du serveur, sauf s'il est fixé par `GameMaster__Code` (voir « Code game master »). Seul l'écran TV ouvert sur le Pi lui-même le reçoit, jamais un écran TV ouvert depuis un autre appareil ([ADR 0006](adr/0006-code-gm-sur-le-kiosque.md)). Quiconque regarde la TV peut le lire : à réserver aux soirées entre amis. Pour le masquer, `GameMaster__ShowCodeOnLocalDisplay=false` dans `partygame.env`, puis `sudo systemctl restart partygame`.
 - **Accélération graphique :** en cas d'artefacts à l'image, ajouter `KIOSK_CHROMIUM_FLAGS=--disable-gpu` dans `partygame.env`.
 
 Après un changement de `partygame.env` : `sudo systemctl restart partygame-kiosk`. Journal : `journalctl -u partygame-kiosk -n 50`. Pour retirer le kiosque : `sudo systemctl disable --now partygame-kiosk && sudo rm /etc/systemd/system/partygame-kiosk.service && sudo systemctl enable --now getty@tty1`.
@@ -311,7 +313,7 @@ L'ancien réglage `overscan_*` de `config.txt` n'a plus d'effet avec le pilote g
 
 ### Mettre à jour
 
-Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, `packs/` devient une copie exacte du dossier `packs/` du PC (un pack retiré du PC est supprimé du Pi, un pack déposé à la main sur le Pi aussi), et `data/`, `logs/` et `partygame.env` sont conservés. Les packs ne sont installés que dans `/opt/partygame/packs`, même si `Packs__Directory` en désigne un autre. Une partie en cours est donc proposée à la reprise après la mise à jour. Les réglages du kiosque n'apparaissent en commentaire que dans un `partygame.env` créé par une installation récente : les ajouter à la main dans un fichier plus ancien.
+Refaire l'archive et l'installer de la même façon : les binaires sont remplacés, `packs/` devient une copie exacte du dossier `packs/` du PC (un pack retiré du PC est supprimé du Pi, un pack déposé à la main sur le Pi aussi), et `data/`, `logs/` et `partygame.env` sont conservés. Les packs ne sont installés que dans `/opt/partygame/packs`, même si `Packs__Directory` en désigne un autre. Une partie en cours est donc proposée à la reprise après la mise à jour. Les réglages du kiosque et du code GM fixe n'apparaissent en commentaire que dans un `partygame.env` créé par une installation récente : les ajouter à la main dans un fichier plus ancien.
 
 ### Réglages
 
@@ -331,7 +333,7 @@ systemctl status partygame          # état du service
 journalctl -u partygame -n 50       # dernières lignes du journal
 ```
 
-Pour ménager la carte SD, le journal de systemd ne reçoit que les avertissements et les erreurs ; le détail est dans les fichiers de `/opt/partygame/logs`. La bannière n'y est pas écrite, puisqu'elle contient le code GM : il est affiché sur l'écran TV du kiosque (voir « Écran TV en kiosque »). Sans kiosque, ou si l'écran TV est ouvert sur un autre appareil, lancer le serveur à la main dans la session SSH pour le lire :
+Pour ménager la carte SD, le journal de systemd ne reçoit que les avertissements et les erreurs ; le détail est dans les fichiers de `/opt/partygame/logs`. La bannière n'y est pas écrite, puisqu'elle contient le code GM : il est affiché sur l'écran TV du kiosque (voir « Écran TV en kiosque »). Sans kiosque, ou si l'écran TV est ouvert sur un autre appareil, fixer le code par `GameMaster__Code` dans `partygame.env` (voir « Code game master »), ou lancer le serveur à la main dans la session SSH pour le lire :
 
 ```bash
 sudo systemctl stop partygame

@@ -162,6 +162,9 @@ else
 # Fenêtre d'arbitrage du buzzer, en millisecondes (0 à 1000, défaut : 250).
 #Buzzer__ArbitrationMilliseconds=250
 
+# Code GM fixe, 6 chiffres (défaut : un nouveau code à chaque démarrage). Éviter 123456 ou 000000.
+#GameMaster__Code=482917
+
 # Kiosque de l'écran TV (sudo ./install.sh --kiosk). Après un changement : sudo systemctl restart partygame-kiosk
 # Code GM affiché dans un coin de l'écran TV du kiosque (défaut : true avec --kiosk). Après un changement :
 #   sudo systemctl restart partygame
