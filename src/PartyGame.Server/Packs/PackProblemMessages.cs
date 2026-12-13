@@ -51,6 +51,8 @@ internal static partial class PackProblemMessages
         [PackProblemCode.OpenQuestionAnswerEmpty] = "Réponse « {answer} » vide une fois la casse, les accents, la ponctuation et l'article initial ignorés",
         [PackProblemCode.OpenQuestionAnswerDuplicated] = "Variante « {answer} » en double : elle revient à la réponse attendue ou à une autre variante",
         [PackProblemCode.OpenQuestionAnswerNotNumeric] = "Réponse « {answer} » non numérique : une question \"numeric\" n'accepte que des chiffres",
+        [PackProblemCode.TopAnswerLengthOutOfRange] = "Réponse vide ou trop longue : de 1 à {max} caractères",
+        [PackProblemCode.TopAnswerDuplicated] = "Réponse « {answer} » en double : elle revient à une réponse précédente une fois la casse, les accents et l'article initial ignorés",
     }.ToFrozenDictionary();
 
     // What a value should be, inserted in place of the expected parameter.

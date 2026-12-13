@@ -5,6 +5,7 @@ using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Packs;
 using PartyGame.Contracts.Quiz;
+using PartyGame.Contracts.Top;
 using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.Common;
@@ -15,6 +16,7 @@ using PartyGame.Engine.Tests.Modes.BlindTest;
 using PartyGame.Engine.Tests.Modes.OpenQuestion;
 using PartyGame.Engine.Tests.Modes.Quiz;
 using PartyGame.Engine.Tests.Modes.QuizBuzzer;
+using PartyGame.Engine.Tests.Modes.Top;
 
 namespace PartyGame.Engine.Tests.Modes;
 
@@ -24,7 +26,7 @@ namespace PartyGame.Engine.Tests.Modes;
 /// </summary>
 public sealed class ModePreviewTests
 {
-    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, BlindTestGames.Mode, OpenQuestionGames.Mode]);
+    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, BlindTestGames.Mode, OpenQuestionGames.Mode, TopGames.Mode]);
 
     private static readonly GameEngine _engine = new(_modes);
 
@@ -36,6 +38,7 @@ public sealed class ModePreviewTests
         BuzzerGames.Round(BuzzerGames.PaintingQuestion),
         BlindTestGames.Round(BlindTestGames.Ode, BlindTestGames.Moon),
         OpenQuestionGames.Round(OpenQuestionGames.FlagQuestion),
+        TopGames.Round(TopGames.FilmQuestion, TopGames.IllustratedQuestion),
     ];
 
     private static readonly CatalogPack _pack = Games.ValidPack("tous-les-modes", "Tous les modes", _rounds) with
@@ -47,6 +50,7 @@ public sealed class ModePreviewTests
             BlindTestGames.Moon.Excerpt.File,
             BlindTestGames.Moon.Image!.Value,
             OpenQuestionGames.Flag,
+            TopGames.Poster,
         ],
     };
 
@@ -127,11 +131,28 @@ public sealed class ModePreviewTests
         Assert.Empty(view.Reveal.WithoutAnswer);
     }
 
+    [Fact]
+    public void Preview_TopQuestion_ShowsItsWholeRankingFoundByNobody()
+    {
+        // When
+        var (state, preview) = Previewed(round: 5, step: 2);
+
+        // Then
+        var view = Assert.IsType<TopDisplayView>(preview.View);
+        Assert.Equal(new RoundStep(2, 2), preview.Step);
+        Assert.Equal(TopQuestionPhase.Revealed, view.Phase);
+        Assert.Equal(TopGames.IllustratedQuestion.Text, view.Text);
+        Assert.Equal(state.Preview!.Media.UrlOf(TopGames.Poster), view.ImageUrl);
+        Assert.Equal(TopGames.IllustratedQuestion.Answers, view.Answers.Select(a => a.Text));
+        Assert.All(view.Answers, answer => Assert.Null(answer.FoundBy));
+    }
+
     [Theory]
     [InlineData(1, 3)]
     [InlineData(2, 2)]
     [InlineData(3, 3)]
     [InlineData(4, 2)]
+    [InlineData(5, 3)]
     public void Handle_StepPastTheLastOfTheRound_IsRejected(int round, int step)
     {
         // Given

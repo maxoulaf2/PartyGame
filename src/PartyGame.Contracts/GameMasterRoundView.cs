@@ -3,6 +3,7 @@ using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Quiz;
+using PartyGame.Contracts.Top;
 
 namespace PartyGame.Contracts;
 
@@ -19,4 +20,5 @@ namespace PartyGame.Contracts;
 [JsonDerivedType(typeof(BuzzerGameMasterView), "buzzer")]
 [JsonDerivedType(typeof(BlindTestGameMasterView), "blindtest")]
 [JsonDerivedType(typeof(OpenQuestionGameMasterView), "openquestion")]
+[JsonDerivedType(typeof(TopGameMasterView), "top")]
 public abstract record GameMasterRoundView;

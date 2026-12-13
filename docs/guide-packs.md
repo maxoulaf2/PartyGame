@@ -53,6 +53,7 @@ Chaque mode a sa page, avec ses règles, chacune de ses propriétés et un exemp
 | `openquestion` | Question ouverte : réponse tapée sur le téléphone, validée par le GM | Image facultative par question | [openquestion.md](modes/openquestion.md) |
 | `buzzer` | Questions buzzer : réponse orale du plus rapide, jugée par le GM | Image facultative par question | [buzzer.md](modes/buzzer.md) |
 | `blindtest` | Blind test : extrait joué sur la TV, titre et artiste donnés à voix haute | Un MP3 par morceau, visuel facultatif | [blindtest.md](modes/blindtest.md) |
+| `top` | Top : réponses classées et cachées, proposées à voix haute par le plus rapide au buzzer | Image facultative par question | [top.md](modes/top.md) |
 
 Un pack peut mélanger les modes et répéter un même mode dans plusieurs manches.
 
@@ -135,7 +136,8 @@ Pack « Soirée d'exemple » (C:\…\packs\soiree-exemple)
   Manche 1 : Échauffement (quiz)
   Manche 2 : Réponses libres (openquestion)
   Manche 3 : Le plus rapide (buzzer)
-  Manche 4 : Airs connus (blindtest)
+  Manche 4 : Le grand classement (top)
+  Manche 5 : Airs connus (blindtest)
   Pack valide
 ```
 
@@ -170,7 +172,7 @@ Corrigez le nom (`answer`). Les noms sont en anglais, sensibles à la casse, et 
 pack.json, $.rounds[0].type : Type d'activité inconnu : « quizz » [PackRoundTypeUnknown]
 ```
 
-Le `type` vaut exactement `quiz`, `openquestion`, `buzzer` ou `blindtest`.
+Le `type` vaut exactement `quiz`, `openquestion`, `buzzer`, `blindtest` ou `top`.
 
 **Valeur du mauvais type**
 

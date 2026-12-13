@@ -57,6 +57,13 @@
       ]
     },
     {
+      "type": "top",
+      "title": "Le grand classement",
+      "questions": [
+        { "text": "Les océans, du plus grand au plus petit", "answers": ["Pacifique", "Atlantique", "Indien", "Austral", "Arctique"] }
+      ]
+    },
+    {
       "type": "blindtest",
       "title": "Airs connus",
       "artistPoints": 300,

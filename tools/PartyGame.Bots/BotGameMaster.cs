@@ -8,6 +8,7 @@ using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Serialization;
+using PartyGame.Contracts.Top;
 
 namespace PartyGame.Bots;
 
@@ -179,6 +180,7 @@ internal sealed class BotGameMaster : IAsyncDisposable
         OpenQuestionGameMasterView open => OpenQuestionBot.NextStep(roundId, open, _random),
         BuzzerGameMasterView buzzer => BuzzerBot.NextStep(roundId, buzzer, Stalled(buzzer), _random),
         BlindTestGameMasterView blindTest => BlindTestBot.NextStep(roundId, blindTest, Stalled(blindTest), _random),
+        TopGameMasterView top => TopBot.NextStep(roundId, top, Stalled(top), _random),
         _ => null,
     };
 

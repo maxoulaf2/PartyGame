@@ -3,6 +3,7 @@ using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Quiz;
+using PartyGame.Contracts.Top;
 
 namespace PartyGame.Contracts;
 
@@ -42,4 +43,9 @@ namespace PartyGame.Contracts;
 [JsonDerivedType(typeof(OpenQuestionJudge), "openquestion.judge")]
 [JsonDerivedType(typeof(OpenQuestionRevealAnswer), "openquestion.revealAnswer")]
 [JsonDerivedType(typeof(OpenQuestionNextQuestion), "openquestion.nextQuestion")]
+[JsonDerivedType(typeof(TopAskQuestion), "top.askQuestion")]
+[JsonDerivedType(typeof(TopJudge), "top.judge")]
+[JsonDerivedType(typeof(TopRevealAnswers), "top.revealAnswers")]
+[JsonDerivedType(typeof(TopNextQuestion), "top.nextQuestion")]
+[JsonDerivedType(typeof(TopSkipQuestion), "top.skipQuestion")]
 public abstract record GameMasterRoundIntent(RoundId RoundId);

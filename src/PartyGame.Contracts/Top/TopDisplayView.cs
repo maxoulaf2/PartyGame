@@ -1,0 +1,23 @@
+using System.Collections.Immutable;
+
+namespace PartyGame.Contracts.Top;
+
+/// <summary>
+/// What a top round shows on the TV screen: the question once asked, its ranking with the answers revealed so far, and who
+/// has the hand. Never a hidden answer, nor the time stamps of the buzzes, nor who is blocked.
+/// </summary>
+/// <param name="QuestionNumber">The question in progress, from 1.</param>
+/// <param name="QuestionCount">How many questions the round has.</param>
+/// <param name="Phase">Phase of the question in progress.</param>
+/// <param name="Text">The text of the question, once asked, or <see langword="null"/> before.</param>
+/// <param name="ImageUrl">The URL of the image of the question, once asked, or <see langword="null"/>.</param>
+/// <param name="Answers">The ranking, in order: the text of an answer once revealed only.</param>
+/// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+public sealed record TopDisplayView(
+    int QuestionNumber,
+    int QuestionCount,
+    TopQuestionPhase Phase,
+    string? Text,
+    string? ImageUrl,
+    ImmutableArray<TopAnswerView> Answers,
+    string? Winner) : DisplayRoundView;

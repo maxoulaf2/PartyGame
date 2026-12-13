@@ -345,6 +345,9 @@ export const fr = {
                     'Variante « {answer} » en double : elle revient à la réponse attendue ou à une autre variante',
                 OpenQuestionAnswerNotNumeric:
                     'Réponse « {answer} » non numérique : une question "numeric" n’accepte que des chiffres',
+                TopAnswerLengthOutOfRange: 'Réponse vide ou trop longue : de 1 à {max} caractères',
+                TopAnswerDuplicated:
+                    'Réponse « {answer} » en double : elle revient à une réponse précédente une fois la casse, les accents et l’article initial ignorés',
             },
         },
         start: {
@@ -1004,6 +1007,62 @@ export const fr = {
                     // When the question skipped is the last one of the round.
                     lastMessage:
                         'Les réponses reçues seront ignorées et personne ne marquera de point sur cette question. C’est la dernière question : la manche se terminera.',
+                    confirm: 'Passer',
+                    cancel: 'Annuler',
+                },
+            },
+        },
+        top: {
+            name: 'Top',
+            rule: 'Retrouvez les réponses du classement affiché sur la TV : buzzez, puis donnez une réponse à voix haute. Plus elle est haut dans le classement, plus elle rapporte. Une réponse absente vous bloque quelques secondes.',
+            question: 'Question {number}/{count}',
+            // The player who has the hand, on every screen but their own phone.
+            hasHand: '{nickname} a la main',
+            // The points an answer of the ranking earns, written by formatNumber.
+            points: '{points} pts',
+            display: {
+                // Shown large until the game master asks the question.
+                upcoming: 'Question {number}',
+                // An answer of the ranking still hidden.
+                hidden: '???',
+                // Read by screen readers: the packs describe no image.
+                imageLabel: 'Illustration de la question',
+                // Read by screen readers before the ranking.
+                rankingLabel: 'Classement',
+            },
+            // The buzzer of a phone, where it differs from the questions (see fr.buzzer).
+            buzzer: {
+                blocked: 'Pas dans la liste : patiente…',
+            },
+            player: {
+                // Read by screen readers before the seconds left to the penalty.
+                blockedLeft: 'Secondes avant de pouvoir rebuzzer',
+            },
+            gm: {
+                // Shows the question on the TV screen and opens the buzzer on every phone.
+                askQuestion: 'Poser la question',
+                waitingBuzz: 'Buzzer ouvert : en attente d’un buzz',
+                // Above the ranking, while a player has the hand: touching an answer reveals it.
+                pickAnswer: 'Touchez la réponse donnée :',
+                // The answer given is not in the ranking, or is revealed already.
+                notInList: 'Pas dans la liste',
+                // Marks an answer found, or revealed by the game master.
+                foundBy: 'Trouvée par {nickname}',
+                revealedRest: 'Révélée',
+                // Reveals the answers nobody found, without points.
+                revealRest: 'Révéler le reste',
+                nextQuestion: 'Question suivante',
+                // Replaces « Question suivante » once the last question of the round is revealed.
+                endRound: 'Terminer la manche',
+                skipQuestion: 'Passer la question',
+                // Asked before skipping: the hidden answers stay hidden.
+                skipConfirm: {
+                    title: 'Passer la question {number} ?',
+                    message:
+                        'Les réponses cachées ne seront pas révélées, et les points déjà gagnés sont conservés. La question suivante sera annoncée sur tous les écrans.',
+                    // When the question skipped is the last one of the round.
+                    lastMessage:
+                        'Les réponses cachées ne seront pas révélées, et les points déjà gagnés sont conservés. C’est la dernière question : la manche se terminera.',
                     confirm: 'Passer',
                     cancel: 'Annuler',
                 },
