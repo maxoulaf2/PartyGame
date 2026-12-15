@@ -144,6 +144,8 @@ export const fr = {
         inProgress: 'Partie en cours',
         // Shown while the server, restarted, waits for the game master to resume the game.
         resumePending: 'Reprise de la partie…',
+        // Under it: the game master, who may not know the network, finds the server there.
+        resumePendingAddress: 'Adresse : {url}',
         // Clicked once on the TV screen to let its browser play sound.
         startAudio: 'Démarrer',
         // Over a pack the game master previews before the evening, answers included.
