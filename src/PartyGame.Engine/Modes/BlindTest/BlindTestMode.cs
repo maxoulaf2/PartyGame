@@ -293,14 +293,15 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
     }
 
     /// <summary>
-    /// Closes the buzzer, stops the music where it is, and awards the points of the elements found.
+    /// Closes the buzzer, plays the excerpt again from its start, <see cref="ExcerptPlayback.Lead"/> from now, for all to
+    /// enjoy it whole now that the answer is known, and awards the points of the elements found.
     /// </summary>
     private static RoundTransition Reveal(BlindTestRound round, GameContext context)
     {
         var revealed = round with
         {
             Buzzer = round.Buzzer.Close(),
-            Playback = round.Playback.Pause(context.Now, ExcerptPlayback.EndOf(round.Track.Excerpt)),
+            Playback = ExcerptPlayback.Ready(round.Track.Excerpt).Play(context.Now),
         };
         var points = new[] { round.TitleFoundBy, round.ArtistFoundBy }
             .OfType<PlayerId>()

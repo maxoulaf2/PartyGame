@@ -182,7 +182,8 @@ test('a round of two tracks: found by two players, then revealed by the game mas
     await expect(lea.page.getByText(earned('500'))).toBeVisible();
     await expect(zoe.page.getByText(earned('0'))).toBeVisible();
     await expect(buzzer(zoe.page, 'closed')).toBeDisabled();
-    await expect.poll(async () => (await audioOf(display)).paused).toBe(true);
+    // The answer known, the excerpt plays again for all to enjoy it whole.
+    await expect.poll(async () => (await audioOf(display)).paused).toBe(false);
 
     // The second track, revealed by the game master while the music plays: nobody scores.
     await gm.getByRole('button', { name: fr.modes.blindtest.gm.nextTrack }).click();
@@ -192,7 +193,7 @@ test('a round of two tracks: found by two players, then revealed by the game mas
     await gm.getByRole('button', { name: fr.modes.blindtest.gm.revealAnswer }).click();
     await expect(display.getByRole('heading', { name: 'Au clair de la lune' })).toBeVisible();
     await expect(display.getByText(fr.modes.blindtest.nobodyFound)).toBeVisible();
-    await expect.poll(async () => (await audioOf(display)).paused).toBe(true);
+    await expect.poll(async () => (await audioOf(display)).paused).toBe(false);
     await expect(zoe.page.getByText(earned('0'))).toBeVisible();
 
     // The last track revealed, the game master ends the round, and with it the game.
