@@ -74,16 +74,26 @@ else
     [[ -n $icu ]] || fail 'paquet ICU (libicu) introuvable.'
     apt-get install -y -qq --no-install-recommends "$icu" >/dev/null || fail "installation de $icu impossible."
 fi
-# The kiosk needs a compositor that shows a single application (cage), and Chromium: packages of the OS.
+# The kiosk needs a compositor that shows a single application (cage), Chromium, and PipeWire to mix its
+# sounds on the HDMI card, which takes a single stream (pactl finds its output): packages of the OS.
+kiosk_packages=(cage pipewire pipewire-pulse wireplumber pulseaudio-utils)
+kiosk_ready() {
+    local package
+    for package in "${kiosk_packages[@]}"; do
+        [[ $(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null) == installed ]] || return 1
+    done
+    { command -v chromium-browser || command -v chromium; } >/dev/null
+}
 if $kiosk; then
-    if command -v cage >/dev/null && { command -v chromium-browser || command -v chromium; } >/dev/null; then
+    if kiosk_ready; then
         printf '    Kiosque à jour\n'
     else
-        printf '    Installation de cage et Chromium pour le kiosque (le Pi doit avoir accès à Internet)…\n'
+        printf '    Installation de cage, Chromium et PipeWire pour le kiosque (le Pi doit avoir accès à Internet)…\n'
         apt-get update -qq || fail 'mise à jour de la liste des paquets impossible. Connectez le Pi à Internet, puis relancez le script.'
         browser=chromium-browser
         apt-cache show "$browser" >/dev/null 2>&1 || browser=chromium
-        apt-get install -y -qq cage "$browser" >/dev/null || fail "installation de cage et $browser impossible."
+        apt-get install -y -qq "$browser" "${kiosk_packages[@]}" >/dev/null ||
+            fail "installation de cage, $browser et PipeWire impossible."
     fi
 fi
 
