@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,7 +78,8 @@ public sealed class StartGameTests : IAsyncDisposable
             ],
             toTheGameMaster.Choices);
         Assert.Equal(0, toTheDisplay.ShownChoiceCount);
-        Assert.DoesNotContain("correct", toDisplay.Json[^1], StringComparison.OrdinalIgnoreCase);
+        // Within the round only: the sounds of the TV screen have one named "correct".
+        Assert.DoesNotContain("correct", JsonDocument.Parse(toDisplay.Json[^1]).RootElement.GetProperty("roundView").GetRawText(), StringComparison.OrdinalIgnoreCase);
         // The phone has a place for the correct choice and the verdict, both empty until the reveal.
         Assert.Equal((null, null), (toThePlayer.CorrectChoice, toThePlayer.Verdict));
         Assert.Contains(LoggedEvent.ReadAll(_logs), e => e.Template.StartsWith("Game started", StringComparison.Ordinal));

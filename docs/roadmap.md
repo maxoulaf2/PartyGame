@@ -198,7 +198,7 @@ Ce document découpe le projet en phases et en épopées. Il sert de base à l'�
 
 ### E20 — Habillage
 - Thème visuel et animations de l'écran TV.
-- Jingles et sons d'ambiance, sous forme de fichiers locaux joués par l'écran TV.
+- Jingles, sons d'ambiance et sons de jeu (chrono, buzz, verdicts), sous forme de fichiers locaux joués par l'écran TV.
 - Vérification de l'accessibilité : contraste, informations jamais portées par la couleur seule.
 
 **Critère de sortie :** une soirée test d'une heure, avec au moins trois modes, menée par le GM sans toucher au PC hôte.

@@ -98,7 +98,10 @@ internal static class Games
     /// <summary>The jingle of the reveals of <see cref="SoundPack"/>.</summary>
     public static readonly MediaPath RevealJingle = new("sons/fanfare-revelation.mp3");
 
-    /// <summary>A pack of <see cref="TwoRounds"/> with its own music of the lobby and jingle of the reveals.</summary>
+    /// <summary>The sound of a buzzer won of <see cref="SoundPack"/>.</summary>
+    public static readonly MediaPath BuzzSound = new("sons/klaxon-du-buzz.mp3");
+
+    /// <summary>A pack of <see cref="TwoRounds"/> with its own music of the lobby, jingle of the reveals and sound of the buzzer.</summary>
     public static CatalogPack SoundPack() =>
         new(
             "ambiance",
@@ -109,11 +112,11 @@ internal static class Games
                 FormatVersion = 1,
                 Title = "Soirée sonore",
                 Rounds = TwoRounds,
-                Sounds = new PackSounds { Lobby = LobbyMusic, Reveal = RevealJingle },
+                Sounds = new PackSounds { Lobby = LobbyMusic, Reveal = RevealJingle, Buzz = BuzzSound },
             },
             [])
         {
-            Media = [LobbyMusic, RevealJingle],
+            Media = [LobbyMusic, RevealJingle, BuzzSound],
         };
 
     /// <summary>

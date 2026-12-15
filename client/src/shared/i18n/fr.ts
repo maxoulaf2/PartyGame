@@ -440,7 +440,7 @@ export const fr = {
             show: 'Afficher le QR code sur la TV',
             hide: 'Masquer le QR code de la TV',
         },
-        ambientSound: "Sons d'ambiance (musique d'attente et jingles sur la TV)",
+        ambientSound: "Sons (musique d'attente, jingles et effets sonores sur la TV)",
         skipRound: {
             problem: 'Cette manche rencontre un problème. Passer la manche ?',
             hint: 'Les points déjà gagnés sont conservés, ceux de la question en cours ne sont pas attribués.',

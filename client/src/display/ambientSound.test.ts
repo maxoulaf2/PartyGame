@@ -1,14 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
     BlindTestDisplayView,
+    BuzzerDisplayView,
+    DisplayPlayer,
     DisplaySnapshot,
     GameId,
+    PlayerId,
     QuizDisplayView,
     RoundId,
     RoundInfo,
     TopDisplayView,
 } from '../shared/contracts';
-import { JingleCues } from './ambientSound';
+import { AmbientSound, SoundCues, finalCountdownMs } from './ambientSound';
 
 const now = 1_000_000;
 
@@ -35,12 +38,30 @@ const lobby: DisplaySnapshot = {
     preview: null,
     finishedAt: null,
     pausedAt: null,
-    sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
+    sounds: {
+        enabled: true,
+        lobby: null,
+        roundIntro: null,
+        reveal: null,
+        podium: null,
+        tick: null,
+        finalCountdown: null,
+        timeUp: null,
+        allAnswered: null,
+        buzz: null,
+        correct: null,
+        wrong: null,
+        playerJoined: null,
+    },
 };
 
 const intro: DisplaySnapshot = { ...lobby, version: 2, phase: 'RoundIntro', round };
 
-function quiz(phase: QuizDisplayView['phase'], questionNumber = 1): DisplaySnapshot {
+function quiz(
+    phase: QuizDisplayView['phase'],
+    questionNumber = 1,
+    { answersCloseAt = null, answeredCount = 0 }: Partial<QuizDisplayView> = {},
+): DisplaySnapshot {
     const view: QuizDisplayView = {
         type: 'quiz',
         questionNumber,
@@ -53,15 +74,19 @@ function quiz(phase: QuizDisplayView['phase'], questionNumber = 1): DisplaySnaps
             { letter: 'B', text: 'Non' },
         ],
         shownChoiceCount: 0,
-        answersCloseAt: null,
-        answeredCount: 0,
+        answersCloseAt,
+        answeredCount,
         participantCount: 1,
         reveal: null,
     };
     return { ...lobby, version: 3, phase: 'Round', round, roundView: view };
 }
 
-function blindTest(phase: BlindTestDisplayView['phase'], startsAt: number | null): DisplaySnapshot {
+function blindTest(
+    phase: BlindTestDisplayView['phase'],
+    startsAt: number | null,
+    found: Partial<BlindTestDisplayView> = {},
+): DisplaySnapshot {
     const view: BlindTestDisplayView = {
         type: 'blindtest',
         trackNumber: 1,
@@ -74,22 +99,28 @@ function blindTest(phase: BlindTestDisplayView['phase'], startsAt: number | null
         title: null,
         artist: null,
         imageUrl: null,
+        ...found,
     };
     return { ...lobby, version: 4, phase: 'Round', round, roundView: view };
 }
 
-/** The jingles `snapshots` start, one after the other. */
-function jingles(...snapshots: DisplaySnapshot[]) {
-    const cues = new JingleCues();
+/** The sounds `snapshots` start, one after the other. */
+function sounds(...snapshots: DisplaySnapshot[]) {
+    const cues = new SoundCues();
     return snapshots.map((snapshot) => cues.next(snapshot, now));
 }
 
-function top(found: readonly string[], phase: TopDisplayView['phase'] = 'Open'): DisplaySnapshot {
+function top(
+    found: readonly string[],
+    phase: TopDisplayView['phase'] = 'Open',
+    winner: string | null = null,
+    questionNumber = 1,
+): DisplaySnapshot {
     const answers = ['Inde', 'Chine', 'États-Unis'];
     const view: TopDisplayView = {
         type: 'top',
-        questionNumber: 1,
-        questionCount: 1,
+        questionNumber,
+        questionCount: 2,
         phase,
         text: 'Les pays les plus peuplés',
         imageUrl: null,
@@ -100,15 +131,15 @@ function top(found: readonly string[], phase: TopDisplayView['phase'] = 'Open'):
             revealed: phase === 'Revealed' || found.includes(text),
             foundBy: found.includes(text) ? 'Zoé' : null,
         })),
-        winner: null,
+        winner,
     };
     return { ...lobby, version: 3, phase: 'Round', round, roundView: view };
 }
 
-describe('JingleCues', () => {
+describe('SoundCues', () => {
     it('plays the jingle of each key screen as it comes', () => {
         expect(
-            jingles(lobby, intro, quiz('Answering'), quiz('Revealed'), {
+            sounds(lobby, intro, quiz('Answering'), quiz('Revealed'), {
                 ...lobby,
                 phase: 'Finished',
             }),
@@ -116,7 +147,7 @@ describe('JingleCues', () => {
     });
 
     it('plays a jingle once per screen, whatever the snapshots during it', () => {
-        expect(jingles(lobby, intro, { ...intro, version: 3 }, { ...intro, version: 4 })).toEqual([
+        expect(sounds(lobby, intro, { ...intro, version: 3 }, { ...intro, version: 4 })).toEqual([
             null,
             'roundIntro',
             null,
@@ -126,7 +157,7 @@ describe('JingleCues', () => {
 
     it('plays the reveal of every question of a round', () => {
         expect(
-            jingles(
+            sounds(
                 quiz('Answering'),
                 quiz('Revealed'),
                 quiz('Presentation', 2),
@@ -137,7 +168,7 @@ describe('JingleCues', () => {
 
     it('plays the reveal of each answer of a top as it is found, and of the rest', () => {
         expect(
-            jingles(
+            sounds(
                 top([]),
                 top([]),
                 top(['Chine']),
@@ -149,19 +180,19 @@ describe('JingleCues', () => {
     });
 
     it('plays nothing for the screen the page opens on', () => {
-        expect(jingles(quiz('Revealed'))).toEqual([null]);
+        expect(sounds(quiz('Revealed'))).toEqual([null]);
     });
 
     it('plays no jingle while an excerpt plays, nor once the screen has passed', () => {
         const listening = blindTest('Listening', now - 5_000);
         const revealedWhilePlaying = blindTest('Revealed', now - 5_000);
         expect(
-            jingles(listening, revealedWhilePlaying, { ...revealedWhilePlaying, version: 5 }),
+            sounds(listening, revealedWhilePlaying, { ...revealedWhilePlaying, version: 5 }),
         ).toEqual([null, null, null]);
     });
 
     it('plays the reveal of an excerpt over or stopped', () => {
-        expect(jingles(blindTest('Answering', null), blindTest('Revealed', now - 60_000))).toEqual([
+        expect(sounds(blindTest('Answering', null), blindTest('Revealed', now - 60_000))).toEqual([
             null,
             'reveal',
         ]);
@@ -170,7 +201,196 @@ describe('JingleCues', () => {
     it('plays nothing while the sounds are off or the game paused', () => {
         const off = { ...intro, sounds: { ...intro.sounds, enabled: false } };
         const paused = { ...intro, pausedAt: now };
-        expect(jingles(lobby, off)).toEqual([null, null]);
-        expect(jingles(lobby, paused, intro)).toEqual([null, null, null]);
+        expect(sounds(lobby, off)).toEqual([null, null]);
+        expect(sounds(lobby, paused, intro)).toEqual([null, null, null]);
+    });
+});
+
+function player(id: number, isConnected = true): DisplayPlayer {
+    return { id: `player-${id}` as PlayerId, nickname: `Joueur ${id}`, isConnected };
+}
+
+function buzzer(
+    phase: BuzzerDisplayView['phase'],
+    winner: string | null = null,
+    foundBy: string | null = null,
+): DisplaySnapshot {
+    const view: BuzzerDisplayView = {
+        type: 'buzzer',
+        questionNumber: 1,
+        questionCount: 2,
+        phase,
+        text: 'Question ?',
+        imageUrl: null,
+        winner,
+        answer: phase === 'Revealed' ? 'Réponse' : null,
+        foundBy,
+    };
+    return { ...lobby, version: 3, phase: 'Round', round, roundView: view };
+}
+
+describe('SoundCues, sounds of the play', () => {
+    it('pops when a new player joins the lobby, not when one comes back', () => {
+        const one = { ...lobby, players: [player(1)] };
+        const away = { ...lobby, players: [player(1, false)] };
+        const two = { ...lobby, players: [player(1), player(2)] };
+        expect(sounds(lobby, one, away, one, two)).toEqual([
+            null,
+            'playerJoined',
+            null,
+            null,
+            'playerJoined',
+        ]);
+    });
+
+    it('rings the buzzer once a winner has the hand, not on the screen the page opens on', () => {
+        expect(sounds(buzzer('Open'), buzzer('Answering', 'Zoé'))).toEqual([null, 'buzz']);
+        expect(sounds(buzzer('Answering', 'Zoé'), buzzer('Answering', 'Zoé'))).toEqual([
+            null,
+            null,
+        ]);
+    });
+
+    it('says whether the player who had the hand was right, instead of the reveal', () => {
+        expect(
+            sounds(
+                buzzer('Answering', 'Zoé'),
+                buzzer('Revealed', null, 'Zoé'),
+                buzzer('Revealed', null, 'Zoé'),
+            ),
+        ).toEqual([null, 'correct', null]);
+        expect(sounds(buzzer('Answering', 'Zoé'), buzzer('Open'))).toEqual([null, 'wrong']);
+        // Revealed by the game master once nobody may buzz any more: the jingle.
+        expect(sounds(buzzer('Answering', 'Zoé'), buzzer('Closed'), buzzer('Revealed'))).toEqual([
+            null,
+            'wrong',
+            'reveal',
+        ]);
+    });
+
+    it('judges a top by the answers its winner found', () => {
+        expect(
+            sounds(
+                top([], 'Open'),
+                top([], 'Answering', 'Zoé'),
+                top(['Chine'], 'Open'),
+                top(['Chine'], 'Answering', 'Zoé'),
+                top(['Chine'], 'Open'),
+            ),
+        ).toEqual([null, 'buzz', 'correct', 'buzz', 'wrong']);
+    });
+
+    it('judges a blind test over the excerpt that resumes', () => {
+        const resumes = blindTest('Listening', now + 500, { titleFoundBy: 'Zoé' });
+        expect(sounds(blindTest('Answering', null, { winner: 'Zoé' }), resumes)).toEqual([
+            null,
+            'correct',
+        ]);
+    });
+
+    it('tells the answers locked by everybody from those locked by the countdown', () => {
+        const running = quiz('Answering', 1, { answersCloseAt: now + 10_000 });
+        expect(sounds(running, quiz('Locked', 1, { answeredCount: 1 }))).toEqual([
+            null,
+            'allAnswered',
+        ]);
+        expect(sounds(running, quiz('Locked'))).toEqual([null, 'timeUp']);
+        expect(sounds(quiz('Presentation'), quiz('Locked', 1, { answeredCount: 1 }))).toEqual([
+            null,
+            'allAnswered',
+        ]);
+    });
+
+    it('plays nothing when the step changes under the hand of a player', () => {
+        expect(sounds(top([], 'Answering', 'Zoé'), top([], 'Ready', null, 2))).toEqual([
+            null,
+            null,
+        ]);
+    });
+});
+
+/** An `<audio>` element of the page, as far as the sounds use it. */
+interface FakeAudio {
+    src: string;
+    paused: boolean;
+    loop: boolean;
+    volume: number;
+    dataset: Record<string, string>;
+}
+
+describe('AmbientSound', () => {
+    let elements: FakeAudio[];
+    const channel = (name: string) => elements.find((audio) => audio.dataset.audio === name);
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        elements = [];
+        vi.stubGlobal('location', { href: 'http://tv.local/display/' });
+        vi.stubGlobal('document', {
+            body: { append: () => {} },
+            createElement: () => {
+                const audio = {
+                    src: '',
+                    paused: true,
+                    loop: false,
+                    volume: 1,
+                    hidden: false,
+                    preload: '',
+                    dataset: {},
+                    addEventListener: () => {},
+                    play() {
+                        this.paused = false;
+                        return Promise.resolve();
+                    },
+                    pause() {
+                        this.paused = true;
+                    },
+                };
+                elements.push(audio);
+                return audio;
+            },
+        });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('ticks during the countdown, then plays its final seconds on time', () => {
+        const ambient = new AmbientSound();
+        const end = now + 10_000;
+        ambient.update(quiz('Answering', 1, { answersCloseAt: end }), now);
+        expect(channel('loop')).toMatchObject({ paused: false, loop: true });
+        expect(channel('loop')?.src).toContain('tick');
+
+        vi.advanceTimersByTime(10_000 - finalCountdownMs - 1);
+        expect(channel('effect')).toBeUndefined();
+        vi.advanceTimersByTime(1);
+        expect(channel('loop')?.paused).toBe(true);
+        expect(channel('effect')?.src).toContain('final-countdown');
+    });
+
+    it('plays no final seconds on a page opened past their start, nor during a pause', () => {
+        const ambient = new AmbientSound();
+        const end = now + finalCountdownMs - 1;
+        ambient.update(quiz('Answering', 1, { answersCloseAt: end }), now);
+        vi.runAllTimers();
+        expect(channel('loop')).toBeUndefined();
+        expect(channel('effect')).toBeUndefined();
+
+        const paused = { ...quiz('Answering', 1, { answersCloseAt: now + 10_000 }), pausedAt: now };
+        ambient.update(paused, now);
+        vi.runAllTimers();
+        expect(channel('effect')).toBeUndefined();
+    });
+
+    it('pops over the music of the lobby', () => {
+        const ambient = new AmbientSound();
+        ambient.update(lobby, now);
+        ambient.update({ ...lobby, players: [player(1)] }, now);
+        expect(channel('loop')).toMatchObject({ paused: false });
+        expect(channel('loop')?.src).toContain('lobby');
+        expect(channel('effect')?.src).toContain('player-joined');
     });
 });
