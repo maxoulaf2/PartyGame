@@ -270,6 +270,14 @@ scp artifacts\partygame-linux-arm64-<version>.tar.gz <utilisateur>@partygame.loc
 ssh -t <utilisateur>@partygame.local "tar xzf partygame-linux-arm64-<version>.tar.gz && cd partygame-linux-arm64-<version> && sudo ./install.sh"
 ```
 
+Le script peut aussi faire ces étapes lui-même, puis supprimer l'archive et le dossier extrait du Pi :
+
+```powershell
+.\scripts\publish-pi.ps1 -PiHost partygame.local -User <utilisateur> -Password <mot-de-passe>
+```
+
+Le mot de passe sert à SSH et à `sudo`. Sans `-Password`, ssh utilise la clé SSH de l'utilisateur ou le demande. À la première connexion, la clé du Pi est acceptée d'office ; si elle change ensuite (Pi réinstallé), la connexion échoue : retirer l'ancienne clé avec `ssh-keygen -R partygame.local`.
+
 `install.sh` vérifie d'abord le système (64 bits), le modèle et l'archive, et s'arrête avant toute modification si l'un d'eux ne convient pas. Il installe ensuite ICU si elle manque (le Pi doit alors avoir accès à Internet), crée le compte système `partygame`, copie le serveur dans `/opt/partygame`, puis active et démarre le service `partygame`. Il se termine par les adresses de l'écran TV et de la console GM.
 
 Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le relance en 2 secondes s'il s'arrête brutalement : la reprise de partie est alors proposée au GM. Vérification depuis un téléphone du même réseau : `http://<ip-du-pi>:5000/health` répond `Healthy`.

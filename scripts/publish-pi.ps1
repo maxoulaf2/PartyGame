@@ -13,15 +13,33 @@
         cd partygame-linux-arm64-<version>
         sudo ./install.sh
 
+    Avec -PiHost et -User, le script fait lui-même ces étapes : il copie l'archive sur le Pi, lance
+    install.sh, puis supprime l'archive et le dossier extrait du Pi.
+
 .PARAMETER Rebuild
     Reconstruit le front même s'il semble à jour.
 
+.PARAMETER PiHost
+    Adresse IP ou nom du Pi à mettre à jour (par exemple partygame.local).
+
+.PARAMETER User
+    Utilisateur SSH du Pi, requis avec -PiHost.
+
+.PARAMETER Password
+    Mot de passe SSH et sudo de l'utilisateur. Sans lui, ssh utilise la clé SSH ou demande le mot de passe.
+
 .EXAMPLE
     .\scripts\publish-pi.ps1
+
+.EXAMPLE
+    .\scripts\publish-pi.ps1 -PiHost partygame.local -User pi -Password motdepasse
 #>
 [CmdletBinding()]
 param(
-    [switch] $Rebuild
+    [switch] $Rebuild,
+    [string] $PiHost,
+    [string] $User,
+    [string] $Password
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,6 +57,10 @@ function Stop-Publish([string] $message) {
     Write-Host ''
     Write-Host "Publication impossible : $message" -ForegroundColor Red
     exit 1
+}
+
+if ($PiHost -and -not $User) {
+    Stop-Publish '-User est requis avec -PiHost.'
 }
 
 Push-Location $root
@@ -94,11 +116,54 @@ try {
     $size = '{0:N0} Mo' -f ((Get-Item $archive).Length / 1MB)
     Write-Host ''
     Write-Host "Archive prête : $archive ($size)" -ForegroundColor Green
-    Write-Host 'Sur le Pi (voir docs/installation.md) :'
-    Write-Host "    scp `"$archive`" <utilisateur>@<ip-du-pi>:"
-    Write-Host "    ssh -t <utilisateur>@<ip-du-pi> `"tar xzf $name.tar.gz && cd $name && sudo ./install.sh`""
+    if (-not $PiHost) {
+        Write-Host 'Sur le Pi (voir docs/installation.md) :'
+        Write-Host "    scp `"$archive`" <utilisateur>@<ip-du-pi>:"
+        Write-Host "    ssh -t <utilisateur>@<ip-du-pi> `"tar xzf $name.tar.gz && cd $name && sudo ./install.sh`""
+        exit 0
+    }
+
+    $target = "$User@$PiHost"
+    # accept-new: a first connection would otherwise ask to trust the Pi, a changed key still fails.
+    $sshOptions = @('-o', 'StrictHostKeyChecking=accept-new')
+    if ($Password) {
+        # ssh reads a password only from a terminal or from SSH_ASKPASS: the helper prints it from the environment.
+        # Delayed expansion keeps the special characters of cmd (& | < > %) out of the parsing.
+        $askPass = Join-Path ([IO.Path]::GetTempPath()) "partygame-askpass-$PID.cmd"
+        Set-Content $askPass "@setlocal enabledelayedexpansion`r`n@echo(!PARTYGAME_PI_PASSWORD!" -Encoding ascii
+        $env:PARTYGAME_PI_PASSWORD = $Password
+        $env:SSH_ASKPASS = $askPass
+        $env:SSH_ASKPASS_REQUIRE = 'force'
+    }
+
+    Write-Step "Copie de l'archive sur $target"
+    & scp @sshOptions $archive "${target}:"
+    if ($LASTEXITCODE -ne 0) {
+        Stop-Publish "la copie sur le Pi a échoué (code $LASTEXITCODE)."
+    }
+
+    Write-Step "Installation sur $target"
+    $install = "tar xzf $name.tar.gz && cd $name && sudo {0}./install.sh; status=`$?; cd ~ && rm -rf $name $name.tar.gz; exit `$status"
+    if ($Password) {
+        # sudo -S reads the password from stdin, so it never appears in a command line on the Pi.
+        # Windows PowerShell pipes to native programs in ASCII by default: an accent would become '?'.
+        $OutputEncoding = New-Object System.Text.UTF8Encoding $false
+        $Password | & ssh @sshOptions $target ($install -f "-S -p '' ")
+    }
+    else {
+        & ssh -t @sshOptions $target ($install -f '')
+    }
+    if ($LASTEXITCODE -ne 0) {
+        Stop-Publish "l'installation sur le Pi a échoué (code $LASTEXITCODE)."
+    }
+    Write-Host ''
+    Write-Host "Pi $PiHost à jour." -ForegroundColor Green
 }
 finally {
+    if ($askPass) {
+        Remove-Item $askPass -ErrorAction SilentlyContinue
+        Remove-Item Env:PARTYGAME_PI_PASSWORD, Env:SSH_ASKPASS, Env:SSH_ASKPASS_REQUIRE -ErrorAction SilentlyContinue
+    }
     Pop-Location
     [Console]::OutputEncoding = $previousEncoding
 }
