@@ -2,14 +2,19 @@
     interface Props {
         title: string;
         message: string;
+        /** A second line under the message, if any. */
+        detail?: string | null;
     }
 
-    let { title, message }: Props = $props();
+    let { title, message, detail = null }: Props = $props();
 </script>
 
 <main>
     <h1>{title}</h1>
     <p>{message}</p>
+    {#if detail !== null}
+        <p>{detail}</p>
+    {/if}
 </main>
 
 <style>

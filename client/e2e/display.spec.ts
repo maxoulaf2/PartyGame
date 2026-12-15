@@ -1134,6 +1134,10 @@ test('/display/ waits for the game master once the server restarted with a game 
     await page.goto('/display/');
 
     await expect(page.getByText(fr.display.resumePending)).toBeVisible();
+    // The game master, on a network they may not know, finds the server there.
+    await expect(
+        page.getByText(fill(fr.display.resumePendingAddress, { url: expectedUrl })),
+    ).toBeVisible();
     await expect(page.getByText(fr.display.scanToJoin)).toHaveCount(0);
 });
 

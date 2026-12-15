@@ -151,7 +151,7 @@ Au démarrage, si `current-game.json` contient une partie avec au moins un joueu
 - **Reprendre la partie** : les téléphones, l'écran TV et la console la retrouvent là où elle en était, sans que les joueurs aient rien à faire. Un compte à rebours en cours repart avec le temps qui lui restait. Si des médias du pack ont disparu du disque depuis, le bouton reste désactivé et la console les liste : remettez-les à leur place, puis « Vérifier de nouveau ».
 - **Nouvelle partie** : après confirmation, la partie trouvée est mise de côté dans `previous-game.json` (qui remplace le précédent), les packs sont relus et une partie neuve démarre dans le lobby. Les joueurs se réinscrivent, leur pseudo prérempli.
 
-En attendant la décision, les téléphones affichent « Retour dans la partie… » (ou un écran d'attente s'ils ne s'étaient jamais inscrits) et l'écran TV « Reprise de la partie… ». Une partie sans joueur n'est pas proposée.
+En attendant la décision, les téléphones affichent « Retour dans la partie… » (ou un écran d'attente s'ils ne s'étaient jamais inscrits) et l'écran TV « Reprise de la partie… », suivi de l'adresse du serveur : le GM, sur un réseau qu'il ne connaît pas, y ajoute `/gm/` pour ouvrir la console. Une partie sans joueur n'est pas proposée.
 
 Un fichier illisible, tronqué ou enregistré par une version du serveur au format différent est renommé `current-game.unreadable-<date>-<heure>.json`, une nouvelle partie démarre, et la console GM affiche un incident : les joueurs doivent se réinscrire. Pour repartir de zéro sans passer par la console, il suffit de supprimer `current-game.json` serveur arrêté.
 
@@ -273,6 +273,8 @@ ssh -t <utilisateur>@partygame.local "tar xzf partygame-linux-arm64-<version>.ta
 `install.sh` vérifie d'abord le système (64 bits), le modèle et l'archive, et s'arrête avant toute modification si l'un d'eux ne convient pas. Il installe ensuite ICU si elle manque (le Pi doit alors avoir accès à Internet), crée le compte système `partygame`, copie le serveur dans `/opt/partygame`, puis active et démarre le service `partygame`. Il se termine par les adresses de l'écran TV et de la console GM.
 
 Le serveur démarre ensuite seul à chaque mise sous tension, et systemd le relance en 2 secondes s'il s'arrête brutalement : la reprise de partie est alors proposée au GM. Vérification depuis un téléphone du même réseau : `http://<ip-du-pi>:5000/health` répond `Healthy`.
+
+Sur un réseau dont on ignore l'adresse du Pi, la console GM s'ouvre d'abord par son nom : `http://partygame.local:5000/gm/` (depuis un PC, un Mac ou un iPhone ; Android et certains réseaux ne résolvent pas les noms en `.local`). À défaut, l'adresse s'affiche sur l'écran TV : dans le lobby, et pendant l'attente d'une reprise de partie.
 
 | Emplacement | Contenu |
 |---|---|

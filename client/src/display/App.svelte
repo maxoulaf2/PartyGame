@@ -15,6 +15,7 @@
         reportMediaFailure,
     } from '../shared/connection/displayConnection';
     import { createGameConnection } from '../shared/connection/gameHub';
+    import { composeJoinUrl } from '../shared/connection/joinUrl';
     import { connectErrorReporting } from '../shared/errors/errorReporting';
     import { SnapshotStore } from '../shared/connection/snapshotStore.svelte';
     import { fill } from '../shared/i18n/fill';
@@ -188,8 +189,18 @@
     {:else if snapshot && screen?.kind === 'finished'}
         <FinalRankingScreen ranking={snapshot.ranking} finishedAt={snapshot.finishedAt} {clock} />
     {:else if snapshot?.phase === 'ResumePending'}
-        <!-- Restarted, the server waits for the game master: the game comes back as it was. -->
-        <WaitingScreen title={fr.app.name} message={fr.display.resumePending} />
+        <!-- Restarted, the server waits for the game master: the game comes back as it was. Its
+             address, shown nowhere else meanwhile, lets the game master reach the console on a
+             network they do not know. -->
+        <WaitingScreen
+            title={fr.app.name}
+            message={fr.display.resumePending}
+            detail={snapshot.joinAddress
+                ? fill(fr.display.resumePendingAddress, {
+                      url: composeJoinUrl(snapshot.joinAddress, location),
+                  })
+                : null}
+        />
     {:else if snapshot}
         <!-- Outside a round and the rankings, the lobby stays on screen with what is going on: its
              QR code still lets late arrivals join, since registration stays open. -->
