@@ -20,7 +20,8 @@ public enum BlindTestTrackPhase
 
     /// <summary>
     /// The title and the artist are revealed, once nothing is left to find, nobody is left to buzz, or the game master
-    /// chose to: the buzzer is closed, the music stopped, and the elements found earned their points.
+    /// chose to: the buzzer is closed, the excerpt plays again
+    /// from its start, and the elements found earned their points.
     /// </summary>
     Revealed,
 }

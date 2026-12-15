@@ -13,6 +13,7 @@ L'écran TV joue un extrait de chaque morceau. Le premier joueur qui buzze donne
 - **Titre et artiste jugés séparément.** Chacun rapporte ses points (`titlePoints` et `artistPoints`, 500 par défaut). Un élément trouvé n'est plus à prendre : celui qui reste se joue entre les autres joueurs. Un morceau sans artiste ne se joue que sur le titre.
 - **Un buzz par joueur et par extrait.** Un joueur qui a buzzé ne rebuzze pas sur le même extrait, qu'il ait trouvé un élément ou rien, et ne perd jamais de points.
 - **Fin de l'extrait.** La musique s'arrête, mais le buzzer reste ouvert jusqu'à ce que le GM révèle la réponse : titre, artiste et visuel s'il y en a un.
+- **Réécoute à la révélation.** Dès que la réponse est révélée, la TV rejoue l'extrait depuis son début, une fois et en entier : trouver vite ne prive personne du plaisir d'écouter le morceau. « Extrait suivant » ou « Terminer la manche » la coupent.
 
 ## Phases
 
@@ -23,7 +24,7 @@ Chaque morceau de la manche passe par les phases suivantes.
 | `Ready` | « Extrait n / N », l'extrait préchargé et positionné sur son point de départ | Buzzer fermé | Titre, artiste, « Lancer l'extrait » |
 | `Listening` | La musique joue, « Buzzers ouverts : écoutez bien ! » | Buzzer ouvert | « En attente d'un buzz » |
 | `Answering` | Musique en pause, « Pseudo a la main » | « À toi de répondre ! », ou le pseudo du gagnant | Le gagnant, « Titre trouvé », « Artiste trouvé », « Rien de bon », « Valider » |
-| `Revealed` | Musique arrêtée, titre, « par Artiste », visuel s'il existe, qui a trouvé quoi ou « Personne n'a trouvé » | Buzzer fermé, points gagnés sur l'extrait (« +500 ») et total | « Extrait suivant », ou « Terminer la manche » après le dernier |
+| `Revealed` | L'extrait rejoué depuis son début, titre, « par Artiste », visuel s'il existe, qui a trouvé quoi ou « Personne n'a trouvé » | Buzzer fermé, points gagnés sur l'extrait (« +500 ») et total | « Extrait suivant », ou « Terminer la manche » après le dernier |
 
 Dès qu'un élément est trouvé, la TV et la console affichent « Titre trouvé par Pseudo » ou « Artiste trouvé par Pseudo », sans jamais dévoiler le titre ni l'artiste. Le téléphone du joueur affiche ce qu'il a trouvé, sans les points tant que l'extrait n'est pas révélé. Le titre, l'artiste et le visuel n'apparaissent sur la TV qu'à la révélation, et jamais sur les téléphones.
 
@@ -31,7 +32,7 @@ Dès qu'un élément est trouvé, la TV et la console affichent « Titre trouvé
 - **Buzz** (`blindtest.buzz`) : départagé comme pour les [questions buzzer](buzzer.md). La fenêtre d'arbitrage reste invisible (phase `Listening` pour les écrans) ; une fois le gagnant désigné, la musique s'arrête là où elle en est.
 - **Juger** (`blindtest.judge`, qui nomme le morceau, l'ouverture du buzzer et les éléments trouvés) : le GM coche ce que le joueur a trouvé (« Titre trouvé », « Artiste trouvé » si le morceau a un artiste encore à trouver, ou « Rien de bon ») puis valide. Chaque élément trouvé est attribué au joueur, qui est bloqué pour l'extrait. S'il reste quelque chose à trouver et qu'un joueur connecté peut encore buzzer, la musique reprend où elle s'était arrêtée, 500 ms plus tard, et le buzzer se rouvre au même instant ; sinon le morceau est révélé. Sont rejetés : un jugement sans gagnant, un jugement obsolète (envoyé deux fois ou par deux consoles : l'ouverture ne correspond plus), un élément déjà trouvé et l'artiste d'un morceau qui n'en a pas.
 - **Fin de l'extrait** : la TV s'arrête d'elle-même à la fin de l'extrait, le buzzer reste ouvert.
-- **Révélation** : quand plus rien n'est à trouver, quand plus aucun joueur connecté ne peut buzzer, ou quand le GM choisit « Révéler la réponse » (`blindtest.revealAnswer`, qui nomme le morceau) pendant l'écoute ou pendant qu'un joueur a la main. La musique s'arrête, le buzzer se ferme (une fenêtre d'arbitrage en cours est abandonnée), et chaque élément trouvé rapporte ses points à qui l'a trouvé. Sont rejetées : une révélation avant le lancement de l'extrait, et une seconde révélation du même morceau.
+- **Révélation** : quand plus rien n'est à trouver, quand plus aucun joueur connecté ne peut buzzer, ou quand le GM choisit « Révéler la réponse » (`blindtest.revealAnswer`, qui nomme le morceau) pendant l'écoute ou pendant qu'un joueur a la main. Le buzzer se ferme (une fenêtre d'arbitrage en cours est abandonnée), chaque élément trouvé rapporte ses points à qui l'a trouvé, et l'extrait repart de son début, 500 ms plus tard, pour toute sa durée. Sont rejetées : une révélation avant le lancement de l'extrait, et une seconde révélation du même morceau.
 - **Extrait suivant** (`blindtest.nextTrack`, qui nomme le morceau révélé) : le morceau suivant s'annonce ; après le dernier, la manche se termine et le classement s'affiche. Rejeté avant la révélation, et comme obsolète une fois la manche passée au morceau suivant.
 - **Passer l'extrait** (`blindtest.skipTrack`, avec confirmation) : avant la révélation, le morceau suivant s'annonce sans points, même pour les éléments déjà trouvés ; après le dernier, la manche se termine.
 

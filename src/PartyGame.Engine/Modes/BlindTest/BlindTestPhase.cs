@@ -21,7 +21,7 @@ public enum BlindTestPhase
 
     /// <summary>
     /// The title and the artist are revealed, once nothing is left to find, nobody is left to buzz, or the game master
-    /// chose to: the buzzer is closed and the music stopped.
+    /// chose to: the buzzer is closed and the excerpt plays again from its start.
     /// </summary>
     Revealed,
 }

@@ -9,8 +9,8 @@ using EngineBuzzer = PartyGame.Engine.Modes.Common.Buzzer;
 namespace PartyGame.Engine.Tests.Modes.BlindTest;
 
 /// <summary>
-/// The reveal of a track, once nothing is left to find, nobody is left to buzz, or the game master chooses to: the music
-/// stops, the TV screen shows the track and who found what, and the elements found earn their points.
+/// The reveal of a track, once nothing is left to find, nobody is left to buzz, or the game master chooses to: the excerpt
+/// plays again from its start, the TV screen shows the track and who found what, and the elements found earn their points.
 /// </summary>
 public sealed class BlindTestRevealTests
 {
@@ -98,10 +98,10 @@ public sealed class BlindTestRevealTests
     }
 
     [Fact]
-    public void Handle_RevealWhileTheMusicPlays_StopsItWhereItIs()
+    public void Handle_RevealWhileTheMusicPlays_ReplaysTheExcerptFromItsStart()
     {
-        // Given: played, revealed 3 s after the music started
-        var state = BlindTestGames.Played(NewGame);
+        // Given: an excerpt starting 9.5 s into its track, played, revealed 3 s after the music started
+        var state = BlindTestGames.Played(BlindTestGames.AtTrack(NewGame, 1));
         var revealedAt = BlindTestGames.StartsAt(state).AddSeconds(3);
 
         // When
@@ -111,7 +111,7 @@ public sealed class BlindTestRevealTests
         Assert.Null(transition.Rejection);
         Assert.Empty(transition.Effects);
         var round = BlindTestGames.RoundOf(transition.State);
-        Assert.Equal(new ExcerptPlayback(3, null), round.Playback);
+        Assert.Equal(new ExcerptPlayback(9.5, revealedAt + ExcerptPlayback.Lead), round.Playback);
         Assert.Equal(BlindTestPhase.Revealed, round.Phase);
         Assert.Equal([0, 0, 0], Scores(transition.State));
     }
@@ -259,7 +259,9 @@ public sealed class BlindTestRevealTests
         Assert.Equal(BlindTestTrackPhase.Revealed, view.Phase);
         Assert.Equal(("Au clair de la lune", (string?)null, (string?)"Max"), (view.Title, view.Artist, view.TitleFoundBy));
         Assert.Equal(state.Media.UrlOf(BlindTestGames.Moon.Image!.Value), view.ImageUrl);
-        Assert.Null(view.Playback.StartsAt);
+        // The excerpt replayed from its start, judged 5 s after the game began
+        var replayedAt = Games.Now.AddSeconds(5) + ExcerptPlayback.Lead;
+        Assert.Equal((9.5, replayedAt.ToUnixTimeMilliseconds()), (view.Playback.Position, view.Playback.StartsAt));
     }
 
     [Fact]

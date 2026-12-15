@@ -70,7 +70,7 @@ public sealed class BlindTestJudgementTests
     }
 
     [Fact]
-    public void Handle_BothFound_RevealsTheTrackWithTheMusicPaused()
+    public void Handle_BothFound_RevealsTheTrackAndReplaysTheExcerpt()
     {
         // When
         var state = BlindTestGames.Judged(NewGame, 2, title: true, artist: true);
@@ -78,7 +78,7 @@ public sealed class BlindTestJudgementTests
         // Then
         var round = BlindTestGames.RoundOf(state);
         Assert.Equal((BlindTestPhase.Revealed, Games.PlayerIdOf(2), Games.PlayerIdOf(2)), (round.Phase, round.TitleFoundBy, round.ArtistFoundBy));
-        Assert.Equal(new ExcerptPlayback(1.25, null), round.Playback);
+        Assert.Equal(new ExcerptPlayback(0, Games.Now.AddSeconds(5) + ExcerptPlayback.Lead), round.Playback);
         Assert.False(round.Buzzer.IsOpen);
     }
 
@@ -133,7 +133,7 @@ public sealed class BlindTestJudgementTests
         Assert.Null(transition.Rejection);
         var round = BlindTestGames.RoundOf(transition.State);
         Assert.Equal(BlindTestPhase.Revealed, round.Phase);
-        Assert.False(round.Playback.IsPlaying);
+        Assert.True(round.Playback.IsPlaying);
     }
 
     [Fact]
@@ -219,6 +219,7 @@ public sealed class BlindTestJudgementTests
         var round = BlindTestGames.RoundOf(transition.State);
         Assert.Equal((2, BlindTestPhase.Ready), (round.TrackNumber, round.Phase));
         Assert.Equal((null, null), (round.TitleFoundBy, round.ArtistFoundBy));
+        Assert.False(round.Playback.IsPlaying); // the replay of the revealed excerpt stops
     }
 
     [Fact]
