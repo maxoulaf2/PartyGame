@@ -78,7 +78,7 @@ Le schéma ne voit pas tout : l'existence des médias et la cohérence des donn�
 | Usage | Formats acceptés |
 |---|---|
 | Images (questions, visuels du blind test) | `.jpg`, `.jpeg`, `.png`, `.webp` |
-| Sons (extraits du blind test, musique d'attente et jingles) | `.mp3` |
+| Sons (extraits du blind test, musique d'attente, jingles et sons de jeu) | `.mp3` |
 
 - **Chemins relatifs au dossier du pack,** avec `/` pour séparer les dossiers, même sous Windows : `"images/tour-eiffel.jpg"`. Un média hors du dossier du pack est refusé.
 - **Casse exacte.** Majuscules et minuscules doivent être exactement celles du fichier : `images/Drapeau.png` et `images/drapeau.png` sont deux fichiers différents. Windows ne fait pas la différence, mais le Raspberry Pi si : le serveur la vérifie partout, pour qu'un pack préparé sur un PC marche aussi sur le Pi. Le plus sûr est de nommer ses fichiers en minuscules, sans espace ni accent.
@@ -100,23 +100,43 @@ Un morceau de blind test n'a pas besoin d'être découpé : le descripteur indiq
 
 Pour vérifier que l'extrait commence au bon endroit, écoutez-le dans l'aperçu sur la TV (voir plus bas).
 
-### Musique d'attente et jingles
+### Musique d'attente, jingles et sons de jeu
 
-L'écran TV joue une musique d'attente en boucle dans le lobby, et un jingle à l'introduction de chaque manche, à chaque révélation d'une réponse et au podium final. Le serveur embarque des sons par défaut ; la section facultative `sounds` du descripteur remplace ceux de votre choix par des MP3 du pack :
+L'écran TV joue une musique d'attente en boucle dans le lobby, un jingle à l'introduction de chaque manche, à chaque révélation d'une réponse et au podium final, et des sons de jeu : le chrono, la fin des réponses, les buzz, les verdicts du GM et l'arrivée des joueurs. Le serveur embarque des sons par défaut ; la section facultative `sounds` du descripteur remplace ceux de votre choix par des MP3 du pack :
 
 ```json
 "sounds": {
   "lobby": "sons/attente.mp3",
   "roundIntro": "sons/manche.mp3",
   "reveal": "sons/revelation.mp3",
-  "podium": "sons/podium.mp3"
+  "podium": "sons/podium.mp3",
+  "tick": "sons/tictac.mp3",
+  "finalCountdown": "sons/decompte.mp3",
+  "timeUp": "sons/temps-ecoule.mp3",
+  "allAnswered": "sons/tout-le-monde.mp3",
+  "buzz": "sons/buzz.mp3",
+  "correct": "sons/bonne-reponse.mp3",
+  "wrong": "sons/mauvaise-reponse.mp3",
+  "playerJoined": "sons/arrivee.mp3"
 }
 ```
 
+| Son | Joué |
+|---|---|
+| `lobby` | En boucle dans le lobby. |
+| `roundIntro`, `reveal`, `podium` | À l'introduction d'une manche, à la révélation d'une réponse, au podium final. |
+| `tick` | En boucle pendant le compte à rebours d'une question (quiz, question ouverte), jusqu'à ses 3 dernières secondes. |
+| `finalCountdown` | Pendant les 3 dernières secondes du compte à rebours : il doit durer 3 s. |
+| `timeUp` | Quand le compte à rebours verrouille les réponses. |
+| `allAnswered` | Quand les réponses se verrouillent parce que tous les joueurs ont répondu. |
+| `buzz` | Quand un joueur remporte le buzzer (questions buzzer, top, blind test). |
+| `correct`, `wrong` | Quand le GM juge le joueur qui a la main, à la place du jingle de révélation qui suivrait. |
+| `playerJoined` | Quand un joueur s'inscrit dans le lobby. |
+
 - Chaque son est facultatif : un son absent reste celui embarqué.
-- La musique d'attente tourne en boucle : préférez un morceau calme dont la fin s'enchaîne avec le début. Les jingles doivent être courts (quelques secondes).
-- Aucun jingle ne joue pendant un extrait de blind test, et la pause de la partie coupe celui en cours.
-- Le game master peut couper la musique et les jingles depuis sa console (« Sons d'ambiance ») ; les extraits du blind test restent joués.
+- La musique d'attente et le tic-tac tournent en boucle : préférez des sons dont la fin s'enchaîne avec le début. Les autres doivent être courts (quelques secondes).
+- Aucun jingle ne joue pendant un extrait de blind test ; seuls `buzz`, `correct` et `wrong` peuvent chevaucher la reprise d'un extrait. La pause de la partie coupe le son en cours.
+- Le game master peut couper tous ces sons depuis sa console (« Sons ») ; les extraits du blind test restent joués.
 
 ## Vérifier le pack avec `validate`
 

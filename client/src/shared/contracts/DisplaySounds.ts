@@ -9,4 +9,12 @@ export interface DisplaySounds {
     readonly roundIntro: string | null;
     readonly reveal: string | null;
     readonly podium: string | null;
+    readonly tick: string | null;
+    readonly finalCountdown: string | null;
+    readonly timeUp: string | null;
+    readonly allAnswered: string | null;
+    readonly buzz: string | null;
+    readonly correct: string | null;
+    readonly wrong: string | null;
+    readonly playerJoined: string | null;
 }

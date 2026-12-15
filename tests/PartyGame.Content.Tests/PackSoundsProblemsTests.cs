@@ -18,25 +18,25 @@ public sealed class PackSoundsProblemsTests : IDisposable
     public void Load_PackWithReadableSounds_IsValidAndListsThem()
     {
         // When
-        var pack = Load("""{ "lobby": "sons/attente.mp3", "podium": "sons/podium.mp3" }""", "sons/attente.mp3", "sons/podium.mp3");
+        var pack = Load("""{ "lobby": "sons/attente.mp3", "podium": "sons/podium.mp3", "buzz": "sons/buzz.mp3" }""", "sons/attente.mp3", "sons/podium.mp3", "sons/buzz.mp3");
 
         // Then
         Assert.Empty(Describe(pack));
-        Assert.Equal(["sons/attente.mp3", "sons/podium.mp3"], pack.Media.Select(media => media.Value).Order(StringComparer.Ordinal));
+        Assert.Equal(["sons/attente.mp3", "sons/buzz.mp3", "sons/podium.mp3"], pack.Media.Select(media => media.Value).Order(StringComparer.Ordinal));
     }
 
     [Fact]
     public void Load_SoundMissingOrNotAnMp3_IsReportedAtItsPathInTheDescriptor()
     {
         // When
-        var pack = Load("""{ "lobby": "sons/absent.mp3", "reveal": "sons/fanfare.wav" }""", "sons/fanfare.wav");
+        var pack = Load("""{ "lobby": "sons/absent.mp3", "tick": "sons/tictac.wav" }""", "sons/tictac.wav");
 
         // Then
         Assert.False(pack.IsValid);
         Assert.Equal(
             [
                 "PackMediaMissing pack.json $.sounds.lobby media=sons/absent.mp3",
-                "PackMediaTypeUnsupported pack.json $.sounds.reveal expected=audio extension=.wav media=sons/fanfare.wav",
+                "PackMediaTypeUnsupported pack.json $.sounds.tick expected=audio extension=.wav media=sons/tictac.wav",
             ],
             Describe(pack).Order(StringComparer.Ordinal));
     }

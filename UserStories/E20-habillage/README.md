@@ -10,6 +10,7 @@
 | [US-E20-01](US-E20-01-theme-et-transitions.md) | Thème visuel et transitions de l'écran TV | Terminée | US-E18-01 |
 | [US-E20-02](US-E20-02-jingles-et-ambiance.md) | Jingles et sons d'ambiance | Terminée | US-E18-01, US-E19-01 |
 | [US-E20-03](US-E20-03-accessibilite.md) | Vérification de l'accessibilité | Terminée | US-E20-01 |
+| [US-E20-04](US-E20-04-sons-de-jeu.md) | Sons de jeu : chrono, fin des réponses, buzz, verdicts, arrivées | Terminée | US-E20-02 |
 
 ## Décisions
 

@@ -113,7 +113,20 @@ public sealed class Snapshots(GameModes modes)
     {
         var pack = state.Pack ?? (state.SelectedPackId is { } packId ? state.Catalog.Find(packId)?.Descriptor : null);
         var sounds = pack?.Sounds;
-        return new DisplaySounds(state.AmbientSound, Url(sounds?.Lobby), Url(sounds?.RoundIntro), Url(sounds?.Reveal), Url(sounds?.Podium));
+        return new DisplaySounds(
+            state.AmbientSound,
+            Url(sounds?.Lobby),
+            Url(sounds?.RoundIntro),
+            Url(sounds?.Reveal),
+            Url(sounds?.Podium),
+            Url(sounds?.Tick),
+            Url(sounds?.FinalCountdown),
+            Url(sounds?.TimeUp),
+            Url(sounds?.AllAnswered),
+            Url(sounds?.Buzz),
+            Url(sounds?.Correct),
+            Url(sounds?.Wrong),
+            Url(sounds?.PlayerJoined));
 
         // In the lobby, only the music of the lobby has an identifier yet.
         string? Url(MediaPath? path) => path is { } media && state.Media.Files.ContainsValue(media) ? state.Media.UrlOf(media) : null;

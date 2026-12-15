@@ -60,7 +60,21 @@ function fakeSnapshot(
         preview: null,
         finishedAt: null,
         pausedAt: null,
-        sounds: { enabled: true, lobby: null, roundIntro: null, reveal: null, podium: null },
+        sounds: {
+            enabled: true,
+            lobby: null,
+            roundIntro: null,
+            reveal: null,
+            podium: null,
+            tick: null,
+            finalCountdown: null,
+            timeUp: null,
+            allAnswered: null,
+            buzz: null,
+            correct: null,
+            wrong: null,
+            playerJoined: null,
+        },
     };
 }
 
