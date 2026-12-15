@@ -300,10 +300,10 @@ Branché en HDMI sur la TV, le Pi peut afficher lui-même l'écran TV, en plein 
 sudo ./install.sh --kiosk
 ```
 
-Le script installe en plus `cage` (un affichage qui ne montre qu'une application) et Chromium, paquets de Raspberry Pi OS (le Pi doit avoir accès à Internet le temps de l'installation), crée le compte `partygame-kiosk`, puis active le service `partygame-kiosk` sur la console de la TV (tty1). Les mises à jour suivantes conservent le kiosque, sans repréciser l'option.
+Le script installe en plus `cage` (un affichage qui ne montre qu'une application), Chromium et PipeWire (qui mélange les sons sur la sortie HDMI), paquets de Raspberry Pi OS (le Pi doit avoir accès à Internet le temps de l'installation), crée le compte `partygame-kiosk`, puis active le service `partygame-kiosk` sur la console de la TV (tty1). Les mises à jour suivantes conservent le kiosque, sans repréciser l'option.
 
 - **Démarrage :** l'écran reste noir jusqu'à ce que le serveur réponde, puis Chromium ouvre `http://localhost:<port>/display/`. Jamais de page d'erreur du navigateur.
-- **Son :** la lecture automatique est autorisée, le bouton « Démarrer » n'apparaît pas, et le son sort par la première sortie HDMI. Une autre carte se choisit par `ALSA_CARD` dans `partygame.env` (liste : `cat /proc/asound/cards`).
+- **Son :** la lecture automatique est autorisée, le bouton « Démarrer » n'apparaît pas, et le son sort par la première sortie HDMI. Une autre carte se choisit par `ALSA_CARD` dans `partygame.env` (liste : `cat /proc/asound/cards`). La carte HDMI du Pi n'accepte qu'un flux à la fois : PipeWire, installé avec le kiosque et démarré dans sa session, mélange les sons de Chromium, et règle la sortie à 100 % à chaque démarrage : le volume se règle sur la TV. Sans lui, seuls les sons du premier format joué s'entendent, et un son d'un autre format reste muet (par exemple un MP3 stéréo après les sons embarqués, en mono). Si PipeWire ne démarre pas ou ne trouve pas la carte, le journal du kiosque le signale (`journalctl -u partygame-kiosk -b`).
 - **Plantage :** si Chromium se ferme ou plante, systemd le relance en 2 secondes, sur l'écran courant de la partie. Le profil du navigateur est neuf à chaque lancement et reste en mémoire : ni restauration de session ni écriture sur la carte SD.
 - **Veille :** `cage` n'a pas d'économiseur d'écran ; l'écran ne se met pas en veille.
 - **Affichage :** ni curseur de souris (la page est ouverte avec `?kiosk`), ni proposition de traduction (Chromium est en français).

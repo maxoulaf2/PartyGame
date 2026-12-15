@@ -13,11 +13,39 @@ until curl -fsS "$url/health" >/dev/null 2>&1; do
 done
 
 # The sound goes out through the TV: the first HDMI card (vc4hdmi on a Pi 3, vc4hdmi0 on a Pi 4 or 5),
-# unless partygame.env names another one. ALSA_CARD is read by the default ALSA configuration.
+# unless partygame.env names another one.
 if [[ -z ${ALSA_CARD:-} ]]; then
     ALSA_CARD=$(grep -o '\[vc4hdmi[0-9]*' /proc/asound/cards 2>/dev/null | head -n 1 | tr -d '[' || true)
 fi
+# Read by the default ALSA configuration, in case Chromium falls back to ALSA without PipeWire.
 export ALSA_CARD
+
+# The HDMI card takes a single stream at a time: without a mixer, Chromium opens one per audio format and
+# every format but the first plays silent (a stereo MP3 after the mono sounds of the build). PipeWire
+# mixes them, in the user session that pam_systemd starts for the kiosk; Chromium reaches it through
+# its PulseAudio server. Without it, the kiosk still shows the screen.
+if systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service; then
+    # WirePlumber finds the cards a moment after it starts: the sink of the card ALSA_CARD names
+    # (/proc/asound/<id> links to card<index>), rather than the default one, maybe the headphone jack.
+    card=$(readlink "/proc/asound/${ALSA_CARD:-}" 2>/dev/null || true)
+    card=${card#card}
+    for _ in {1..20}; do
+        sink=$(pactl list sinks 2>/dev/null |
+            awk -v card="\"$card\"" '$1 == "Name:" { name = $2 } $1 == "alsa.card" && $3 == card { print name; exit }' || true)
+        [[ -n $sink ]] && break
+        sleep 0.5
+    done
+    if [[ -n ${sink:-} ]]; then
+        export PULSE_SINK=$sink
+        # WirePlumber gives a new sink 40 % on its cubic scale, about -24 dB: the TV sets the volume.
+        pactl set-sink-mute "$sink" 0 || true
+        pactl set-sink-volume "$sink" 100% || true
+    else
+        printf 'No PipeWire sink for the sound card %s: Chromium plays on the default one\n' "${ALSA_CARD:-?}" >&2
+    fi
+else
+    printf 'PipeWire did not start: Chromium plays straight on the sound card, one audio format at a time\n' >&2
+fi
 
 browser=$(command -v chromium-browser || command -v chromium)
 
