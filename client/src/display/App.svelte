@@ -78,6 +78,10 @@
 
     // Sent by the server to the kiosk of the Pi alone, where nobody sees its console (ADR 0006).
     let gameMasterCode = $state<string | null>(null);
+    // Only before the game starts or resumes: once it runs, the players watching the TV need not see it.
+    const gameMasterCodeShown = $derived(
+        game.current?.phase === 'Lobby' || game.current?.phase === 'ResumePending',
+    );
 
     // Null until the browser tells: no button flashes on a screen whose audio plays already.
     let audioUnlocked = $state<boolean | null>(null);
@@ -233,7 +237,7 @@
 
 <ConnectionIndicator {status} tv />
 
-{#if gameMasterCode}
+{#if gameMasterCode && gameMasterCodeShown}
     <p class="game-master-code">{fill(fr.display.gameMasterCode, { code: gameMasterCode })}</p>
 {/if}
 
