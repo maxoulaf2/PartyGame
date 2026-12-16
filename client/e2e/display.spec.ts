@@ -63,10 +63,8 @@ function fakeSnapshot(
         sounds: {
             enabled: true,
             lobby: null,
-            roundIntro: null,
             reveal: null,
             podium: null,
-            tick: null,
             finalCountdown: null,
             timeUp: null,
             allAnswered: null,

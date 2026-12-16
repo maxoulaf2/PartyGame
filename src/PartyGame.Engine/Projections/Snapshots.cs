@@ -116,10 +116,8 @@ public sealed class Snapshots(GameModes modes)
         return new DisplaySounds(
             state.AmbientSound,
             Url(sounds?.Lobby),
-            Url(sounds?.RoundIntro),
             Url(sounds?.Reveal),
             Url(sounds?.Podium),
-            Url(sounds?.Tick),
             Url(sounds?.FinalCountdown),
             Url(sounds?.TimeUp),
             Url(sounds?.AllAnswered),

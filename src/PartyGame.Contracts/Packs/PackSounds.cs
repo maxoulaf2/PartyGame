@@ -17,13 +17,6 @@ public sealed record PackSounds
     public MediaPath? Lobby { get; init; }
 
     /// <summary>
-    /// The jingle of the introduction of each round.
-    /// </summary>
-    [AudioFile]
-    [Description("Jingle de l'introduction de chaque manche : chemin d'un fichier .mp3 du pack.")]
-    public MediaPath? RoundIntro { get; init; }
-
-    /// <summary>
     /// The jingle of the reveal of each answer.
     /// </summary>
     [AudioFile]
@@ -36,13 +29,6 @@ public sealed record PackSounds
     [AudioFile]
     [Description("Jingle du podium final : chemin d'un fichier .mp3 du pack.")]
     public MediaPath? Podium { get; init; }
-
-    /// <summary>
-    /// The ticking played in a loop while the countdown of a question runs, until its last three seconds.
-    /// </summary>
-    [AudioFile]
-    [Description("Tic-tac joué en boucle pendant le compte à rebours d'une question, jusqu'à ses 3 dernières secondes : chemin d'un fichier .mp3 du pack, qui doit boucler sans à-coup.")]
-    public MediaPath? Tick { get; init; }
 
     /// <summary>
     /// The countdown of the last three seconds of a question, which ends with it.

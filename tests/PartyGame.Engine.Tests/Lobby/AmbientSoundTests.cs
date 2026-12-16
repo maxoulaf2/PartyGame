@@ -75,7 +75,7 @@ public sealed class AmbientSoundTests
 
         // Then
         Assert.Empty(transition.State.Media.Files);
-        Assert.Equal(new(Enabled: true, null, null, null, null, null, null, null, null, null, null, null, null), Games.Snapshots.ForDisplay(transition.State).Sounds);
+        Assert.Equal(new(Enabled: true, null, null, null, null, null, null, null, null, null, null), Games.Snapshots.ForDisplay(transition.State).Sounds);
     }
 
     [Fact]
@@ -88,9 +88,7 @@ public sealed class AmbientSoundTests
         var sounds = Games.Snapshots.ForDisplay(state).Sounds;
         Assert.Equal(state.Media.UrlOf(Games.RevealJingle), sounds.Reveal);
         Assert.Equal(state.Media.UrlOf(Games.BuzzSound), sounds.Buzz);
-        Assert.Null(sounds.RoundIntro);
         Assert.Null(sounds.Podium);
-        Assert.Null(sounds.Tick);
     }
 
     [Fact]

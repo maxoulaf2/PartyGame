@@ -7,8 +7,6 @@ import builtInLobby from '../assets/sounds/lobby.wav';
 import builtInPlayerJoined from '../assets/sounds/player-joined.wav';
 import builtInPodium from '../assets/sounds/podium.wav';
 import builtInReveal from '../assets/sounds/reveal.wav';
-import builtInRoundIntro from '../assets/sounds/round-intro.wav';
-import builtInTick from '../assets/sounds/tick.wav';
 import builtInTimeUp from '../assets/sounds/time-up.wav';
 import builtInWrong from '../assets/sounds/wrong.wav';
 import { playbackAt } from '../shared/audio/playbackAt';
@@ -19,7 +17,7 @@ import { reportError } from '../shared/errors/errorReporting';
 export type Sound = Exclude<keyof DisplaySounds, 'enabled'>;
 
 /** The jingles of the key moments of the game. */
-export type Jingle = 'roundIntro' | 'reveal' | 'podium';
+export type Jingle = 'reveal' | 'podium';
 
 /** The sounds of what happens in the play, which a snapshot tells by its difference with the one before. */
 export type PlaySound = 'buzz' | 'correct' | 'wrong' | 'timeUp' | 'allAnswered' | 'playerJoined';
@@ -27,10 +25,10 @@ export type PlaySound = 'buzz' | 'correct' | 'wrong' | 'timeUp' | 'allAnswered' 
 /** A sound played once: a jingle or a sound of the play. */
 export type Effect = Jingle | PlaySound;
 
-/** Moderate: the music of the lobby and the ticking stay under the voices in the room. */
+/** Moderate: the music of the lobby stays under the voices in the room. */
 const loopVolume = 0.35;
 
-/** The length of the countdown that ends a question, which starts as the ticking stops. */
+/** The length of the countdown that ends a question. */
 export const finalCountdownMs = 3_000;
 
 /** Short enough to go over the start of an excerpt, which resumes 500 ms after a judgement. */
@@ -38,10 +36,8 @@ const overExcerpts: ReadonlySet<string> = new Set<Effect>(['buzz', 'correct', 'w
 
 const builtIn: Readonly<Record<Sound, string>> = {
     lobby: builtInLobby,
-    roundIntro: builtInRoundIntro,
     reveal: builtInReveal,
     podium: builtInPodium,
-    tick: builtInTick,
     finalCountdown: builtInFinalCountdown,
     timeUp: builtInTimeUp,
     allAnswered: builtInAllAnswered,
@@ -54,16 +50,13 @@ const builtIn: Readonly<Record<Sound, string>> = {
 const urlOf = (sounds: DisplaySounds, sound: Sound): string => sounds[sound] ?? builtIn[sound];
 
 /**
- * The screen of `snapshot` that has a jingle, as a key of its own: the introduction of a round, the
- * reveal of an answer, whatever the mode, or the podium. Null for any other screen.
+ * The screen of `snapshot` that has a jingle, as a key of its own: the reveal of an answer, whatever
+ * the mode, or the podium. Null for any other screen.
  */
 export function jingleScreen(
     snapshot: DisplaySnapshot,
 ): { readonly jingle: Jingle; readonly key: string } | null {
     const { phase, round, roundView } = snapshot;
-    if (phase === 'RoundIntro' && round) {
-        return { jingle: 'roundIntro', key: `roundIntro/${round.roundId}` };
-    }
     // A top reveals its ranking answer by answer: each one revealed is a screen of its own.
     if (phase === 'Round' && round && roundView?.type === 'top') {
         const revealed = roundView.answers.filter((answer) => answer.text !== null).length;
@@ -255,8 +248,8 @@ class Channel {
 
 /**
  * Plays the sounds of the TV screen apart from the excerpts, on two `<audio>` elements: one for the
- * loops (the music of the lobby, the ticking of a countdown), one for the sounds played once (the
- * jingles and the sounds of the play), each one cutting the one before.
+ * music of the lobby, in a loop, one for the sounds played once (the jingles and the sounds of the
+ * play), each one cutting the one before.
  */
 export class AmbientSound {
     readonly #cues = new SoundCues();
@@ -279,12 +272,6 @@ export class AmbientSound {
             this.#loop.stop();
         } else if (snapshot.phase === 'Lobby') {
             this.#loop.play(urlOf(snapshot.sounds, 'lobby'), {
-                loop: true,
-                volume: loopVolume,
-                restart: false,
-            });
-        } else if (end !== null && serverNow < end - finalCountdownMs) {
-            this.#loop.play(urlOf(snapshot.sounds, 'tick'), {
                 loop: true,
                 volume: loopVolume,
                 restart: false,
@@ -324,7 +311,6 @@ export class AmbientSound {
         if (delay >= 0) {
             this.#countdownTimer = setTimeout(() => {
                 this.#countdownStarted = end;
-                this.#loop.stop();
                 this.#play(sounds, 'finalCountdown');
             }, delay);
         }

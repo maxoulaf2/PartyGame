@@ -62,11 +62,12 @@ test('the game master turns the sounds of the tv screen off and on', async ({ ta
     ).toHaveCount(0);
     await expect(ambientSound).not.toBeChecked();
 
-    // On again: the music is back, then the jingle of the introduction of the first round.
+    // On again: the music is back, until the introduction of the first round, which is silent.
     await ambientSound.check();
     await expect.poll(async () => (await soundOf(display, 'loop')).paused).toBe(false);
     await startGame(gm);
-    await expect.poll(async () => (await soundOf(display, 'effect')).src).toContain('round-intro');
+    await expect.poll(async () => (await soundOf(display, 'loop')).paused).toBe(true);
+    await expect(display.locator('audio[data-audio="effect"]')).toHaveCount(0);
 
     // The phones never play anything.
     for (const player of table.players) {
