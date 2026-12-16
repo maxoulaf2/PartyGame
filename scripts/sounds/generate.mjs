@@ -52,12 +52,6 @@ function write(name, samples, peak = 0.8) {
 const bell = [1, 0.5, 0.25, 0.12];
 const reed = [1, 0.7, 0.5, 0.35, 0.25, 0.15];
 
-// One second, tick then tock, silent at both ends: it loops without a seam.
-const tick = track(1);
-note(tick, { frequency: 1_800, duration: 0.04, harmonics: [1, 0.3], decay: 90 });
-note(tick, { frequency: 1_250, start: 0.5, duration: 0.04, harmonics: [1, 0.3], decay: 90 });
-write('tick.wav', tick, 0.6);
-
 // Three beeps, one a second, the last one higher: the countdown ends with the question.
 const finalCountdown = track(3);
 note(finalCountdown, { frequency: 880, duration: 0.18, harmonics: bell, decay: 4 });

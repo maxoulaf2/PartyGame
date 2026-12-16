@@ -29,14 +29,14 @@ public sealed class PackSoundsProblemsTests : IDisposable
     public void Load_SoundMissingOrNotAnMp3_IsReportedAtItsPathInTheDescriptor()
     {
         // When
-        var pack = Load("""{ "lobby": "sons/absent.mp3", "tick": "sons/tictac.wav" }""", "sons/tictac.wav");
+        var pack = Load("""{ "lobby": "sons/absent.mp3", "wrong": "sons/rate.wav" }""", "sons/rate.wav");
 
         // Then
         Assert.False(pack.IsValid);
         Assert.Equal(
             [
                 "PackMediaMissing pack.json $.sounds.lobby media=sons/absent.mp3",
-                "PackMediaTypeUnsupported pack.json $.sounds.tick expected=audio extension=.wav media=sons/tictac.wav",
+                "PackMediaTypeUnsupported pack.json $.sounds.wrong expected=audio extension=.wav media=sons/rate.wav",
             ],
             Describe(pack).Order(StringComparer.Ordinal));
     }

@@ -6,10 +6,8 @@
 export interface DisplaySounds {
     readonly enabled: boolean;
     readonly lobby: string | null;
-    readonly roundIntro: string | null;
     readonly reveal: string | null;
     readonly podium: string | null;
-    readonly tick: string | null;
     readonly finalCountdown: string | null;
     readonly timeUp: string | null;
     readonly allAnswered: string | null;

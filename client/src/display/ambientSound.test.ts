@@ -41,10 +41,8 @@ const lobby: DisplaySnapshot = {
     sounds: {
         enabled: true,
         lobby: null,
-        roundIntro: null,
         reveal: null,
         podium: null,
-        tick: null,
         finalCountdown: null,
         timeUp: null,
         allAnswered: null,
@@ -137,22 +135,20 @@ function top(
 }
 
 describe('SoundCues', () => {
-    it('plays the jingle of each key screen as it comes', () => {
+    it('plays the jingle of each key screen as it comes, none for the introduction of a round', () => {
         expect(
             sounds(lobby, intro, quiz('Answering'), quiz('Revealed'), {
                 ...lobby,
                 phase: 'Finished',
             }),
-        ).toEqual([null, 'roundIntro', null, 'reveal', 'podium']);
+        ).toEqual([null, null, null, 'reveal', 'podium']);
     });
 
     it('plays a jingle once per screen, whatever the snapshots during it', () => {
-        expect(sounds(lobby, intro, { ...intro, version: 3 }, { ...intro, version: 4 })).toEqual([
-            null,
-            'roundIntro',
-            null,
-            null,
-        ]);
+        const revealed = quiz('Revealed');
+        expect(
+            sounds(lobby, revealed, { ...revealed, version: 4 }, { ...revealed, version: 5 }),
+        ).toEqual([null, 'reveal', null, null]);
     });
 
     it('plays the reveal of every question of a round', () => {
@@ -199,10 +195,11 @@ describe('SoundCues', () => {
     });
 
     it('plays nothing while the sounds are off or the game paused', () => {
-        const off = { ...intro, sounds: { ...intro.sounds, enabled: false } };
-        const paused = { ...intro, pausedAt: now };
+        const revealed = quiz('Revealed');
+        const off = { ...revealed, sounds: { ...revealed.sounds, enabled: false } };
+        const paused = { ...revealed, pausedAt: now };
         expect(sounds(lobby, off)).toEqual([null, null]);
-        expect(sounds(lobby, paused, intro)).toEqual([null, null, null]);
+        expect(sounds(lobby, paused, revealed)).toEqual([null, null, null]);
     });
 });
 
@@ -357,17 +354,15 @@ describe('AmbientSound', () => {
         vi.unstubAllGlobals();
     });
 
-    it('ticks during the countdown, then plays its final seconds on time', () => {
+    it('stays silent during the countdown, then plays its final seconds on time', () => {
         const ambient = new AmbientSound();
         const end = now + 10_000;
         ambient.update(quiz('Answering', 1, { answersCloseAt: end }), now);
-        expect(channel('loop')).toMatchObject({ paused: false, loop: true });
-        expect(channel('loop')?.src).toContain('tick');
+        expect(channel('loop')).toBeUndefined();
 
         vi.advanceTimersByTime(10_000 - finalCountdownMs - 1);
         expect(channel('effect')).toBeUndefined();
         vi.advanceTimersByTime(1);
-        expect(channel('loop')?.paused).toBe(true);
         expect(channel('effect')?.src).toContain('final-countdown');
     });
 
