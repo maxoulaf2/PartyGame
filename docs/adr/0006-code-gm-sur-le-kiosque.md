@@ -11,7 +11,7 @@ Sur un Raspberry Pi (phase 7), le serveur tourne en service systemd, sans consol
 
 ## Décision
 
-Quand l'option `GameMaster:ShowCodeOnLocalDisplay` est activée, le serveur envoie le code GM à l'écran TV connecté **depuis le Pi lui-même**, qui l'affiche discrètement, en permanence, tant que le serveur tourne.
+Quand l'option `GameMaster:ShowCodeOnLocalDisplay` est activée, le serveur envoie le code GM à l'écran TV connecté **depuis le Pi lui-même**, qui l'affiche discrètement dans le lobby et pendant l'attente de reprise d'une partie, et le masque dès que la partie a commencé : les joueurs qui regardent la TV n'ont plus à le voir.
 
 - Une connexion est locale si son adresse distante est une adresse de bouclage et que la requête ne porte aucun en-tête de proxy (`X-Forwarded-For`, `Forwarded`). Le serveur n'interprète jamais ces en-têtes.
 - Le code n'entre ni dans l'état de jeu ni dans la projection `Display` : il est envoyé à part (`ReceiveGameMasterCode`), à la seule connexion concernée.
