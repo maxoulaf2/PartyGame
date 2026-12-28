@@ -50,7 +50,8 @@ function fakeConnection(invokeFails = false) {
         connection,
         typed,
         unsubscribe,
-        welcome: (buildId: string | null) => welcome?.({ buildId, gamePending: false }),
+        welcome: (buildId: string | null) =>
+            welcome?.({ buildId, gamePending: false, gameTitle: null }),
         subscribed: () => welcome !== null,
     };
 }

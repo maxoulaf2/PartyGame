@@ -1,6 +1,7 @@
 <script lang="ts">
     import Glitter from '../shared/components/Glitter.svelte';
     import type { PlayerSnapshot } from '../shared/contracts';
+    import { gameTitle } from '../shared/connection/gameTitle.svelte';
     import { fr } from '../shared/i18n/fr';
 
     interface Props {
@@ -12,7 +13,7 @@
 
 <main>
     <Glitter />
-    <h1 class="gold-title">{fr.app.name}</h1>
+    <h1 class="gold-title">{gameTitle.current}</h1>
     <div class="card">
         <p class="heading">{fr.player.registeredAs}</p>
         <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->

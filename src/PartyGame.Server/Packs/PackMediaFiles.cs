@@ -82,22 +82,28 @@ internal sealed class PackMediaFiles(GameLoop game, IOptions<PersistenceOptions>
     }
 
     /// <summary>
-    /// The media files of the pack of a game missing from the disk, as the server would fail to serve them, in the ordinal
+    /// The media files of the pack of a game, and of global.json, missing from the disk, as the server would fail to serve them, in the ordinal
     /// order of their path: a game is resumed only once none is.
     /// </summary>
     internal static ImmutableArray<MediaPath> Missing(GameState state, string cacheDirectory) =>
-        [.. state.Media.Files
+        [.. state.Media.Files.Concat(state.GlobalMedia.Files)
             .Where(media => Find(state, media.Key, cacheDirectory) is not { } file || !File.Exists(file))
             .Select(media => media.Value)
             .OrderBy(media => media.Value, StringComparer.Ordinal)];
 
     /// <summary>
     /// The full path of the media file an identifier designates in the pack of the game, or of the pack previewed in the
-    /// lobby: in its folder of the pack directory, or else in the cache the zip packs are extracted to.
+    /// lobby: in its folder of the pack directory, or else in the cache the zip packs are extracted to. A media file of
+    /// global.json is in the pack directory itself, whatever the phase.
     /// </summary>
     /// <returns>The path, or <see langword="null"/> when the game has no media file with this identifier.</returns>
     internal static string? Find(GameState state, MediaId id, string cacheDirectory)
     {
+        if (state.GlobalMedia.Find(id) is { } global)
+        {
+            return Within(Path.GetFullPath(state.Catalog.Directory), global);
+        }
+
         // In the lobby, the media files of the game are the music of the pack chosen, which plays during a preview as well.
         var (packId, media) = state switch
         {
@@ -117,6 +123,12 @@ internal sealed class PackMediaFiles(GameLoop game, IOptions<PersistenceOptions>
             folder = Path.GetFullPath(Path.Combine(cacheDirectory, packId));
         }
 
+        return Within(folder, path);
+    }
+
+    private static string? Within(string folder, MediaPath path)
+    {
+        folder = Path.TrimEndingDirectorySeparator(folder);
         var file = Path.GetFullPath(Path.Combine([folder, .. path.Value.Split('/')]));
 
         // The loading refuses any path out of the pack. Checked again all the same: a file out of it would expose the disk.

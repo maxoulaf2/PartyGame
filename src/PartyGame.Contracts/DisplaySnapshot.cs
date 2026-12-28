@@ -47,6 +47,7 @@ namespace PartyGame.Contracts;
 /// show the pause instead of anything interactive.
 /// </param>
 /// <param name="Sounds">The sounds the TV screen plays besides the excerpts: the music of the lobby and the jingles.</param>
+/// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
 public sealed record DisplaySnapshot(
     GameId GameId,
     long Version,
@@ -61,4 +62,5 @@ public sealed record DisplaySnapshot(
     DisplayPreview? Preview,
     long? FinishedAt,
     long? PausedAt,
-    DisplaySounds Sounds);
+    DisplaySounds Sounds,
+    string? GameTitle);

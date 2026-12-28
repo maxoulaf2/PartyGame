@@ -11,6 +11,12 @@ namespace PartyGame.Engine.Packs;
 public sealed record PackCatalog(string Directory, ImmutableArray<CatalogPack> Packs)
 {
     /// <summary>
+    /// The <c>global.json</c> file at the root of the pack directory; <see cref="GlobalSettings.None"/> without one, and for
+    /// a game saved before it existed.
+    /// </summary>
+    public GlobalSettings Global { get; init; } = GlobalSettings.None;
+
+    /// <summary>
     /// Finds a pack by its identifier.
     /// </summary>
     /// <param name="id">The identifier of the pack: the name of its folder, compared as is.</param>

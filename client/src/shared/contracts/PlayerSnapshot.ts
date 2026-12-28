@@ -23,4 +23,5 @@ export interface PlayerSnapshot {
     readonly standing: PlayerStanding | null;
     readonly finishedAt: number | null;
     readonly pausedAt: number | null;
+    readonly gameTitle: string | null;
 }

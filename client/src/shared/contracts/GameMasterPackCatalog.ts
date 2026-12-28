@@ -4,8 +4,10 @@
 // </auto-generated>
 
 import type { GameMasterPack } from './GameMasterPack';
+import type { PackProblem } from './PackProblem';
 
 export interface GameMasterPackCatalog {
     readonly directory: string;
     readonly packs: readonly GameMasterPack[];
+    readonly globalProblems: readonly PackProblem[];
 }

@@ -12,6 +12,7 @@
     } from '../shared/connection/codeStorage';
     import { playerIntentsKey } from '../shared/connection/intentQueue.svelte';
     import { watchBuild } from '../shared/connection/buildCheck';
+    import { gameTitle, watchGameTitle } from '../shared/connection/gameTitle.svelte';
     import { ClockSync } from '../shared/connection/clockSync.svelte';
     import { ConnectionStatus } from '../shared/connection/connectionStatus.svelte';
     import { reportRoundTrips } from '../shared/connection/roundTripReport.svelte';
@@ -56,6 +57,7 @@
         // For the game master console, which shows how well each phone and the TV screen reach the server.
         const stopRoundTrips = reportRoundTrips(connection, clock);
         const stopBuild = watchBuild(connection);
+        const stopTitle = watchGameTitle(connection);
         const stopErrors = connectErrorReporting(connection, game);
         const stopSession = session.start();
         return () => {
@@ -63,6 +65,7 @@
             stopClock();
             stopRoundTrips();
             stopBuild();
+            stopTitle();
             stopErrors();
             stopSession();
         };
@@ -74,14 +77,14 @@
 <!-- What fails to render gives way to the waiting screen, with nothing to tap, until the next
      snapshot: the view of a round as the rest of the page. -->
 {#snippet inProgress()}
-    <WaitingScreen title={fr.app.name} message={fr.player.inProgress} />
+    <WaitingScreen title={gameTitle.current} message={fr.player.inProgress} />
 {/snippet}
 
 <ViewBoundary shown={game.current} fallback={inProgress}>
     {#if session.joined && game.current && screen}
         {#if game.current.pausedAt !== null}
             <!-- Nothing to tap until the game master resumes the game. -->
-            <WaitingScreen title={fr.app.name} message={fr.player.paused} />
+            <WaitingScreen title={gameTitle.current} message={fr.player.paused} />
         {:else if screen.kind === 'lobby'}
             <LobbyScreen snapshot={game.current} />
         {:else if screen.kind === 'roundIntro'}
@@ -120,10 +123,10 @@
         {/if}
     {:else if session.status !== 'registering'}
         <!-- A phone that joined before waits for the server to recognize it, never on the form. -->
-        <WaitingScreen title={fr.app.name} message={fr.player.resuming} />
+        <WaitingScreen title={gameTitle.current} message={fr.player.resuming} />
     {:else if session.gamePending}
         <!-- Nobody registers while the game master may yet resume the game. -->
-        <WaitingScreen title={fr.app.name} message={fr.player.gamePending} />
+        <WaitingScreen title={gameTitle.current} message={fr.player.gamePending} />
     {:else}
         <JoinForm {session} interactive={status.interactive} />
     {/if}

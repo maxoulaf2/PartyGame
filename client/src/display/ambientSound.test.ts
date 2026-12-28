@@ -38,6 +38,7 @@ const lobby: DisplaySnapshot = {
     preview: null,
     finishedAt: null,
     pausedAt: null,
+    gameTitle: null,
     sounds: {
         enabled: true,
         lobby: null,

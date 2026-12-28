@@ -96,7 +96,7 @@ public sealed class PackLoader(RoundValidator validateRound)
         }
 
         packs.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
-        return new PackLibrary(fullPath, DirectoryExists: true, packs.ToImmutable());
+        return new PackLibrary(fullPath, DirectoryExists: true, packs.ToImmutable()) { Global = LoadGlobal(fullPath) };
     }
 
     /// <summary>
@@ -166,11 +166,66 @@ public sealed class PackLoader(RoundValidator validateRound)
     }
 
     /// <summary>
+    /// Loads the <c>global.json</c> file of the pack directory, if any, and reports every problem at once. Its media paths
+    /// are relative to the pack directory. A failure because of a bug is reported as <see cref="PackProblemCode.PackLoadFailed"/>,
+    /// with the <see cref="LoadedGlobal.Failure"/> to log: the packs load as usual.
+    /// </summary>
+    /// <param name="directory">The pack directory, which exists.</param>
+    public static LoadedGlobal LoadGlobal(string directory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+
+        var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        try
+        {
+            if (!HasFile(fullPath, GlobalDescriptor.FileName))
+            {
+                return LoadedGlobal.None;
+            }
+
+            var text = File.ReadAllText(Path.Combine(fullPath, GlobalDescriptor.FileName));
+            JsonDocument document;
+            try
+            {
+                document = JsonDocument.Parse(text, _documentOptions);
+            }
+            catch (JsonException ex)
+            {
+                return new LoadedGlobal(Descriptor: null, [InGlobal(SyntaxProblem(ex, text))]);
+            }
+
+            using (document)
+            {
+                var root = document.RootElement;
+                var reading = DescriptorReader.Read(root, typeof(GlobalDescriptor));
+                ImmutableArray<PackProblem> problems = [.. reading.Problems.Concat(MediaCheck.Check(fullPath, reading)).Select(InGlobal)];
+                var descriptor = problems.IsEmpty ? root.Deserialize<GlobalDescriptor>(PackJsonOptions.Default) : null;
+                return new LoadedGlobal(descriptor, problems)
+                {
+                    Media = descriptor is null ? [] : [.. reading.Media.Select(reference => reference.Media).Distinct()],
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            return new LoadedGlobal(Descriptor: null, [InGlobal(Problems.InDescriptor(PackProblemCode.PackLoadFailed, JsonPath.Root))])
+            {
+                Failure = ex,
+            };
+        }
+    }
+
+    /// <summary>
     /// Whether a folder holds a descriptor, named exactly <c>pack.json</c>: on Windows, a search pattern ignores case, where
     /// the Raspberry Pi would not find a <c>Pack.json</c>.
     /// </summary>
-    public static bool HasDescriptor(string folder) =>
-        Directory.EnumerateFiles(folder).Any(file => string.Equals(Path.GetFileName(file), PackDescriptor.FileName, StringComparison.Ordinal));
+    public static bool HasDescriptor(string folder) => HasFile(folder, PackDescriptor.FileName);
+
+    private static bool HasFile(string folder, string name) =>
+        Directory.EnumerateFiles(folder).Any(file => string.Equals(Path.GetFileName(file), name, StringComparison.Ordinal));
+
+    // The checks of the descriptor of a pack name pack.json: the problems of global.json name their own file.
+    private static PackProblem InGlobal(PackProblem problem) => problem with { File = GlobalDescriptor.FileName };
 
     private static LoadedPack Failed(string id, string path, Exception failure) =>
         new(id, path, Title: null, RoundCount: null, Descriptor: null, [Problems.InDescriptor(PackProblemCode.PackLoadFailed, JsonPath.Root)])

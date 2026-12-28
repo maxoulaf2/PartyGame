@@ -37,6 +37,22 @@ public sealed class LobbyMusicTests
         Assert.Null(file);
     }
 
+    [Fact]
+    public void Find_SoundOfGlobalJson_IsInThePackDirectoryItself()
+    {
+        // Given: no pack chosen, a music in global.json
+        var music = new MediaPath("ambiance/attente.mp3");
+        var global = new GlobalSettings(new GlobalDescriptor { FormatVersion = 1, Sounds = new PackSounds { Lobby = music } }, []) { Media = [music] };
+        var lobby = GameState.Create(new GameId(Guid.NewGuid()), "192.168.1.42", [], new PackCatalog("packs", []) { Global = global }, new Random(42));
+        var id = Assert.Single(lobby.GlobalMedia.Files).Key;
+
+        // When
+        var file = PackMediaFiles.Find(lobby, id, "cache");
+
+        // Then
+        Assert.Equal(Path.GetFullPath(Path.Combine("packs", "ambiance", "attente.mp3")), file);
+    }
+
     private static GameState Lobby()
     {
         var descriptor = new PackDescriptor { FormatVersion = 1, Title = "Soirée", Rounds = [], Sounds = new PackSounds { Lobby = _music } };

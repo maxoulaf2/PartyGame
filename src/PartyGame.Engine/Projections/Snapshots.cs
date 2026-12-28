@@ -45,7 +45,8 @@ public sealed class Snapshots(GameModes modes)
                 : null,
             FinishedAtOf(state),
             PausedAtOf(state),
-            SoundsOf(state));
+            SoundsOf(state),
+            GameTitleOf(state));
     }
 
     /// <summary>
@@ -78,7 +79,8 @@ public sealed class Snapshots(GameModes modes)
                 : null,
             PausedAtOf(state),
             ScheduleOf(state),
-            state.AmbientSound);
+            state.AmbientSound,
+            GameTitleOf(state));
     }
 
     /// <summary>
@@ -102,32 +104,50 @@ public sealed class Snapshots(GameModes modes)
             RoundInProgress(state) is var (mode, round) ? mode.ProjectForPlayer(round.State!, state, player) : null,
             StandingOf(state, player),
             FinishedAtOf(state),
-            PausedAtOf(state));
+            PausedAtOf(state),
+            GameTitleOf(state));
     }
 
     /// <summary>
-    /// The sounds of the pack in play, or of the pack chosen in the lobby, by the URL of their media file: those without one
-    /// are the sounds of the build. Never their path.
+    /// The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it. Public: the
+    /// welcome of every connection tells it too, before a phone registers.
+    /// </summary>
+    /// <param name="state">The current state.</param>
+    public static string? GameTitleOf(GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Catalog.Global.Descriptor?.Title;
+    }
+
+    /// <summary>
+    /// The sounds of the pack in play, or of the pack chosen in the lobby, else those of <c>global.json</c>, by the URL of
+    /// their media file: those without one are the sounds of the build. Never their path.
     /// </summary>
     private static DisplaySounds SoundsOf(GameState state)
     {
-        var pack = state.Pack ?? (state.SelectedPackId is { } packId ? state.Catalog.Find(packId)?.Descriptor : null);
-        var sounds = pack?.Sounds;
+        var pack = (state.Pack ?? (state.SelectedPackId is { } packId ? state.Catalog.Find(packId)?.Descriptor : null))?.Sounds;
+        var global = state.Catalog.Global.Descriptor?.Sounds;
         return new DisplaySounds(
             state.AmbientSound,
-            Url(sounds?.Lobby),
-            Url(sounds?.Reveal),
-            Url(sounds?.Podium),
-            Url(sounds?.FinalCountdown),
-            Url(sounds?.TimeUp),
-            Url(sounds?.AllAnswered),
-            Url(sounds?.Buzz),
-            Url(sounds?.Correct),
-            Url(sounds?.Wrong),
-            Url(sounds?.PlayerJoined));
+            Url(pack?.Lobby, global?.Lobby),
+            Url(pack?.Reveal, global?.Reveal),
+            Url(pack?.Podium, global?.Podium),
+            Url(pack?.FinalCountdown, global?.FinalCountdown),
+            Url(pack?.TimeUp, global?.TimeUp),
+            Url(pack?.AllAnswered, global?.AllAnswered),
+            Url(pack?.Buzz, global?.Buzz),
+            Url(pack?.Correct, global?.Correct),
+            Url(pack?.Wrong, global?.Wrong),
+            Url(pack?.PlayerJoined, global?.PlayerJoined));
 
-        // In the lobby, only the music of the lobby has an identifier yet.
-        string? Url(MediaPath? path) => path is { } media && state.Media.Files.ContainsValue(media) ? state.Media.UrlOf(media) : null;
+        // The sound of the pack wins, even without an identifier yet: in the lobby, only the music of the lobby of the pack
+        // has one, and the build plays the others rather than those of global.json.
+        string? Url(MediaPath? ofPack, MediaPath? ofGlobal) => (ofPack, ofGlobal) switch
+        {
+            ({ } media, _) => state.Media.Files.ContainsValue(media) ? state.Media.UrlOf(media) : null,
+            (null, { } media) => state.GlobalMedia.Files.ContainsValue(media) ? state.GlobalMedia.UrlOf(media) : null,
+            _ => null,
+        };
     }
 
     private static long? PausedAtOf(GameState state) => state.PausedAt?.ToUnixTimeMilliseconds();
@@ -187,7 +207,8 @@ public sealed class Snapshots(GameModes modes)
                     pack.IsValid,
                     pack.IsValid ? [.. pack.Descriptor.Rounds.Select(r => new GameMasterPackRound(r.Title, GameModes.TypeOf(r)))] : [],
                     pack.Problems)),
-            ]);
+            ],
+            catalog.Global.Problems);
 
     /// <summary>
     /// What every role knows of the round announced or in progress, or of the round that just finished between two rounds

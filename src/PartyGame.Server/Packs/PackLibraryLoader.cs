@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using PartyGame.Content;
+using PartyGame.Contracts;
 using PartyGame.Engine.Modes;
 using PartyGame.Server.Persistence;
 
@@ -28,6 +29,16 @@ internal sealed class PackLibraryLoader(
             logger.PackDirectoryEmpty(library.Directory);
         }
 
+        if (library.Global.Failure is { } failure)
+        {
+            logger.GlobalLoadFailed(failure, library.Directory);
+        }
+
+        foreach (var problem in library.Global.Problems)
+        {
+            logger.GlobalProblemFound(problem.Code, problem.Path, ParametersOf(problem));
+        }
+
         foreach (var pack in library.Packs)
         {
             if (pack.Failure is not null)
@@ -38,12 +49,14 @@ internal sealed class PackLibraryLoader(
             logger.PackLoaded(pack.Id, pack.Folder, pack.Title, pack.RoundCount, pack.Problems.Length);
             foreach (var problem in pack.Problems)
             {
-                var parameters = string.Join(", ", problem.Parameters.OrderBy(parameter => parameter.Key, StringComparer.Ordinal)
-                    .Select(parameter => $"{parameter.Key}={parameter.Value}"));
-                logger.PackProblemFound(pack.Id, problem.Code, problem.File, problem.Path, parameters);
+                logger.PackProblemFound(pack.Id, problem.Code, problem.File, problem.Path, ParametersOf(problem));
             }
         }
 
         return library;
     }
+
+    private static string ParametersOf(PackProblem problem) =>
+        string.Join(", ", problem.Parameters.OrderBy(parameter => parameter.Key, StringComparer.Ordinal)
+            .Select(parameter => $"{parameter.Key}={parameter.Value}"));
 }

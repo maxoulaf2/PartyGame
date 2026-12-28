@@ -22,6 +22,18 @@ public sealed class GeneratedPackSchemaTests
     }
 
     [Fact]
+    public void GeneratedGlobalSchema_CommittedInRepository_MatchesGlobalDescriptor()
+    {
+        var path = Path.Combine(RepositoryRoot.Find(), "schemas", PackSchemaGenerator.GlobalSchemaFileName);
+
+        var difference = OutputFile.FindDifference(path, PackSchemaGenerator.GenerateGlobal(), "schemas/global.schema.json");
+
+        Assert.True(
+            difference is null,
+            $"The schema of global.json is out of date: {difference}. Run `npm run generate:contracts` from client/ to update it.");
+    }
+
+    [Fact]
     public void Generate_PackDescriptor_OffersEveryActivityTypeAndTheFormatVersion()
     {
         var schema = JsonNode.Parse(PackSchemaGenerator.Generate())!;

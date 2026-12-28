@@ -196,11 +196,11 @@ internal sealed class GameHub(
     public override async Task OnConnectedAsync()
     {
         var pending = IsPending(game.State);
-        await Clients.Caller.ReceiveWelcome(new Welcome(frontEndBuild.Id, pending)).ConfigureAwait(false);
+        await Clients.Caller.ReceiveWelcome(new Welcome(frontEndBuild.Id, pending, Snapshots.GameTitleOf(game.State))).ConfigureAwait(false);
         if (pending && !IsPending(game.State))
         {
             // Resolved meanwhile: its announcement to every connection may have come before this welcome.
-            await Clients.Caller.ReceiveWelcome(new Welcome(frontEndBuild.Id, GamePending: false)).ConfigureAwait(false);
+            await Clients.Caller.ReceiveWelcome(new Welcome(frontEndBuild.Id, GamePending: false, Snapshots.GameTitleOf(game.State))).ConfigureAwait(false);
         }
 
         await base.OnConnectedAsync().ConfigureAwait(false);
@@ -993,7 +993,7 @@ internal sealed class GameHub(
             await packReloader.ReloadAsync(CancellationToken.None).ConfigureAwait(false);
         }
 
-        await Clients.All.ReceiveWelcome(new Welcome(frontEndBuild.Id, GamePending: false)).ConfigureAwait(false);
+        await Clients.All.ReceiveWelcome(new Welcome(frontEndBuild.Id, GamePending: false, Snapshots.GameTitleOf(game.State))).ConfigureAwait(false);
     }
 
     /// <summary>

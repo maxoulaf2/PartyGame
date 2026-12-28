@@ -22,6 +22,12 @@ public sealed class MediaLocator(GameModes modes)
     {
         ArgumentNullException.ThrowIfNull(state);
 
+        if (state.GlobalMedia.Find(id) is { } global)
+        {
+            // The sounds of global.json belong to no step: the TV screen plays them all along the game.
+            return new MediaLocation(global, Round: null, Step: null);
+        }
+
         if (state.Preview is { } preview)
         {
             // The TV screen shows the media files of the step previewed only.

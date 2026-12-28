@@ -32,6 +32,13 @@ public sealed partial class RepositoryPacksTests
     }
 
     [Fact]
+    public void LoadAll_SampleGlobalJson_IsValid()
+    {
+        Assert.Empty(_library.Global.Problems);
+        Assert.NotNull(_library.Global.Descriptor?.Title);
+    }
+
+    [Fact]
     public void SampleQuizPack_Content_CoversWhatTheDemonstrationShows()
     {
         var pack = Assert.Single(_library.Packs, pack => pack.Id == "quiz-exemple");

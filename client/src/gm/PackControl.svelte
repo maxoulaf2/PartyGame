@@ -87,6 +87,25 @@
         <p class="hint directory">
             {fill(fr.gm.packs.directory, { directory: catalog.directory })}
         </p>
+        {#if catalog.globalProblems.length > 0}
+            <section class="global" aria-labelledby="packs-global-title">
+                <h3 id="packs-global-title">{fr.gm.packs.globalInvalid}</h3>
+                <p class="hint">{fr.gm.packs.globalInvalidHint}</p>
+                <ul class="problems">
+                    {#each catalog.globalProblems as problem, number (number)}
+                        <li>
+                            <span class="message">{describeProblem(problem)}</span>
+                            <span class="location">
+                                {fill(fr.gm.packs.location, {
+                                    file: problem.file,
+                                    path: problem.path,
+                                })}
+                            </span>
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+        {/if}
         {#if catalog.packs.length === 0}
             <p class="none">{fr.gm.packs.none}</p>
             <p class="hint">{fr.gm.packs.noneHint}</p>
@@ -300,6 +319,21 @@
         gap: 0.25rem;
         /* Aligned with the label, past the radio button. */
         padding-left: calc(1.5rem + var(--space-m));
+    }
+
+    .global {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-s);
+        padding: var(--space-s) var(--space-m);
+        border: 2px solid var(--color-accent);
+        border-radius: var(--radius);
+    }
+
+    .global h3 {
+        margin: 0;
+        color: var(--color-accent);
+        font-size: inherit;
     }
 
     .rounds {

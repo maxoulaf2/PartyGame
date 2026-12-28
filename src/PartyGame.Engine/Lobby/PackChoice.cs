@@ -52,7 +52,7 @@ internal static class PackChoice
     /// </summary>
     /// <remarks>
     /// A cancelled selection is never replaced by another pack, even a single valid one: the game would not play the pack
-    /// the game master chose without them noticing.
+    /// the game master chose without them noticing. The media files of <c>global.json</c> get theirs too.
     /// </remarks>
     public static GameState WithCatalog(GameState state, PackCatalog catalog, Random random)
     {
@@ -67,7 +67,9 @@ internal static class PackChoice
             selected = valid is [var single] ? single.Id : null;
         }
 
-        return WithLobbyMusic(state with { Catalog = catalog, SelectedPackId = selected }, random);
+        return WithLobbyMusic(
+            state with { Catalog = catalog, SelectedPackId = selected, GlobalMedia = PackMedia.Draw(catalog.Global.Media, random) },
+            random);
     }
 
     /// <summary>

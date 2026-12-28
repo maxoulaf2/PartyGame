@@ -3,6 +3,10 @@
     {
       "fileMatch": ["/packs/*/pack.json", "/sample-packs/*/pack.json"],
       "url": "./schemas/pack.schema.json"
+    },
+    {
+      "fileMatch": ["/packs/global.json", "/sample-packs/global.json"],
+      "url": "./schemas/global.schema.json"
     }
   ]
 }

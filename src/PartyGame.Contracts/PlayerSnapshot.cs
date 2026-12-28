@@ -35,6 +35,7 @@ namespace PartyGame.Contracts;
 /// <see langword="null"/> while it is not paused. The countdowns of the screens stand still at that time, and the phones
 /// show the pause instead of anything interactive.
 /// </param>
+/// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
 public sealed record PlayerSnapshot(
     GameId GameId,
     long Version,
@@ -47,4 +48,5 @@ public sealed record PlayerSnapshot(
     PlayerRoundView? RoundView,
     PlayerStanding? Standing,
     long? FinishedAt,
-    long? PausedAt);
+    long? PausedAt,
+    string? GameTitle);

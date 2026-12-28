@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/global.schema.json",
+  "formatVersion": 1,
+  "title": "Soirée du Nouvel An"
+}

@@ -47,6 +47,7 @@ function snapshot(version: number, nickname = 'Zoé'): PlayerSnapshot {
         standing: null,
         finishedAt: null,
         pausedAt: null,
+        gameTitle: null,
     };
 }
 

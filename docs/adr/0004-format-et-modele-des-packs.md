@@ -48,6 +48,13 @@ Contraintes :
 - Comme pour les types TypeScript, un test de `dotnet test` régénère le schéma en mémoire et échoue en cas d'écart avec le fichier versionné, en indiquant la commande à lancer. `npm run check` fait la même vérification si `dotnet` est disponible.
 - Chaque `pack.json` référence le schéma par sa propriété `$schema`. Le fichier `.vscode/settings.json`, versionné, associe aussi le schéma aux fichiers `packs/*/pack.json`.
 
+### Réglages globaux (`global.json`)
+
+- Un fichier facultatif `global.json`, à la racine du dossier des packs, porte les réglages communs à tous les packs : le titre affiché à la place de « PartyGame » et des sons par défaut. Son type, `GlobalDescriptor`, vit à côté de `PackDescriptor` et réutilise `PackSounds` ; son schéma, `schemas/global.schema.json`, est généré par la même commande.
+- Il est lu et validé comme un descripteur, avec les mêmes codes de problème ; ses chemins de médias sont relatifs au dossier des packs. Les sons se résolvent son par son : pack, puis `global.json`, puis le son embarqué.
+- Un fichier invalide ne bloque ni le serveur ni les packs : ses problèmes sont montrés au GM, et la partie garde le titre et les sons embarqués. Il est relu avec les packs.
+- Ses médias ont leur propre table d'identifiants dans l'état (`GameState.GlobalMedia`), tirée avec chaque catalogue, pour être servis dès le lobby sans jamais exposer leur chemin.
+
 ### Alternatives écartées
 
 - **YAML :** plus agréable à écrire et commentable, mais il faut une dépendance NuGet (YamlDotNet) et une extension VS Code pour profiter du schéma. Les positions d'erreur et la lecture stricte demandent un travail supplémentaire.

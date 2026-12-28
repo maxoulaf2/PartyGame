@@ -7,4 +7,8 @@ namespace PartyGame.Contracts;
 /// </summary>
 /// <param name="Directory">The full path of the pack directory, so that the game master knows where the packs are read.</param>
 /// <param name="Packs">Every pack found there, valid or not, in the ordinal order of their identifier.</param>
-public sealed record GameMasterPackCatalog(string Directory, ImmutableArray<GameMasterPack> Packs);
+/// <param name="GlobalProblems">
+/// The problems found in <c>global.json</c>, at the root of the pack directory: none when it is valid or absent. With any, the
+/// game goes on with the title and the sounds of the build.
+/// </param>
+public sealed record GameMasterPackCatalog(string Directory, ImmutableArray<GameMasterPack> Packs, ImmutableArray<PackProblem> GlobalProblems);
