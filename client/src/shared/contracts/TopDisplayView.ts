@@ -15,4 +15,5 @@ export interface TopDisplayView {
     readonly imageUrl: string | null;
     readonly answers: readonly TopAnswerView[];
     readonly winner: string | null;
+    readonly queue: readonly string[];
 }

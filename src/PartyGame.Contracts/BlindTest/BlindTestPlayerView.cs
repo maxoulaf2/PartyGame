@@ -15,6 +15,10 @@ namespace PartyGame.Contracts.BlindTest;
 /// </param>
 /// <param name="Buzzer">What the buzzer of this player shows.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="QueueRank">
+/// The turn of this player when <paramref name="Buzzer"/> is <see cref="BuzzerButtonState.Queued"/>, from 2, the player who
+/// has the hand being the first; <see langword="null"/> otherwise.
+/// </param>
 /// <param name="FoundTitle">Whether this player found the title of the track.</param>
 /// <param name="FoundArtist">Whether this player found the artist of the track.</param>
 /// <param name="Points">
@@ -28,6 +32,7 @@ public sealed record BlindTestPlayerView(
     long? OpensAt,
     BuzzerButtonState Buzzer,
     string? Winner,
+    int? QueueRank,
     bool FoundTitle,
     bool FoundArtist,
     int? Points) : PlayerRoundView;

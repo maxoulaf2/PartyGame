@@ -7,10 +7,10 @@ Chaque question est un classement caché : un thème (« Les planètes, de la pl
 ## Règles
 
 - **Question affichée à l'ouverture du buzzer.** Le GM pose la question : la TV affiche le thème, son image s'il y en a une, et une case numérotée par réponse, vide (« ??? »), sans longueur ni initiale. Le buzzer s'ouvre sur tous les téléphones. Seule la console GM voit les réponses avant leur révélation.
-- **Départage à l'horodatage.** Comme pour les questions buzzer : le premier doigt posé sur l'écran gagne, d'après l'heure serveur de l'appui, après une fenêtre d'arbitrage (250 ms par défaut, `Buzzer:ArbitrationMilliseconds`).
+- **Départage à l'horodatage.** Comme pour les questions buzzer : le premier doigt posé sur l'écran gagne, d'après l'heure serveur de l'appui, après une fenêtre d'arbitrage (250 ms par défaut, `Buzzer:ArbitrationMilliseconds`), et les autres joueurs qui ont buzzé pendant la fenêtre forment une [file d'attente](buzzer.md).
 - **Réponse orale, jugée par le GM.** Le joueur qui a la main répond à voix haute. Le GM touche la ligne du classement qui correspond, ou « Pas dans la liste ».
-- **Bonne réponse.** Elle se dévoile sur la TV avec ses points et le pseudo du joueur, qui marque aussitôt `points + arrondi(rankBonus × (X − r) / (X − 1))`, r étant son rang et X le nombre de réponses : la n° 1 rapporte tout le bonus, la dernière aucun. Le buzzer se rouvre à tous.
-- **Mauvaise réponse.** Le joueur ne perd aucun point, mais il ne peut plus buzzer pendant `penaltySeconds` secondes. Le buzzer se rouvre aussitôt aux autres. Une réponse déjà dévoilée compte comme une mauvaise réponse : le GM touche « Pas dans la liste ».
+- **Bonne réponse.** Elle se dévoile sur la TV avec ses points et le pseudo du joueur, qui marque aussitôt `points + arrondi(rankBonus × (X − r) / (X − 1))`, r étant son rang et X le nombre de réponses : la n° 1 rapporte tout le bonus, la dernière aucun. Le suivant de la file prend la main ; une fois la file vide, le buzzer se rouvre à tous.
+- **Mauvaise réponse.** Le joueur ne perd aucun point, mais il ne peut plus buzzer pendant `penaltySeconds` secondes. Le suivant de la file prend la main ; une fois la file vide, le buzzer se rouvre aussitôt aux autres. Une réponse déjà dévoilée compte comme une mauvaise réponse : le GM touche « Pas dans la liste ».
 - **Révélation du reste.** À tout moment une fois la question posée, le GM peut révéler les réponses que personne n'a trouvées : elles s'affichent grisées, sans points ni pseudo.
 - **Passer la question.** Avant la révélation, le GM peut passer la question après confirmation : les points déjà gagnés restent acquis, les réponses cachées le restent, et la question suivante est annoncée.
 - **Téléphones.** Ils n'affichent que le buzzer : ni question, ni réponses, ni points. Un joueur bloqué voit le compte à rebours de son blocage, calculé à partir de son échéance en heure serveur. Les téléphones n'affichent aucun média.
@@ -22,12 +22,12 @@ Chaque question est un classement caché : un thème (« Les planètes, de la pl
 |---|---|---|---|
 | `Ready` : question annoncée | Les cases vides du classement, et « Question n » | Buzzer fermé | Texte, classement complet, bouton « Poser la question » |
 | `Open` : buzzer ouvert (`top.askQuestion`) | Question, image et classement, les réponses trouvées dévoilées | Buzzer ouvert, ou bloqué avec son compte à rebours | « Buzzer ouvert : en attente d'un buzz », « Révéler le reste », « Passer la question » |
-| `Answering` : un gagnant a la main | Comme `Open`, et « Pseudo a la main » | « À toi de répondre ! » pour le gagnant, son pseudo pour les autres | « Pseudo a la main », une ligne à toucher par réponse cachée, « Pas dans la liste », « Révéler le reste », « Passer la question » |
+| `Answering` : un gagnant a la main | Comme `Open`, « Pseudo a la main » et la file éventuelle | « À toi de répondre ! » pour le gagnant, « Tu es ne » pour un joueur de la file, le pseudo du gagnant pour les autres | « Pseudo a la main », la file éventuelle, une ligne à toucher par réponse cachée, « Pas dans la liste », « Révéler le reste », « Passer la question » |
 | `Revealed` : tout le classement est dévoilé | Classement complet | Buzzer fermé | « Question suivante », ou « Terminer la manche » après la dernière |
 
 La fenêtre d'arbitrage reste invisible : les projections montrent `Open` tant que le gagnant n'est pas désigné, et aucune ne contient les horodatages des buzz. Un buzz (`top.buzz`) nomme la question et l'ouverture du buzzer : renvoyé après une reconnexion, il ne compte jamais pour une ouverture suivante. Un buzz reçu avant la fin du blocage de son joueur est refusé. Un joueur arrivé pendant la question peut buzzer.
 
-Les intentions du GM nomment la question : `top.askQuestion`, `top.revealAnswers`, `top.nextQuestion` et `top.skipQuestion`. Le jugement, `top.judge`, nomme en plus l'ouverture du buzzer qu'il juge et le rang de la réponse (absent pour « Pas dans la liste ») : envoyé deux fois, ou par deux consoles, il est rejeté une fois le buzzer rouvert. Il n'y a pas d'annulation : une ligne touchée par erreur reste dévoilée.
+Les intentions du GM nomment la question : `top.askQuestion`, `top.revealAnswers`, `top.nextQuestion` et `top.skipQuestion`. Le jugement, `top.judge`, nomme en plus l'ouverture du buzzer qu'il juge et le rang de la réponse (absent pour « Pas dans la liste ») : envoyé deux fois, ou par deux consoles, il est rejeté une fois le buzzer rouvert ou la main passée au suivant de la file. Il n'y a pas d'annulation : une ligne touchée par erreur reste dévoilée.
 
 L'échéance d'un blocage est enregistrée en heure serveur : une pause ou un redémarrage ne la décale pas.
 

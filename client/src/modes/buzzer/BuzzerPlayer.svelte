@@ -5,6 +5,7 @@
     import { countText } from '../../shared/i18n/countText';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueRankText } from '../../shared/i18n/queueText';
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { PlayerViewProps } from '../../shared/modeViews';
 
@@ -25,6 +26,7 @@
         Buzzed: 'sent',
         Won: 'won',
         Lost: 'lost',
+        Queued: 'queued',
         Blocked: 'blocked',
     };
 
@@ -63,9 +65,11 @@
     <p class="status" role="status">
         {view.points !== null
             ? fill(fr.modes.buzzer.player.pointsEarned, { points: formatNumber(view.points) })
-            : view.buzzer === 'Lost' && view.winner !== null
-              ? fill(fr.modes.buzzer.hasHand, { nickname: view.winner })
-              : ''}
+            : view.buzzer === 'Queued' && view.winner !== null && view.queueRank !== null
+              ? queueRankText(view.queueRank, view.winner)
+              : view.buzzer === 'Lost' && view.winner !== null
+                ? fill(fr.modes.buzzer.hasHand, { nickname: view.winner })
+                : ''}
     </p>
     {#if view.points !== null}
         <p class="score">{countText(fr.modes.buzzer.player.score, score)}</p>

@@ -13,6 +13,7 @@ export interface BuzzerDisplayView {
     readonly text: string | null;
     readonly imageUrl: string | null;
     readonly winner: string | null;
+    readonly queue: readonly string[];
     readonly answer: string | null;
     readonly foundBy: string | null;
 }

@@ -4,6 +4,7 @@
     import type { BlindTestDisplayView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueText } from '../../shared/i18n/queueText';
     import type { DisplayViewProps } from '../../shared/modeViews';
 
     let { view, round, clock, reportMediaFailure }: DisplayViewProps<BlindTestDisplayView> =
@@ -80,6 +81,9 @@
         <p class="winner" role="status">
             {fill(fr.modes.blindtest.hasHand, { nickname: view.winner })}
         </p>
+        {#if view.queue.length > 0}
+            <p class="queue">{queueText(view.queue)}</p>
+        {/if}
     {/if}
 </main>
 
@@ -194,6 +198,14 @@
         color: var(--color-ink);
         font-size: 5rem;
         font-weight: 800;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    /* Who answers next, under who has the hand. */
+    .queue {
+        font-size: 3rem;
+        font-weight: 700;
         text-align: center;
         overflow-wrap: anywhere;
     }

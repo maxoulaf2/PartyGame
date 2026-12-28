@@ -369,16 +369,33 @@ public sealed class BuzzerModeTests
     [Fact]
     public void ProjectForPlayer_EachPhase_ShowsTheBuzzerOfThePlayer()
     {
-        // Given: Zoé pressed first, Max pressed too, Léa is blocked
-        var ready = NewGame;
-        var buzzed = BuzzerGames.WithBlocked(BuzzerGames.Buzzed(NewGame, (1, 10), (2, 20)), 3);
+        // Given: Zoé pressed first, Max pressed too, Léa did not, Tom is blocked
+        var ready = BuzzerGames.Started(_round, [.. _players, "Tom"]);
+        var buzzed = BuzzerGames.WithBlocked(BuzzerGames.Buzzed(ready, (1, 10), (2, 20)), 4);
         var answering = BuzzerGames.Accepted(buzzed, BuzzerGames.ArbitrationElapsed(buzzed));
 
         // Then
-        Assert.Equal([BuzzerButtonState.Closed, BuzzerButtonState.Closed, BuzzerButtonState.Closed], ButtonsOf(ready));
-        Assert.Equal([BuzzerButtonState.Buzzed, BuzzerButtonState.Buzzed, BuzzerButtonState.Blocked], ButtonsOf(buzzed));
-        Assert.Equal([BuzzerButtonState.Won, BuzzerButtonState.Lost, BuzzerButtonState.Blocked], ButtonsOf(answering));
+        Assert.All(ButtonsOf(ready), button => Assert.Equal(BuzzerButtonState.Closed, button));
+        Assert.Equal([BuzzerButtonState.Buzzed, BuzzerButtonState.Buzzed, BuzzerButtonState.Open, BuzzerButtonState.Blocked], ButtonsOf(buzzed));
+        Assert.Equal([BuzzerButtonState.Won, BuzzerButtonState.Queued, BuzzerButtonState.Lost, BuzzerButtonState.Blocked], ButtonsOf(answering));
+        Assert.Equal([null, 2, null, null], answering.Players.Select(player => PlayerView(answering, player).QueueRank));
         Assert.All(answering.Players, player => Assert.Equal("Zoé", PlayerView(answering, player).Winner));
+    }
+
+    [Fact]
+    public void ProjectForDisplayAndGameMaster_WinnerWithAQueue_ShowTheQueueInTurn()
+    {
+        // Given: Léa pressed first, Zoé then Max in the same window
+        var state = BuzzerGames.Answering(NewGame, (2, 30), (3, 10), (1, 20));
+
+        // When
+        var display = Assert.IsType<BuzzerDisplayView>(BuzzerGames.Snapshots.ForDisplay(state).RoundView);
+        var console = Assert.IsType<BuzzerGameMasterView>(BuzzerGames.Snapshots.ForGameMaster(state).RoundView);
+
+        // Then
+        Assert.Equal("Léa", display.Winner);
+        Assert.Equal(["Zoé", "Max"], display.Queue);
+        Assert.Equal(["Zoé", "Max"], console.Queue);
     }
 
     [Fact]

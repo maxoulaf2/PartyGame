@@ -92,6 +92,7 @@ function blindTest(
         phase,
         playback: { url: '/media/abc', position: 0, end: 30, startsAt },
         winner: null,
+        queue: [],
         titleFoundBy: null,
         artistFoundBy: null,
         title: null,
@@ -130,6 +131,7 @@ function top(
             foundBy: found.includes(text) ? 'Zoé' : null,
         })),
         winner,
+        queue: [],
     };
     return { ...lobby, version: 3, phase: 'Round', round, roundView: view };
 }
@@ -220,6 +222,7 @@ function buzzer(
         text: 'Question ?',
         imageUrl: null,
         winner,
+        queue: [],
         answer: phase === 'Revealed' ? 'Réponse' : null,
         foundBy,
     };

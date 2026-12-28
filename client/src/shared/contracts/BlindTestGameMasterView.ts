@@ -14,6 +14,7 @@ export interface BlindTestGameMasterView {
     readonly title: string;
     readonly artist: string | null;
     readonly winner: string | null;
+    readonly queue: readonly string[];
     readonly titleFoundBy: string | null;
     readonly artistFoundBy: string | null;
 }

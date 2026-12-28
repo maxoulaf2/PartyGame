@@ -2,6 +2,7 @@
     import type { TopDisplayView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueText } from '../../shared/i18n/queueText';
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { DisplayViewProps } from '../../shared/modeViews';
 
@@ -74,6 +75,9 @@
         <p class="winner" role="status">
             {fill(fr.modes.top.hasHand, { nickname: view.winner })}
         </p>
+        {#if view.queue.length > 0}
+            <p class="queue">{queueText(view.queue)}</p>
+        {/if}
     {/if}
 </main>
 
@@ -227,6 +231,14 @@
         color: var(--color-ink);
         font-size: 3.5rem;
         font-weight: 800;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    /* Who answers next, under who has the hand. */
+    .queue {
+        font-size: 3rem;
+        font-weight: 700;
         text-align: center;
         overflow-wrap: anywhere;
     }

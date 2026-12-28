@@ -83,7 +83,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
         return input switch
         {
             GameMasterRoundInput { RoundIntent: TopAskQuestion ask } => AskQuestion(round, ask, context),
-            GameMasterRoundInput { RoundIntent: TopJudge judge } => Judge(round, judge, context),
+            GameMasterRoundInput { RoundIntent: TopJudge judge } => Judge(round, judge, game, context),
             GameMasterRoundInput { RoundIntent: TopRevealAnswers reveal } => RevealAnswers(round, reveal),
             GameMasterRoundInput { RoundIntent: TopNextQuestion next } => NextQuestion(round, next),
             GameMasterRoundInput { RoundIntent: TopSkipQuestion skip } => SkipQuestion(round, skip),
@@ -114,6 +114,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
         var state =
             round.Phase is TopPhase.Ready or TopPhase.Revealed ? BuzzerButtonState.Closed
             : buzzer.Winner == player.Id ? BuzzerButtonState.Won
+            : buzzer.Queue.Contains(player.Id) ? BuzzerButtonState.Queued
             : buzzer.Winner is not null ? BuzzerButtonState.Lost
 
             // Whether this player buzzed, never whether the others did: the arbitration is not over.
@@ -125,6 +126,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             buzzer.Opening,
             state,
             WinnerOf(round, game),
+            buzzer.QueueRankOf(player.Id),
             round.BlockedUntil.TryGetValue(player.Id, out var until) ? until.ToUnixTimeMilliseconds() : null);
     }
 
@@ -143,7 +145,8 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             asked ? round.Question.Text : null,
             asked && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
             AnswersOf(round, game, secret: false),
-            WinnerOf(round, game));
+            WinnerOf(round, game),
+            QueueOf(round, game));
     }
 
     /// <inheritdoc />
@@ -157,7 +160,8 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             round.Buzzer.Opening,
             round.Question.Text,
             AnswersOf(round, game, secret: true),
-            WinnerOf(round, game));
+            WinnerOf(round, game),
+            QueueOf(round, game));
     }
 
     /// <summary>
@@ -228,10 +232,10 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
 
     /// <summary>
     /// Judges the answer of the player who has the hand. One of the ranking is revealed and wins its points, awarded now; a
-    /// wrong one blocks the player for the penalty of the round. The buzzer then opens anew to everybody else, or closes
-    /// once every answer is found.
+    /// wrong one blocks the player for the penalty of the round. The next player of the queue then has the hand; once it
+    /// is empty, the buzzer opens anew to everybody else. It closes once every answer is found.
     /// </summary>
-    private static RoundTransition Judge(TopRound round, TopJudge judge, GameContext context)
+    private static RoundTransition Judge(TopRound round, TopJudge judge, GameState game, GameContext context)
     {
         RejectionReason? rejection =
             judge.QuestionNumber != round.QuestionNumber ? RejectionReason.QuestionMismatch
@@ -251,12 +255,13 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
         if (judge.Rank is not { } rank)
         {
             var blocked = round.BlockedUntil.SetItem(winner, context.Now.AddSeconds(round.Descriptor.PenaltySeconds));
-            return new(round with { Buzzer = round.Buzzer.Reopen(context.Now), BlockedUntil = blocked }, []);
+            return new(round with { Buzzer = round.Buzzer.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now), BlockedUntil = blocked }, []);
         }
 
         var judged = round with { FoundBy = round.FoundBy.Add(rank, winner) };
         var points = PointsOf(round.Descriptor, rank, round.Question.Answers.Length);
-        return new(judged with { Buzzer = judged.Phase == TopPhase.Revealed ? round.Buzzer.Close() : round.Buzzer.Reopen(context.Now) }, [])
+        var buzzer = judged.Phase == TopPhase.Revealed ? round.Buzzer.Close() : round.Buzzer.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now);
+        return new(judged with { Buzzer = buzzer }, [])
         {
             Points = ImmutableDictionary<PlayerId, int>.Empty.Add(winner, points),
         };
@@ -353,6 +358,12 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
     /// </summary>
     private static string? WinnerOf(TopRound round, GameState game) =>
         round.Buzzer.Winner is { } winner ? NicknameOf(game, winner) : null;
+
+    /// <summary>
+    /// The nicknames of the players who answer in turn after the one who has the hand.
+    /// </summary>
+    private static ImmutableArray<string> QueueOf(TopRound round, GameState game) =>
+        [.. round.Buzzer.Queue.Select(player => NicknameOf(game, player))];
 
     /// <summary>
     /// Players are never removed: whoever buzzed is still registered, under their current nickname.

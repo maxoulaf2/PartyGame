@@ -20,6 +20,12 @@ public enum BuzzerButtonState
     /// <summary>Another player has the hand.</summary>
     Lost,
 
+    /// <summary>
+    /// Another player has the hand, and this one buzzed in the same arbitration window: they answer in turn if the players
+    /// before them fail.
+    /// </summary>
+    Queued,
+
     /// <summary>The player may not buzz on this question anymore.</summary>
     Blocked,
 }

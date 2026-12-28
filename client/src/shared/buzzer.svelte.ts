@@ -7,9 +7,10 @@ import type { ServerClock } from './connection/clockSync.svelte';
  * - `sent`: pressed, the server has not decided yet;
  * - `won`: this player answers;
  * - `lost`: another player answers;
+ * - `queued`: another player answers, and this one answers in turn if they fail;
  * - `blocked`: this player may no longer buzz on this question.
  */
-export type BuzzerState = 'closed' | 'open' | 'sent' | 'won' | 'lost' | 'blocked';
+export type BuzzerState = 'closed' | 'open' | 'sent' | 'won' | 'lost' | 'queued' | 'blocked';
 
 /**
  * The presses of a buzzer: a single buzz per opening, however many times or with however many

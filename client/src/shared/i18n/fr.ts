@@ -71,7 +71,17 @@ export const fr = {
         sent: 'Buzz envoyé…',
         won: 'À toi de répondre !',
         lost: 'Un autre joueur a la main',
+        queued: 'Attends ton tour',
         blocked: 'Tu ne peux plus buzzer sur cette question',
+    },
+    // The players who buzzed in the same arbitration window as the one who has the hand, who
+    // answer in turn after them.
+    buzzerQueue: {
+        // On the TV screen and the console, under the player who has the hand.
+        next: 'Ensuite : {nicknames}',
+        separator: ', puis ',
+        // On the phone of a player of the queue, {rank} from 2.
+        rank: 'Tu es {rank}e : {nickname} a la main',
     },
     player: {
         waiting: 'Bienvenue ! La partie va bientôt commencer.',

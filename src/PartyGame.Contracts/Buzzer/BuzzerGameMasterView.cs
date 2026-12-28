@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace PartyGame.Contracts.Buzzer;
 
 /// <summary>
@@ -12,6 +14,10 @@ namespace PartyGame.Contracts.Buzzer;
 /// <param name="Shown">Whether the TV screen shows the question.</param>
 /// <param name="Answer">The expected answer, for the game master to judge the answers given out loud.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="Queue">
+/// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
+/// answer after them.
+/// </param>
 /// <param name="FoundBy">
 /// The nickname of the player whose answer was judged correct, once revealed, or <see langword="null"/>.
 /// </param>
@@ -24,4 +30,5 @@ public sealed record BuzzerGameMasterView(
     bool Shown,
     string Answer,
     string? Winner,
+    ImmutableArray<string> Queue,
     string? FoundBy) : GameMasterRoundView;

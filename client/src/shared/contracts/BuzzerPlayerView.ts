@@ -12,5 +12,6 @@ export interface BuzzerPlayerView {
     readonly opening: number;
     readonly buzzer: BuzzerButtonState;
     readonly winner: string | null;
+    readonly queueRank: number | null;
     readonly points: number | null;
 }

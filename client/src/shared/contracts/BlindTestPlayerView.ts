@@ -13,6 +13,7 @@ export interface BlindTestPlayerView {
     readonly opensAt: number | null;
     readonly buzzer: BuzzerButtonState;
     readonly winner: string | null;
+    readonly queueRank: number | null;
     readonly foundTitle: boolean;
     readonly foundArtist: boolean;
     readonly points: number | null;

@@ -53,6 +53,8 @@
             <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />
         {:else if shown === 'won'}
             <path d="M4 12.5l5 5L20 6.5" />
+        {:else if shown === 'queued'}
+            <path d="M5 6h14M5 12h14M5 18h8" />
         {:else if shown === 'blocked'}
             <path d="M5 5l14 14M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18" />
         {:else}
@@ -128,6 +130,7 @@
 
     .closed,
     .lost,
+    .queued,
     .blocked {
         color: var(--color-on-surface-muted);
         box-shadow: 0 3px 0 var(--color-ink);

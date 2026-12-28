@@ -13,6 +13,10 @@ namespace PartyGame.Contracts.Top;
 /// <param name="ImageUrl">The URL of the image of the question, once asked, or <see langword="null"/>.</param>
 /// <param name="Answers">The ranking, in order: the text of an answer once revealed only.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="Queue">
+/// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
+/// answer after them.
+/// </param>
 public sealed record TopDisplayView(
     int QuestionNumber,
     int QuestionCount,
@@ -20,4 +24,5 @@ public sealed record TopDisplayView(
     string? Text,
     string? ImageUrl,
     ImmutableArray<TopAnswerView> Answers,
-    string? Winner) : DisplayRoundView;
+    string? Winner,
+    ImmutableArray<string> Queue) : DisplayRoundView;

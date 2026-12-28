@@ -13,6 +13,10 @@ namespace PartyGame.Contracts.Top;
 /// <param name="Text">The text of the question.</param>
 /// <param name="Answers">The ranking, in order, every answer with its text.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="Queue">
+/// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
+/// answer after them.
+/// </param>
 public sealed record TopGameMasterView(
     int QuestionNumber,
     int QuestionCount,
@@ -20,4 +24,5 @@ public sealed record TopGameMasterView(
     int Opening,
     string Text,
     ImmutableArray<TopAnswerView> Answers,
-    string? Winner) : GameMasterRoundView;
+    string? Winner,
+    ImmutableArray<string> Queue) : GameMasterRoundView;

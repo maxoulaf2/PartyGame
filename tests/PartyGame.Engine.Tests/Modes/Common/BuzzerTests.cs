@@ -320,6 +320,78 @@ public sealed class BuzzerTests
         Assert.Equal(_zoe, resumed.Buzzer.Winner);
     }
 
+    [Fact]
+    public void Arbitrate_SeveralPresses_QueuesTheOthersInOrderOfPress()
+    {
+        // Given: Léa arrived first but pressed last, Max pressed first
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var buzzer = Accepted(Buzz(_opened, _lea, PressedAgo(0)));
+        buzzer = Accepted(Buzz(buzzer, _zoe, PressedAgo(20)));
+        buzzer = Accepted(Buzz(buzzer, _max, PressedAgo(40)));
+
+        // When
+        var arbitrated = Accepted(Arbitrate(buzzer));
+
+        // Then
+        Assert.Equal(_max, arbitrated.Winner);
+        Assert.Equal([_zoe, _lea], arbitrated.Queue);
+        Assert.Equal((null, 2, 3), (arbitrated.QueueRankOf(_max), arbitrated.QueueRankOf(_zoe), arbitrated.QueueRankOf(_lea)));
+    }
+
+    [Fact]
+    public void PassHand_QueueLeft_HandsOverToTheNextOnANewOpening()
+    {
+        // Given
+        var queued = Queued(_zoe, _max, _lea);
+
+        // When
+        var passed = queued.PassHand(_ => true);
+
+        // Then: nobody may buzz meanwhile
+        Assert.NotNull(passed);
+        Assert.Equal((_max, 2, false), (passed.Winner, passed.Opening, passed.IsOpen));
+        Assert.Equal([_lea], passed.Queue);
+    }
+
+    [Fact]
+    public void PassHand_NextDisconnected_SkipsThem()
+    {
+        // When
+        var passed = Queued(_zoe, _max, _lea).PassHand(player => player != _max);
+
+        // Then
+        Assert.Equal(_lea, passed?.Winner);
+        Assert.Empty(passed!.Queue);
+    }
+
+    [Fact]
+    public void PassHand_NobodyConnectedLeftInTheQueue_ReturnsNull() =>
+        Assert.Null(Queued(_zoe, _max).PassHand(player => player != _max));
+
+    [Fact]
+    public void ReopenAndClose_QueueLeft_EmptyIt()
+    {
+        // Given
+        var queued = Queued(_zoe, _max);
+
+        // Then
+        Assert.Empty(queued.Reopen(Games.Now).Queue);
+        Assert.Empty(queued.Close().Queue);
+    }
+
+    /// <summary>The buzzer arbitrated after the given players pressed in this order, 10 ms apart.</summary>
+    private EngineBuzzer Queued(params PlayerId[] players)
+    {
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var buzzer = _opened;
+        for (var index = 0; index < players.Length; index++)
+        {
+            buzzer = Accepted(Buzz(buzzer, players[index], PressedAgo(100 - (10 * index))));
+        }
+
+        return Accepted(Arbitrate(buzzer));
+    }
+
     private static long Unix(DateTimeOffset time) => time.ToUnixTimeMilliseconds();
 
     private static EngineBuzzer Accepted(BuzzerTransition transition)

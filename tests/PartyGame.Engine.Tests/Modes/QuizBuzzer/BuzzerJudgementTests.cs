@@ -114,6 +114,86 @@ public sealed class BuzzerJudgementTests
     }
 
     [Fact]
+    public void Handle_WrongAnswerWithAQueue_HandsOverToTheNextWithoutReopening()
+    {
+        // Given: Zoé pressed first, Léa then Max in the same window
+        var state = BuzzerGames.Answering(NewGame, (2, 30), (1, 10), (3, 20));
+
+        // When
+        var transition = BuzzerGames.Engine.Handle(state, BuzzerGames.Judge(state, correct: false), Games.Context());
+
+        // Then
+        Assert.Null(transition.Rejection);
+        var round = BuzzerGames.RoundOf(transition.State);
+        Assert.Equal((BuzzerPhase.Answering, Games.PlayerIdOf(3), 2), (round.Phase, round.Buzzer.Winner, round.Buzzer.Opening));
+        Assert.Equal([Games.PlayerIdOf(2)], round.Buzzer.Queue);
+        Assert.Equal([Games.PlayerIdOf(1)], round.Buzzer.Blocked);
+    }
+
+    [Fact]
+    public void Handle_WrongAnswersUntilTheQueueIsEmpty_ReopensTheBuzzerToTheOthers()
+    {
+        // Given: Zoé then Max refused, from the same window
+        var state = BuzzerGames.Answering(NewGame, (1, 10), (2, 20));
+        state = BuzzerGames.Accepted(state, BuzzerGames.Judge(state, correct: false));
+
+        // When
+        var transition = BuzzerGames.Engine.Handle(state, BuzzerGames.Judge(state, correct: false), Games.Context());
+
+        // Then
+        var round = BuzzerGames.RoundOf(transition.State);
+        Assert.Equal((BuzzerPhase.Open, 3), (round.Phase, round.Buzzer.Opening));
+        Assert.Equal([Games.PlayerIdOf(1), Games.PlayerIdOf(2)], round.Buzzer.Blocked);
+    }
+
+    [Fact]
+    public void Handle_RefusalSentTwiceWithAQueue_DoesNotJudgeTheNext()
+    {
+        // Given: Zoé refused, Max has the hand from the queue
+        var state = BuzzerGames.Answering(NewGame, (1, 10), (2, 20));
+        var judgment = BuzzerGames.Judge(state, correct: false);
+        state = BuzzerGames.Accepted(state, judgment);
+
+        // When
+        var transition = BuzzerGames.Engine.Handle(state, judgment, Games.Context());
+
+        // Then
+        Assert.Equal(RejectionReason.BuzzerOpeningMismatch, transition.Rejection);
+        Assert.Same(state, transition.State);
+    }
+
+    [Fact]
+    public void Handle_NextOfTheQueueDisconnected_SkipsThem()
+    {
+        // Given: Zoé, Max then Léa pressed, and Max left
+        var state = BuzzerGames.Answering(NewGame, (1, 10), (2, 20), (3, 30));
+        state = Disconnected(state, "Max");
+
+        // When
+        var transition = BuzzerGames.Engine.Handle(state, BuzzerGames.Judge(state, correct: false), Games.Context());
+
+        // Then: Max is not blocked, and may buzz once the buzzer reopens
+        var round = BuzzerGames.RoundOf(transition.State);
+        Assert.Equal((Games.PlayerIdOf(3), 0), (round.Buzzer.Winner, round.Buzzer.Queue.Length));
+        Assert.Equal([Games.PlayerIdOf(1)], round.Buzzer.Blocked);
+    }
+
+    [Fact]
+    public void Handle_CorrectAnswerWithAQueue_RevealsAndEmptiesTheQueue()
+    {
+        // Given
+        var state = BuzzerGames.Answering(NewGame, (1, 10), (2, 20));
+
+        // When
+        var transition = BuzzerGames.Engine.Handle(state, BuzzerGames.Judge(state, correct: true), Games.Context());
+
+        // Then
+        var round = BuzzerGames.RoundOf(transition.State);
+        Assert.Equal((BuzzerPhase.Revealed, Games.PlayerIdOf(1)), (round.Phase, round.FoundBy));
+        Assert.Empty(round.Buzzer.Queue);
+    }
+
+    [Fact]
     public void Handle_CorrectJudgmentTwice_AwardsThePointsOnce()
     {
         // Given
