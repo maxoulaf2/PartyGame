@@ -74,6 +74,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             : buzzer.Blocked.Contains(player.Id) ? BuzzerButtonState.Blocked
             : round.Phase is BuzzerPhase.Ready or BuzzerPhase.Closed ? BuzzerButtonState.Closed
             : buzzer.Winner == player.Id ? BuzzerButtonState.Won
+            : buzzer.Queue.Contains(player.Id) ? BuzzerButtonState.Queued
             : buzzer.Winner is not null ? BuzzerButtonState.Lost
 
             // Whether this player buzzed, never whether the others did: the arbitration is not over.
@@ -85,6 +86,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             buzzer.Opening,
             state,
             WinnerOf(round, game),
+            buzzer.QueueRankOf(player.Id),
             round.Revealed ? PointsOf(round, player.Id) : null);
     }
 
@@ -103,6 +105,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             asked ? round.Question.Text : null,
             asked && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
             WinnerOf(round, game),
+            QueueOf(round, game),
             round.Revealed ? round.Question.Answer : null,
             FoundByOf(round, game));
     }
@@ -120,6 +123,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             round.Shown || round.Revealed,
             round.Question.Answer,
             WinnerOf(round, game),
+            QueueOf(round, game),
             FoundByOf(round, game));
     }
 
@@ -204,8 +208,9 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
 
     /// <summary>
     /// Judges the answer of the player who has the hand. A correct one wins the points of the round, awarded now, and
-    /// reveals the answer. A wrong one blocks the player for the question and opens the buzzer anew to the others, or
-    /// leaves it closed once every connected player is blocked: nobody is left to buzz.
+    /// reveals the answer. A wrong one blocks the player for the question and hands over to the next player of the queue;
+    /// once it is empty, it opens the buzzer anew to the others, or leaves it closed once every connected player is
+    /// blocked: nobody is left to buzz.
     /// </summary>
     private static RoundTransition Judge(BuzzerRound round, BuzzerJudge judge, GameState game, GameContext context)
     {
@@ -230,7 +235,8 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
 
         var blocked = round.Buzzer.Block(winner);
         var anybodyLeft = game.Players.Any(player => player.IsConnected && !blocked.Blocked.Contains(player.Id));
-        return new(round with { Buzzer = anybodyLeft ? blocked.Reopen(context.Now) : blocked.Close() }, []);
+        var next = blocked.PassHand(game.IsConnected) ?? (anybodyLeft ? blocked.Reopen(context.Now) : blocked.Close());
+        return new(round with { Buzzer = next }, []);
     }
 
     /// <summary>
@@ -293,6 +299,12 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
     /// </summary>
     private static string? WinnerOf(BuzzerRound round, GameState game) =>
         round.Buzzer.Winner is { } winner ? NicknameOf(game, winner) : null;
+
+    /// <summary>
+    /// The nicknames of the players who answer in turn after the one who has the hand.
+    /// </summary>
+    private static ImmutableArray<string> QueueOf(BuzzerRound round, GameState game) =>
+        [.. round.Buzzer.Queue.Select(player => NicknameOf(game, player))];
 
     /// <summary>
     /// The nickname of the player who found the answer, public once revealed.

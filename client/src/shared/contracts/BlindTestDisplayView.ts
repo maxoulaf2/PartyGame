@@ -13,6 +13,7 @@ export interface BlindTestDisplayView {
     readonly phase: BlindTestTrackPhase;
     readonly playback: AudioPlayback;
     readonly winner: string | null;
+    readonly queue: readonly string[];
     readonly titleFoundBy: string | null;
     readonly artistFoundBy: string | null;
     readonly title: string | null;

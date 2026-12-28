@@ -15,5 +15,6 @@ export interface BuzzerGameMasterView {
     readonly shown: boolean;
     readonly answer: string;
     readonly winner: string | null;
+    readonly queue: readonly string[];
     readonly foundBy: string | null;
 }

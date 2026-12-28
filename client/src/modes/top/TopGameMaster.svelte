@@ -10,6 +10,7 @@
     } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueText } from '../../shared/i18n/queueText';
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { GameMasterViewProps } from '../../shared/modeViews';
 
@@ -70,6 +71,9 @@
     <h3>{view.text}</h3>
     {#if judging && view.winner !== null}
         <p class="winner" role="status">{fill(fr.modes.top.hasHand, { nickname: view.winner })}</p>
+        {#if view.queue.length > 0}
+            <p class="waiting">{queueText(view.queue)}</p>
+        {/if}
         <p class="hint">{fr.modes.top.gm.pickAnswer}</p>
     {:else if view.phase === 'Open'}
         <p class="waiting" role="status">{fr.modes.top.gm.waitingBuzz}</p>

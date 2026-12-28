@@ -15,4 +15,5 @@ export interface TopGameMasterView {
     readonly text: string;
     readonly answers: readonly TopAnswerView[];
     readonly winner: string | null;
+    readonly queue: readonly string[];
 }

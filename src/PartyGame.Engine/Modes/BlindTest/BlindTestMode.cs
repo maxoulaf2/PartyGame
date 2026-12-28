@@ -89,6 +89,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             round.Phase is BlindTestPhase.Ready or BlindTestPhase.Revealed ? BuzzerButtonState.Closed
             : buzzer.Blocked.Contains(player.Id) ? BuzzerButtonState.Blocked
             : buzzer.Winner == player.Id ? BuzzerButtonState.Won
+            : buzzer.Queue.Contains(player.Id) ? BuzzerButtonState.Queued
             : buzzer.Winner is not null ? BuzzerButtonState.Lost
 
             // Whether this player buzzed, never whether the others did: the arbitration is not over.
@@ -101,6 +102,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             buzzer.Opening > 0 ? buzzer.OpenedAt.ToUnixTimeMilliseconds() : null,
             state,
             WinnerOf(round, game),
+            buzzer.QueueRankOf(player.Id),
             round.TitleFoundBy == player.Id,
             round.ArtistFoundBy == player.Id,
             round.Phase == BlindTestPhase.Revealed ? PointsOf(round, player.Id) : null);
@@ -128,6 +130,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             PhaseOf(round),
             playback.Project(game.Media.UrlOf(excerpt.File), end),
             WinnerOf(round, game),
+            QueueOf(round, game),
             NicknameOf(game, round.TitleFoundBy),
             NicknameOf(game, round.ArtistFoundBy),
             revealed ? round.Track.Title : null,
@@ -147,6 +150,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             round.Track.Title,
             round.Track.Artist,
             WinnerOf(round, game),
+            QueueOf(round, game),
             NicknameOf(game, round.TitleFoundBy),
             NicknameOf(game, round.ArtistFoundBy));
     }
@@ -234,9 +238,10 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
 
     /// <summary>
     /// Judges the answer of the player who has the hand: each element they found is theirs, and they may not buzz again on
-    /// the track, whatever they found. While something is left to find and a connected player may buzz, the music resumes
-    /// where it paused, <see cref="ExcerptPlayback.Lead"/> from now, and the buzzer opens anew at the same instant;
-    /// otherwise the track is revealed.
+    /// the track, whatever they found. While something is left to find, the next player of the queue has the hand, the
+    /// music still paused; once the queue is empty and while a connected player may buzz, the music resumes where it
+    /// paused, <see cref="ExcerptPlayback.Lead"/> from now, and the buzzer opens anew at the same instant; otherwise the
+    /// track is revealed.
     /// </summary>
     private static RoundTransition Judge(BlindTestRound round, BlindTestJudge judge, GameState game, GameContext context)
     {
@@ -262,6 +267,11 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             ArtistFoundBy = judge.ArtistFound ? winner : round.ArtistFoundBy,
             Buzzer = round.Buzzer.Block(winner),
         };
+        if (judged.IsSomethingLeft && judged.Buzzer.PassHand(game.IsConnected) is { } next)
+        {
+            return new(judged with { Buzzer = next }, []);
+        }
+
         var anybodyLeft = game.Players.Any(player => player.IsConnected && !judged.Buzzer.Blocked.Contains(player.Id));
         if (!judged.IsSomethingLeft || !anybodyLeft)
         {
@@ -382,6 +392,12 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
     /// The nickname of the player who has the hand, public once designated.
     /// </summary>
     private static string? WinnerOf(BlindTestRound round, GameState game) => NicknameOf(game, round.Buzzer.Winner);
+
+    /// <summary>
+    /// The nicknames of the players who answer in turn after the one who has the hand.
+    /// </summary>
+    private static ImmutableArray<string> QueueOf(BlindTestRound round, GameState game) =>
+        [.. round.Buzzer.Queue.Select(player => NicknameOf(game, player)!)];
 
     /// <summary>
     /// Players are never removed: whoever buzzed is still registered, under their current nickname.

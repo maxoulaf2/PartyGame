@@ -5,6 +5,7 @@
     import type { BuzzerButtonState, TopBuzz, TopPlayerView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueRankText } from '../../shared/i18n/queueText';
     import type { PlayerViewProps } from '../../shared/modeViews';
 
     // A buzzer only: the question and its ranking are read on the TV screen, the answer given out
@@ -24,6 +25,7 @@
         Buzzed: 'sent',
         Won: 'won',
         Lost: 'lost',
+        Queued: 'queued',
         Blocked: 'blocked',
     };
 
@@ -87,6 +89,8 @@
     <p class="status" role="status">
         {#if buttonState === 'blocked' && blockedUntil !== null}
             <Countdown closeAt={blockedUntil} {clock} label={fr.modes.top.player.blockedLeft} />
+        {:else if view.buzzer === 'Queued' && view.winner !== null && view.queueRank !== null}
+            {queueRankText(view.queueRank, view.winner)}
         {:else if view.buzzer === 'Lost' && view.winner !== null}
             {fill(fr.modes.top.hasHand, { nickname: view.winner })}
         {/if}

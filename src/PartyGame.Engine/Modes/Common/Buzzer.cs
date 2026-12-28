@@ -60,6 +60,12 @@ public sealed record Buzzer
     public PlayerId? Winner { get; init; }
 
     /// <summary>
+    /// The other players who buzzed during the arbitration window of the current opening, earliest press first: each has
+    /// the hand in turn, with <see cref="PassHand"/>, once the player before them answered.
+    /// </summary>
+    public ImmutableArray<PlayerId> Queue { get; init; } = [];
+
+    /// <summary>
     /// Whether the buzzer was closed with <see cref="Close"/> since its last opening.
     /// </summary>
     public bool IsClosed { get; init; }
@@ -69,6 +75,13 @@ public sealed record Buzzer
     /// </summary>
     [JsonIgnore] // derived from the opening, the closing and the winner, which are persisted
     public bool IsOpen => Opening > 0 && !IsClosed && Winner is null;
+
+    /// <summary>
+    /// The turn of a player of the queue, from 2, the player who has the hand being the first, or <see langword="null"/>
+    /// for a player out of the queue.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    public int? QueueRankOf(PlayerId player) => Queue.IndexOf(player) is var index and >= 0 ? index + 2 : null;
 
     /// <summary>
     /// Opens the buzzer to every player, for instance for a new question: nobody stays blocked.
@@ -81,13 +94,13 @@ public sealed record Buzzer
     /// </summary>
     /// <param name="now">Current server time.</param>
     public Buzzer Reopen(DateTimeOffset now) =>
-        this with { Opening = Opening + 1, OpenedAt = now, ArbitrateAt = null, Presses = [], Winner = null, IsClosed = false };
+        this with { Opening = Opening + 1, OpenedAt = now, ArbitrateAt = null, Presses = [], Winner = null, Queue = [], IsClosed = false };
 
     /// <summary>
     /// Closes the buzzer until it opens anew, for instance once the answer is revealed: an arbitration window in progress
     /// is abandoned, and nobody has the hand. The players stay blocked.
     /// </summary>
-    public Buzzer Close() => this with { IsClosed = true, ArbitrateAt = null, Presses = [], Winner = null };
+    public Buzzer Close() => this with { IsClosed = true, ArbitrateAt = null, Presses = [], Winner = null, Queue = [] };
 
     /// <summary>
     /// Blocks a player until the buzzer opens anew with <see cref="Open"/>, for instance after their wrong answer.
@@ -140,7 +153,8 @@ public sealed record Buzzer
 
     /// <summary>
     /// Designates the winner at the end of the arbitration window: the earliest press, and the first received among equal
-    /// ones. The timer of another opening, or of an opening already decided, is obsolete.
+    /// ones. The others who buzzed during the window queue behind them in the same order. The timer of another opening, or
+    /// of an opening already decided, is obsolete.
     /// </summary>
     /// <param name="timer">The timer that elapsed.</param>
     public BuzzerTransition Arbitrate(TimerElapsed timer)
@@ -153,8 +167,22 @@ public sealed record Buzzer
         }
 
         // A stable sort: the order of reception settles a tie.
-        var winner = Presses.OrderBy(press => press.PressedAt).ThenBy(press => press.ReceivedAt).First();
-        return new(this with { Winner = winner.PlayerId }, []);
+        ImmutableArray<PlayerId> order = [.. Presses.OrderBy(press => press.PressedAt).ThenBy(press => press.ReceivedAt).Select(press => press.PlayerId)];
+        return new(this with { Winner = order[0], Queue = order.RemoveAt(0) }, []);
+    }
+
+    /// <summary>
+    /// Hands over to the next player of the queue once the player who has the hand answered, skipping those who are
+    /// disconnected, or returns <see langword="null"/> when nobody is left in it: the round then opens the buzzer anew or
+    /// closes it. The opening number moves on, so that a judgment sent twice never judges the next player.
+    /// </summary>
+    /// <param name="isConnected">Whether a player is connected.</param>
+    public Buzzer? PassHand(Func<PlayerId, bool> isConnected)
+    {
+        ArgumentNullException.ThrowIfNull(isConnected);
+
+        var rest = Queue.SkipWhile(player => !isConnected(player)).ToImmutableArray();
+        return rest.IsEmpty ? null : this with { Opening = Opening + 1, Winner = rest[0], Queue = rest.RemoveAt(0) };
     }
 
     /// <summary>

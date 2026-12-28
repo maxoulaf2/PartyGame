@@ -78,6 +78,12 @@ public sealed record GameState(
     public bool IsInProgress => Phase is GamePhase.RoundIntro or GamePhase.Round or GamePhase.BetweenRounds;
 
     /// <summary>
+    /// Whether a registered player is connected.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    public bool IsConnected(PlayerId player) => Players.Any(registered => registered.Id == player && registered.IsConnected);
+
+    /// <summary>
     /// The game found saved when the server restarted, while <see cref="Phase"/> is <see cref="GamePhase.ResumePending"/>;
     /// <see langword="null"/> otherwise. Secret: only the game master gets a description of it.
     /// </summary>

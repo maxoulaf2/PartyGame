@@ -3,4 +3,4 @@
 // change the C# types, then run `npm run generate:contracts` from client/.
 // </auto-generated>
 
-export type BuzzerButtonState = 'Closed' | 'Open' | 'Buzzed' | 'Won' | 'Lost' | 'Blocked';
+export type BuzzerButtonState = 'Closed' | 'Open' | 'Buzzed' | 'Won' | 'Lost' | 'Queued' | 'Blocked';

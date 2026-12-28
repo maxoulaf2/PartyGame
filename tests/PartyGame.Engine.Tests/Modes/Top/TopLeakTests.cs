@@ -31,6 +31,7 @@ public sealed class TopLeakTests
             ("one buzz, arbitrating", TopGames.Buzzed(Started(), (2, 40))),
             ("two buzzes, arbitrating", TopGames.Buzzed(Started(), (2, 40), (1, 10))),
             ("winner designated", TopGames.Answering(Started(), (2, 40), (1, 10))),
+            ("answer found, hand passed to the queue", PassedOn(TopGames.Answering(Started(), (2, 40), (1, 10), (3, 60)))),
             ("answer found, buzzer reopened", TopGames.Played(Started(), (1, 2))),
             ("wrong answer, player blocked", TopGames.Played(Started(), (1, null))),
             ("blocked player, winner designated", TopGames.Answering(TopGames.Played(Started(), (1, null), (3, 1)), (2, 0))),
@@ -87,6 +88,8 @@ public sealed class TopLeakTests
     public void TopViews_WithoutTheSecrets_LookTheSameToWhomTheyAreHiddenFrom() => _suite.AssertPairsLookTheSame();
 
     private static GameState Started() => TopGames.Started(_round, _players);
+
+    private static GameState PassedOn(GameState state) => TopGames.Accepted(state, TopGames.Judge(state, rank: 2));
 
     private static GameState Revealed(GameState state) => TopGames.Accepted(state, TopGames.RevealAnswers(state));
 

@@ -10,6 +10,7 @@
     } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueText } from '../../shared/i18n/queueText';
     import type { GameMasterViewProps } from '../../shared/modeViews';
 
     type Intent =
@@ -101,6 +102,9 @@
         <p class="winner" role="status">
             {fill(fr.modes.blindtest.hasHand, { nickname: view.winner })}
         </p>
+        {#if view.queue.length > 0}
+            <p class="waiting">{queueText(view.queue)}</p>
+        {/if}
     {:else if view.phase === 'Listening'}
         <p class="waiting" role="status">{fr.modes.blindtest.gm.waitingBuzz}</p>
     {:else if view.phase === 'Revealed' && view.titleFoundBy === null && view.artistFoundBy === null}

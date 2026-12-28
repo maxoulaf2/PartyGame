@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace PartyGame.Contracts.Buzzer;
 
 /// <summary>
@@ -10,6 +12,10 @@ namespace PartyGame.Contracts.Buzzer;
 /// <param name="Text">The text of the question, once asked, or <see langword="null"/> before.</param>
 /// <param name="ImageUrl">The URL of the image of the question, once asked, or <see langword="null"/>.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="Queue">
+/// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
+/// answer after them.
+/// </param>
 /// <param name="Answer">The expected answer, once revealed, or <see langword="null"/> before.</param>
 /// <param name="FoundBy">
 /// The nickname of the player whose answer was judged correct, once revealed, or <see langword="null"/>.
@@ -21,5 +27,6 @@ public sealed record BuzzerDisplayView(
     string? Text,
     string? ImageUrl,
     string? Winner,
+    ImmutableArray<string> Queue,
     string? Answer,
     string? FoundBy) : DisplayRoundView;

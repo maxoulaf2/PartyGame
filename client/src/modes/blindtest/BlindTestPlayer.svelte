@@ -9,6 +9,7 @@
     import { countText } from '../../shared/i18n/countText';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
+    import { queueRankText } from '../../shared/i18n/queueText';
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { PlayerViewProps } from '../../shared/modeViews';
 
@@ -29,6 +30,7 @@
         Buzzed: 'sent',
         Won: 'won',
         Lost: 'lost',
+        Queued: 'queued',
         Blocked: 'blocked',
     };
 
@@ -90,9 +92,11 @@
         labels={fr.modes.blindtest.buzzer}
     />
     <p class="status" role="status">
-        {view.buzzer === 'Lost' && view.winner !== null
-            ? fill(fr.modes.blindtest.hasHand, { nickname: view.winner })
-            : (found ?? '')}
+        {view.buzzer === 'Queued' && view.winner !== null && view.queueRank !== null
+            ? queueRankText(view.queueRank, view.winner)
+            : view.buzzer === 'Lost' && view.winner !== null
+              ? fill(fr.modes.blindtest.hasHand, { nickname: view.winner })
+              : (found ?? '')}
     </p>
     {#if view.points !== null}
         <p class="points">

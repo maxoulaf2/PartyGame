@@ -14,6 +14,10 @@ namespace PartyGame.Contracts.Top;
 /// <paramref name="BlockedUntil"/>.
 /// </param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
+/// <param name="QueueRank">
+/// The turn of this player when <paramref name="Buzzer"/> is <see cref="BuzzerButtonState.Queued"/>, from 2, the player who
+/// has the hand being the first; <see langword="null"/> otherwise.
+/// </param>
 /// <param name="BlockedUntil">
 /// Until when this player may not buzz after their last wrong answer to the question, in server time, in milliseconds since
 /// the Unix epoch, or <see langword="null"/>. It may be past already: the phone compares it to the clock of the server.
@@ -24,4 +28,5 @@ public sealed record TopPlayerView(
     int Opening,
     BuzzerButtonState Buzzer,
     string? Winner,
+    int? QueueRank,
     long? BlockedUntil) : PlayerRoundView;

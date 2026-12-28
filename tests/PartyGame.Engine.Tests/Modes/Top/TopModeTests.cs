@@ -114,6 +114,38 @@ public sealed class TopModeTests
     }
 
     [Fact]
+    public void Handle_JudgeAnswerWithAQueue_HandsOverToTheNextWithoutReopening()
+    {
+        // Given: Max pressed first, Léa in the same window
+        var state = TopGames.Answering(NewGame, (2, 0), (3, 10));
+
+        // When
+        var transition = TopGames.Handled(state, TopGames.Judge(state, rank: 2));
+
+        // Then
+        var round = TopGames.RoundOf(transition.State);
+        Assert.Equal([0, 400, 0], transition.State.Players.Select(player => player.Score));
+        Assert.Equal((TopPhase.Answering, Games.PlayerIdOf(3), 2), (round.Phase, round.Buzzer.Winner, round.Buzzer.Opening));
+    }
+
+    [Fact]
+    public void Handle_WrongAnswerWithAQueue_BlocksThePlayerAndHandsOverToTheNext()
+    {
+        // Given
+        var state = TopGames.Answering(NewGame, (1, 0), (2, 10));
+
+        // When
+        var judged = TopGames.Accepted(state, TopGames.Judge(state, rank: null));
+
+        // Then
+        var round = TopGames.RoundOf(judged);
+        Assert.Equal((TopPhase.Answering, Games.PlayerIdOf(2)), (round.Phase, round.Buzzer.Winner));
+        Assert.Equal(Games.Now.AddSeconds(10), round.BlockedUntil[Games.PlayerIdOf(1)]);
+        var view = Assert.IsType<TopPlayerView>(TopGames.Snapshots.ForPlayer(state, state.Players[1]).RoundView);
+        Assert.Equal((BuzzerButtonState.Queued, (int?)2), (view.Buzzer, view.QueueRank));
+    }
+
+    [Fact]
     public void Handle_JudgeLastHiddenAnswer_RevealsTheQuestionBuzzerClosed()
     {
         // When

@@ -45,6 +45,38 @@ public sealed class BlindTestJudgementTests
     }
 
     [Fact]
+    public void Handle_TitleFoundWithAQueue_HandsOverToTheNextTheMusicStillPaused()
+    {
+        // Given: Max pressed first, Zoé in the same window
+        var state = BlindTestGames.Answering(NewGame, (2, 1000), (1, 1050));
+
+        // When
+        var transition = BlindTestGames.Engine.Handle(state, BlindTestGames.Judge(state, title: true), BlindTestGames.At(Games.Now.AddSeconds(5)));
+
+        // Then: Zoé may still find the artist
+        Assert.Null(transition.Rejection);
+        var round = BlindTestGames.RoundOf(transition.State);
+        Assert.Equal((BlindTestPhase.Answering, Games.PlayerIdOf(1)), (round.Phase, round.Buzzer.Winner));
+        Assert.Equal(BlindTestGames.RoundOf(state).Playback, round.Playback);
+        Assert.Equal([Games.PlayerIdOf(2)], round.Buzzer.Blocked);
+    }
+
+    [Fact]
+    public void Handle_EverythingFoundWithAQueue_RevealsTheTrack()
+    {
+        // Given
+        var state = BlindTestGames.Answering(NewGame, (2, 1000), (1, 1050));
+
+        // When
+        var judged = BlindTestGames.Accepted(state, BlindTestGames.Judge(state, title: true, artist: true));
+
+        // Then
+        var round = BlindTestGames.RoundOf(judged);
+        Assert.Equal(BlindTestPhase.Revealed, round.Phase);
+        Assert.Empty(round.Buzzer.Queue);
+    }
+
+    [Fact]
     public void Handle_ArtistFound_AwardsItAndResumesTheMusic()
     {
         // When

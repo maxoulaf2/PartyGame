@@ -36,6 +36,7 @@ public sealed class BlindTestLeakTests
             ("two buzzes, arbitrating", BlindTestGames.Buzzed(Started(), (2, 1000), (1, 1100))),
             ("winner designated, music paused", BlindTestGames.Answering(Started(), (2, 1000), (1, 1100))),
             ("winner designated once the excerpt ended", BlindTestGames.Answering(BlindTestGames.AtTrack(Started(), 1), (3, 25_000))),
+            ("title found, hand passed to the queue", PassedOn(BlindTestGames.Answering(Started(), (2, 1000), (1, 1100), (3, 1200)))),
             ("nothing found, music resumed", BlindTestGames.Judged(Started(), 2)),
             ("title found, music resumed", BlindTestGames.Judged(Started(), 2, title: true)),
             ("title found, another player has the hand", BlindTestGames.AnsweringAgain(BlindTestGames.Judged(Started(), 2, title: true), 3)),
@@ -88,6 +89,8 @@ public sealed class BlindTestLeakTests
 
     private static GameState Paused(GameState state) =>
         BlindTestGames.Accepted(state, new PauseGame(state.GameId, Paused: true, Games.Now), BlindTestGames.StartsAt(state).AddSeconds(3));
+
+    private static GameState PassedOn(GameState state) => BlindTestGames.Accepted(state, BlindTestGames.Judge(state, title: true));
 
     private static GameState Revealed(GameState state) => BlindTestGames.Accepted(state, BlindTestGames.RevealAnswer(state));
 

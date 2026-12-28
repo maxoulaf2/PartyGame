@@ -36,6 +36,7 @@ public sealed class BuzzerLeakTests
             ("winner designated", BuzzerGames.Answering(Started(), (2, 40), (1, 10))),
             ("illustrated question, winner designated", BuzzerGames.Answering(BuzzerGames.AtQuestion(Started(), 1), (3, 0))),
             ("blocked player, winner designated", BuzzerGames.WithBlocked(BuzzerGames.Answering(Started(), (2, 40)), 1)),
+            ("wrong answer, hand passed to the queue", PassedOn(BuzzerGames.Answering(Started(), (1, 10), (2, 20), (3, 30)))),
             ("wrong answer, buzzer reopened", BuzzerGames.Judged(Started(), correct: false, 1)),
             ("every player blocked", BuzzerGames.Judged(Started(), correct: false, 1, 2, 3)),
             ("found after a wrong answer", BuzzerGames.Judged(Started(), correct: true, 1, 2)),
@@ -100,6 +101,8 @@ public sealed class BuzzerLeakTests
     public void BuzzerViews_WithoutTheSecrets_LookTheSameToWhomTheyAreHiddenFrom() => _suite.AssertPairsLookTheSame();
 
     private static GameState Started() => BuzzerGames.Started(_round, _players);
+
+    private static GameState PassedOn(GameState state) => BuzzerGames.Accepted(state, BuzzerGames.Judge(state, correct: false));
 
     private static GameState Revealed(GameState state) => BuzzerGames.Accepted(state, BuzzerGames.RevealAnswer(state));
 
