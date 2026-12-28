@@ -75,10 +75,10 @@
         aspect-ratio: 1;
         margin: auto;
         padding: var(--space-l);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 50%;
         background: var(--color-surface);
-        box-shadow: 0 8px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
         font: inherit;
         font-size: 1.5rem;
@@ -103,14 +103,17 @@
     }
 
     .open {
-        background: var(--color-accent);
+        background: var(--gold);
         color: var(--color-ink);
+        box-shadow:
+            var(--shadow-raised),
+            0 0 60px rgb(243 198 83 / 45%);
         font-size: 2.5rem;
     }
 
     .open:active {
         transform: translateY(5px);
-        box-shadow: 0 3px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     .sent {
@@ -121,6 +124,7 @@
     /* A square: the shape alone tells this player has the hand. */
     .won {
         border-width: 0.375rem;
+        border-color: var(--color-gold-light);
         border-radius: 26px;
         background: var(--color-green);
         color: var(--color-ink);
@@ -130,7 +134,7 @@
     .lost,
     .blocked {
         color: var(--color-on-surface-muted);
-        box-shadow: 0 3px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     .buzzer:disabled {

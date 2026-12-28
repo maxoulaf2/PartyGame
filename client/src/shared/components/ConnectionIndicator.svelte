@@ -47,7 +47,7 @@
         align-items: center;
         gap: 0.4em;
         padding: 0.25em 0.75em;
-        border: var(--sticker-line, 0) solid var(--color-ink);
+        border: var(--card-line, 0) solid var(--color-line);
         border-radius: 999px;
         background: var(--color-surface);
         color: var(--color-on-surface-muted);

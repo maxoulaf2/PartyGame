@@ -9,57 +9,36 @@
     let { tv = false }: Props = $props();
 </script>
 
-<!-- Two stickers, read as the name of the game. -->
-<h1 class:tv aria-label={fr.app.name}>
-    <span class="first" aria-hidden="true">{fr.app.logo.first}</span>
-    <span class="second" aria-hidden="true">{fr.app.logo.second}</span>
+<!-- One word in gold letters, read as the name of the game. -->
+<h1 class="gold-title" class:tv aria-label={fr.app.name}>
+    <span aria-hidden="true">{fr.app.logo.first}</span><span class="second" aria-hidden="true"
+        >{fr.app.logo.second}</span
+    >
 </h1>
 
 <style>
     h1 {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-        margin: 0;
-        color: var(--color-ink);
+        align-self: flex-start;
+        margin: 0 0 0 0.1em;
         /* Within the screen, even with the text of the phone enlarged. */
-        font-size: min(76px, 19.5vw);
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.03em;
+        font-size: min(88px, 21vw);
+        line-height: 0.95;
     }
 
     span {
-        padding: 0.05em 0.26em 0.13em;
-        border: var(--sticker-line) solid var(--color-ink);
-        border-radius: 0.29em;
-        box-shadow: 0 0.09em 0 var(--color-ink);
-    }
-
-    .first {
-        background: var(--color-pink);
-        transform: rotate(-4deg);
+        display: block;
     }
 
     .second {
-        margin-left: 0.95em;
-        background: var(--color-accent);
-        transform: rotate(3deg);
+        margin-left: 0.6em;
     }
 
     .tv {
-        flex-direction: row;
-        gap: calc(10 * var(--u));
-        font-size: calc(58 * var(--u));
+        font-size: calc(66 * var(--u));
     }
 
-    .tv .first {
-        transform: rotate(-3deg);
-    }
-
-    .tv .second {
-        margin: 0.24em 0 0;
-        transform: rotate(2deg);
+    .tv span {
+        display: inline;
+        margin: 0;
     }
 </style>

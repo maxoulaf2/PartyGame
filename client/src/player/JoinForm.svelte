@@ -1,7 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import type { JoinOutcome, PlayerSession } from '../shared/connection/playerSession.svelte';
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import Logo from '../shared/components/Logo.svelte';
     import { fr } from '../shared/i18n/fr';
     import { checkNickname } from '../shared/nickname';
@@ -64,7 +64,7 @@
 </script>
 
 <main>
-    <Confetti />
+    <Glitter />
     <Logo />
     <div class="card">
         {#if withCode}
@@ -127,10 +127,10 @@
         flex-direction: column;
         gap: 12px;
         padding: 24px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 28px;
         background: var(--color-surface);
-        box-shadow: 0 8px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
     }
 
@@ -158,7 +158,7 @@
     input {
         min-height: 58px;
         padding: 0 16px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 16px;
         background: var(--color-white);
         color: var(--color-ink);
@@ -173,16 +173,17 @@
     }
 
     input:focus-visible {
-        outline: var(--sticker-line) solid var(--color-bg);
+        outline: var(--card-line) solid var(--color-accent);
         outline-offset: 2px;
     }
 
     .problem {
         margin: 0;
         padding: 6px 12px;
-        border: 2px solid var(--color-ink);
+        border: 2px solid var(--color-line);
         border-radius: 12px;
         background: var(--color-pink);
+        color: var(--color-ink);
         font-weight: 700;
     }
 
@@ -195,10 +196,10 @@
     button[type='submit'] {
         min-height: 60px;
         margin-top: 8px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 18px;
-        background: var(--color-accent);
-        box-shadow: 0 6px 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 22px;
         font-weight: 800;
@@ -206,7 +207,7 @@
 
     button[type='submit']:active:enabled {
         transform: translateY(4px);
-        box-shadow: 0 2px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     button.secondary {

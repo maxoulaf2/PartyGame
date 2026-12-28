@@ -119,7 +119,7 @@
                 style:--choice-color={choiceColor(choice.letter)}
             >
                 <div class="choice">
-                    <!-- The letter and the shape of the choice, on a sticker of their own. -->
+                    <!-- The letter and the shape of the choice, on a badge of their own. -->
                     <span class="badge">
                         <ChoiceMarker letter={choice.letter} color="var(--color-ink)" />
                     </span>
@@ -175,7 +175,6 @@
         height: 100vh;
         padding: 6vh 6vw;
         overflow: hidden;
-        color: var(--color-ink);
     }
 
     header {
@@ -193,14 +192,14 @@
     .round {
         min-width: 0;
         padding: calc(5 * var(--u)) calc(16 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 999px;
-        background: var(--color-accent);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
+        color: var(--color-ink);
         font-size: calc(19 * var(--u));
         font-weight: 800;
         overflow-wrap: anywhere;
-        transform: rotate(-2deg);
     }
 
     .status {
@@ -240,21 +239,22 @@
     .progress,
     .time-up {
         padding: calc(5 * var(--u)) calc(14 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 999px;
         background: var(--color-surface);
         font-weight: 800;
     }
 
     .time-up {
-        background: var(--color-accent);
+        background: var(--gold);
+        color: var(--color-ink);
     }
 
     .answered {
         padding: calc(8 * var(--u)) calc(14 * var(--u));
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-weight: 700;
     }
 
@@ -270,10 +270,10 @@
         gap: 3vw;
         min-height: 0;
         padding: calc(20 * var(--u)) calc(30 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
     }
 
     .upcoming {
@@ -369,10 +369,11 @@
         flex-direction: column;
         gap: 1vh;
         padding: calc(10 * var(--u)) calc(16 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(18 * var(--u));
         background: var(--choice-color);
-        box-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
+        color: var(--color-ink);
         font-weight: 800;
         line-height: 1.2;
     }
@@ -387,9 +388,10 @@
         display: flex;
         flex: none;
         padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
-        border: calc(2.5 * var(--u)) solid var(--color-ink);
+        border: calc(2.5 * var(--u)) solid var(--color-line);
         border-radius: calc(12 * var(--u));
-        background: var(--color-surface);
+        background: var(--color-champagne);
+        color: var(--color-ink);
         font-size: calc(22 * var(--u));
     }
 
@@ -459,8 +461,9 @@
         gap: calc(18 * var(--u));
         padding: calc(8 * var(--u)) calc(14 * var(--u));
         border-radius: calc(16 * var(--u));
-        background: var(--color-violet-light);
+        background: var(--color-night);
         box-shadow: none;
+        color: var(--color-text);
     }
 
     .revealed .choice {
@@ -485,15 +488,15 @@
     /* On a line of its own, so that the text of the correct choice keeps its width. */
     .mark {
         flex-basis: 100%;
-        color: var(--color-correct-text);
         font-size: calc(15 * var(--u));
     }
 
-    /* The correct choice stands out by an icon, a label, a cream sticker and its drop shadow; the
-       others stay on a duller sticker, readable from the back of the room. */
+    /* The correct choice stands out by an icon, a label, a gold card and its light; the others
+       stay on a dark card, readable from the back of the room. */
     .revealed .choices > li.correct {
-        background: var(--color-surface);
-        box-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
+        color: var(--color-ink);
     }
 
     /* The count, then the nicknames below it, over the whole width left: 20 nicknames of 16
@@ -512,10 +515,6 @@
         font-weight: 700;
     }
 
-    .correct .count {
-        color: var(--color-on-surface-muted);
-    }
-
     .nicknames {
         display: flex;
         flex-wrap: wrap;
@@ -528,9 +527,10 @@
     .nicknames li {
         min-width: 0;
         padding: 0 calc(7 * var(--u));
-        border: calc(2 * var(--u)) solid var(--color-ink);
+        border: calc(2 * var(--u)) solid var(--color-line);
         border-radius: calc(8 * var(--u));
         background: var(--color-white);
+        color: var(--color-ink);
         font-weight: 800;
         overflow-wrap: anywhere;
     }
@@ -553,7 +553,7 @@
 
     /* Thinner outlines, and those of the nicknames drawn inside them, taking no room. */
     .crowded {
-        --sticker-line: calc(1.5 * var(--u));
+        --card-line: calc(1.5 * var(--u));
         gap: 1vh;
     }
 
@@ -592,7 +592,7 @@
     .crowded .nicknames li {
         padding: calc(1 * var(--u)) calc(5 * var(--u));
         border: none;
-        outline: calc(1.5 * var(--u)) solid var(--color-ink);
+        outline: calc(1.5 * var(--u)) solid var(--color-line);
         outline-offset: calc(-1.5 * var(--u));
     }
 </style>

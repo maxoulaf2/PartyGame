@@ -110,7 +110,7 @@
     input {
         min-height: 58px;
         padding: 0 16px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 16px;
         background: var(--color-white);
         color: var(--color-ink);
@@ -126,7 +126,7 @@
     }
 
     input:focus-visible {
-        outline: var(--sticker-line) solid var(--color-bg);
+        outline: var(--card-line) solid var(--color-accent);
         outline-offset: 2px;
     }
 
@@ -137,9 +137,10 @@
 
     .problem {
         padding: 6px 12px;
-        border: 2px solid var(--color-ink);
+        border: 2px solid var(--color-line);
         border-radius: 12px;
         background: var(--color-pink);
+        color: var(--color-ink);
         font-weight: 700;
     }
 
@@ -150,10 +151,10 @@
     button {
         margin-top: 8px;
         min-height: 60px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 18px;
-        background: var(--color-accent);
-        box-shadow: 0 6px 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 22px;
         font-weight: 800;
@@ -162,7 +163,7 @@
 
     button:active:enabled {
         transform: translateY(4px);
-        box-shadow: 0 2px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     button.secondary {

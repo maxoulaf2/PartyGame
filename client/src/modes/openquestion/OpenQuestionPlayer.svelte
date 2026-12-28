@@ -209,7 +209,7 @@
     input {
         min-height: var(--touch-target-min);
         padding: var(--space-s) var(--space-m);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
         background: var(--color-white);
         color: var(--color-ink);
@@ -220,7 +220,7 @@
     }
 
     input:focus {
-        outline: var(--sticker-line) solid var(--color-accent);
+        outline: var(--card-line) solid var(--color-accent);
         outline-offset: 2px;
     }
 
@@ -236,10 +236,10 @@
     button {
         min-height: var(--touch-target-min);
         padding: 0 var(--space-l);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
-        background: var(--color-accent);
-        box-shadow: 0 6px 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font: inherit;
         font-size: 1.25rem;

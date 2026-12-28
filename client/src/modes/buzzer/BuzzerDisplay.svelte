@@ -90,13 +90,12 @@
         margin: 0;
     }
 
-    /* Yellow on the violet ground falls short of 7:1 from the back of the room: on an ink pill. */
     .round,
     .listen,
     .answer {
         padding: 0.1em 0.5em;
         border-radius: 999px;
-        background: var(--color-ink);
+        background: var(--color-night);
     }
 
     .round {
@@ -170,10 +169,10 @@
     /* Who answers, readable from the back of the room. */
     .winner {
         padding: 2vh 2vw;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
-        background: var(--color-accent);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 5rem;
         font-weight: 800;

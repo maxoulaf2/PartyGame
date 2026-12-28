@@ -8,7 +8,7 @@
         clock: ServerClock;
         /** Read by screen readers before the number, which alone shows. */
         label: string;
-        /** The number in a sticker ring that empties as the time runs out, sized by the font. */
+        /** The number in a gold ring that empties as the time runs out, sized by the font. */
         ring?: boolean;
     }
 
@@ -63,13 +63,13 @@
         place-items: center;
         width: 2.75em;
         height: 2.75em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 50%;
         background: conic-gradient(
             var(--color-accent) 0 var(--left),
             var(--color-night) var(--left) 100%
         );
-        box-shadow: 0 0.15em 0 var(--color-ink);
+        box-shadow: 0 0 0.4em rgb(243 198 83 / 35%);
         line-height: 1;
     }
 
@@ -78,7 +78,7 @@
         place-items: center;
         width: 2em;
         height: 2em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 50%;
         background: var(--color-surface);
         color: var(--color-on-surface);

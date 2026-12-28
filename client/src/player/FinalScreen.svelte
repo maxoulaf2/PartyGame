@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import type { ServerClock } from '../shared/connection/clockSync.svelte';
     import type { PlayerStanding } from '../shared/contracts';
     import { countText } from '../shared/i18n/countText';
@@ -39,8 +39,8 @@
 </script>
 
 <main>
-    <Confetti />
-    <h1>{fr.game.finished}</h1>
+    <Glitter />
+    <h1 class="gold-title">{fr.game.finished}</h1>
     {#if standing && !revealed}
         <p class="message" role="status">{fr.player.revealing}</p>
     {:else if standing}
@@ -74,21 +74,15 @@
     }
 
     h1 {
-        padding: 8px 18px;
-        border: var(--sticker-line) solid var(--color-ink);
-        border-radius: 999px;
-        background: var(--color-surface);
-        box-shadow: 0 4px 0 var(--color-ink);
-        color: var(--color-on-surface);
-        font-size: 18px;
-        font-weight: 800;
+        font-size: min(40px, 11vw);
+        line-height: 1.1;
     }
 
     .score {
         padding: 10px 20px;
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: 22px;
         font-weight: 800;
     }
