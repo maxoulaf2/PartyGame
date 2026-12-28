@@ -10,6 +10,7 @@ export interface GameProgress<V extends { readonly type: string }> {
 /**
  * The screen a page shows for its snapshot, whatever its role:
  * - `lobby`: the game has not started;
+ * - `slide`: a slide of the round to come is shown full screen on the TV screen;
  * - `roundIntro`: `round` is announced, its rule recalled, and the game master has yet to start it;
  * - `round`: a round is in progress, shown by `component`, the view of its mode for the role;
  * - `betweenRounds`: `round` just finished, and the next one waits for the game master;
@@ -19,6 +20,7 @@ export interface GameProgress<V extends { readonly type: string }> {
  */
 export type GameScreen<V, C> =
     | { readonly kind: 'lobby' }
+    | { readonly kind: 'slide' }
     | { readonly kind: 'roundIntro'; readonly round: RoundInfo }
     | {
           readonly kind: 'round';
@@ -44,6 +46,8 @@ export function selectGameScreen<V extends { readonly type: string }, C>(
     switch (snapshot.phase) {
         case 'Lobby':
             return { kind: 'lobby' };
+        case 'Slide':
+            return { kind: 'slide' };
         case 'RoundIntro':
             return round ? { kind: 'roundIntro', round } : waiting;
         case 'Round': {

@@ -32,6 +32,7 @@
     import LobbyScreen from './LobbyScreen.svelte';
     import RankingScreen from './RankingScreen.svelte';
     import RoundIntroScreen from './RoundIntroScreen.svelte';
+    import SlideScreen from './SlideScreen.svelte';
     import { screenChangeMilliseconds, screenIn, screenOut } from './screenChange';
 
     const game = new SnapshotStore<DisplaySnapshot>();
@@ -67,6 +68,9 @@
         }
         if (preview) {
             return `preview/${preview.round.roundId}/${preview.step.number}`;
+        }
+        if (screen?.kind === 'slide') {
+            return `slide/${game.current?.round?.roundId}/${game.current?.slide?.number}`;
         }
         if (screen?.kind === 'roundIntro' || screen?.kind === 'betweenRounds') {
             return `${screen.kind}/${screen.round.roundId}`;
@@ -171,9 +175,15 @@
             />
         </ViewBoundary>
     {:else if preview}
-        {@const PreviewView = findDisplayView(preview.view)}
+        {@const PreviewView = preview.view ? findDisplayView(preview.view) : null}
         <ViewBoundary shown={snapshot} fallback={continuing}>
-            {#if PreviewView}
+            {#if preview.slide}
+                <SlideScreen
+                    slide={preview.slide}
+                    paused={false}
+                    reportMediaFailure={mediaFailed}
+                />
+            {:else if PreviewView && preview.view}
                 <PreviewView
                     view={preview.view}
                     round={preview.round}
@@ -192,6 +202,15 @@
                 steps: preview.step.count,
             })}
         </p>
+    {:else if snapshot?.slide && screen?.kind === 'slide'}
+        <!-- Over the whole screen: nothing else of the game shows, not even the QR code. -->
+        <ViewBoundary shown={snapshot} fallback={continuing}>
+            <SlideScreen
+                slide={snapshot.slide}
+                paused={snapshot.pausedAt !== null}
+                reportMediaFailure={mediaFailed}
+            />
+        </ViewBoundary>
     {:else if screen?.kind === 'roundIntro'}
         <RoundIntroScreen round={screen.round} />
     {:else if snapshot && screen?.kind === 'betweenRounds'}

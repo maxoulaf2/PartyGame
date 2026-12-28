@@ -60,6 +60,25 @@ internal static class TestPacks
             ]);
 
     /// <summary>
+    /// A valid pack of a single quiz round, shown after two slides: <paramref name="image"/> with a caption, then a text.
+    /// </summary>
+    public static string QuizWithSlides(string title, string image, string caption, string text) =>
+        Descriptor(
+            title,
+            [
+                new
+                {
+                    type = "quiz",
+                    title = "Manche après les slides",
+                    slides = new object[] { new { image, text = caption }, new { text } },
+                    questions = new[]
+                    {
+                        new { text = "Question ?", choices = new[] { new { text = "Oui", correct = true }, new { text = "Non", correct = false } } },
+                    },
+                },
+            ]);
+
+    /// <summary>
     /// Writes a media file of the pack <paramref name="id"/>, creating its folders.
     /// </summary>
     /// <param name="directory">The pack directory.</param>

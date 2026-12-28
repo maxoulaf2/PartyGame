@@ -11,6 +11,7 @@ import type { GameId } from './GameId';
 import type { Phase } from './Phase';
 import type { RankedPlayer } from './RankedPlayer';
 import type { RoundInfo } from './RoundInfo';
+import type { SlideView } from './SlideView';
 
 export interface DisplaySnapshot {
     readonly gameId: GameId;
@@ -21,6 +22,7 @@ export interface DisplaySnapshot {
     readonly packTitle: string | null;
     readonly round: RoundInfo | null;
     readonly roundView: DisplayRoundView | null;
+    readonly slide: SlideView | null;
     readonly ranking: readonly RankedPlayer[];
     readonly joinCodeShown: boolean;
     readonly preview: DisplayPreview | null;

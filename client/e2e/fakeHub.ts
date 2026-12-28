@@ -5,6 +5,7 @@ import type {
     GameMasterRoundIntent,
     GameMasterSnapshot,
     IncidentList,
+    NextSlideRequest,
     RoundId,
 } from '../src/shared/contracts';
 
@@ -60,7 +61,8 @@ export function serveDisplaySnapshot(page: Page, snapshot: DisplaySnapshot): Pro
  * which changes nothing, and `skipped` every round it asked to skip. `incidents`, if any, are sent
  * after the snapshot. `resolved` records every decision about a game found saved, which changes
  * nothing, while a check of its media files finds them all back. `returned` records every game it
- * asked to end, which goes back to the lobby when it names the game in progress.
+ * asked to end, which goes back to the lobby when it names the game in progress. `slides` records
+ * every request to move on from a slide, which changes nothing.
  */
 export async function serveGameMasterSnapshot(
     page: Page,
@@ -72,12 +74,14 @@ export async function serveGameMasterSnapshot(
     skipped: RoundId[];
     resolved: { savedGameId: GameId; resume: boolean }[];
     returned: GameId[];
+    slides: NextSlideRequest[];
 }> {
     const resolved: { savedGameId: GameId; resume: boolean }[] = [];
     const chosen: string[] = [];
     const roundIntents: GameMasterRoundIntent[] = [];
     const skipped: RoundId[] = [];
     const returned: GameId[] = [];
+    const slides: NextSlideRequest[] = [];
     let current = snapshot;
     const announced =
         incidents === undefined ? [] : [{ target: 'ReceiveIncidents', arguments: [incidents] }];
@@ -115,6 +119,10 @@ export async function serveGameMasterSnapshot(
             current = { ...current, version: current.version + 1, joinCodeShown: shown };
             return { result: null, snapshots: [current] };
         },
+        NextSlide: ([request]) => {
+            slides.push(request as NextSlideRequest);
+            return { result: null };
+        },
         SkipRound: ([request]) => {
             const { roundId } = request as { roundId: RoundId };
             skipped.push(roundId);
@@ -147,7 +155,7 @@ export async function serveGameMasterSnapshot(
             return { result: null, snapshots: [current] };
         },
     });
-    return { chosen, roundIntents, skipped, resolved, returned };
+    return { chosen, roundIntents, skipped, resolved, returned, slides };
 }
 
 async function serveSnapshot(

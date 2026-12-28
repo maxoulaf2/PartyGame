@@ -33,6 +33,7 @@ const lobby: DisplaySnapshot = {
     packTitle: 'Soirée',
     round: null,
     roundView: null,
+    slide: null,
     ranking: [],
     joinCodeShown: false,
     preview: null,

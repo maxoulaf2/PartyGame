@@ -35,6 +35,9 @@ namespace PartyGame.Contracts;
 /// <param name="RoundView">
 /// What the game mode of the round in progress shows on the console, or <see langword="null"/> outside a round.
 /// </param>
+/// <param name="Slide">
+/// The slide the TV screen shows full screen before the round announced, or <see langword="null"/> when none is.
+/// </param>
 /// <param name="Ranking">
 /// The players by rank, then in alphabetical order of nickname within a rank, between two rounds and once the game is
 /// finished; empty otherwise. Every registered player is ranked, but those who joined once the game was finished.
@@ -83,6 +86,7 @@ public sealed record GameMasterSnapshot(
     string? PackTitle,
     RoundInfo? Round,
     GameMasterRoundView? RoundView,
+    SlideView? Slide,
     ImmutableArray<RankedPlayer> Ranking,
     string? NextRoundTitle,
     bool RoundSkipped,

@@ -1,3 +1,4 @@
+using PartyGame.Contracts.Packs;
 using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.Common;
@@ -59,7 +60,7 @@ internal static class PackPreviewing
         if (roundIndex < 0
             || roundIndex >= preview.Pack.Rounds.Length
             || stepIndex < 0
-            || stepIndex >= modes.For(preview.Pack.Rounds[roundIndex]).CountPreviewSteps(preview.Pack.Rounds[roundIndex]))
+            || stepIndex >= CountSteps(preview.Pack.Rounds[roundIndex], modes))
         {
             return Transition.Rejected(state, RejectionReason.PreviewStepUnknown);
         }
@@ -78,4 +79,7 @@ internal static class PackPreviewing
         state.Preview is null
             ? Transition.Rejected(state, RejectionReason.PreviewNotStarted)
             : new Transition(state with { Preview = null }, []);
+
+    // Its slides first, then the steps of its game mode.
+    private static int CountSteps(RoundDescriptor round, GameModes modes) => round.Slides.Length + modes.For(round).CountPreviewSteps(round);
 }

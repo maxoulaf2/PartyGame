@@ -20,7 +20,7 @@ public sealed record OpenQuestionDescriptor
     /// <summary>
     /// An optional image, shown on the TV screen with the question.
     /// </summary>
-    [Description("Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.")]
+    [Description("Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.")]
     public MediaPath? Image { get; init; }
 
     /// <summary>

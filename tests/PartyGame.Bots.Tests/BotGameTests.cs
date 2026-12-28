@@ -29,7 +29,7 @@ public sealed class BotGameTests : IAsyncDisposable
     public BotGameTests()
     {
         // Two quiz rounds of a single question, "Oui" (A) being the correct answer: the fast bots always choose it. Then one
-        // round of every other mode, which the game master judges at random.
+        // round of every other mode, which the game master judges at random, the first one after a slide it skips.
         var packs = Directory.CreateDirectory(Path.Combine(_scratch.Path, "packs"));
         var pack = packs.CreateSubdirectory("bots");
         var quizzes = Enumerable.Range(1, 2).Select(number => $"Manche {number}").Select(title => (object)new
@@ -42,7 +42,7 @@ public sealed class BotGameTests : IAsyncDisposable
         object[] rounds =
         [
             .. quizzes,
-            new { type = "openquestion", title = "Libre", answerSeconds = 5, questions = new[] { new { text = "Capitale ?", answer = "Paris" } } },
+            new { type = "openquestion", title = "Libre", slides = new[] { new { text = "Une blague avant la manche" } }, answerSeconds = 5, questions = new[] { new { text = "Capitale ?", answer = "Paris" } } },
             new { type = "buzzer", title = "Buzzer", questions = new[] { new { text = "Question ?", answer = "Réponse" } } },
             new { type = "top", title = "Top", penaltySeconds = 1, questions = new[] { new { text = "Classement ?", answers = new[] { "Un", "Deux", "Trois" } } } },
             new { type = "blindtest", title = "Blind test", tracks = new[] { new { excerpt = new { file = "extrait.mp3", duration = 5 }, title = "Titre", artist = "Artiste" } } },

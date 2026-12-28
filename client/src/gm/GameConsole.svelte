@@ -58,7 +58,8 @@
 
     // Only a game in progress can be paused. While it is, the round stands still: its controls wait.
     const pausable = $derived(
-        snapshot.phase === 'RoundIntro' ||
+        snapshot.phase === 'Slide' ||
+            snapshot.phase === 'RoundIntro' ||
             snapshot.phase === 'Round' ||
             snapshot.phase === 'BetweenRounds',
     );

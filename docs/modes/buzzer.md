@@ -52,7 +52,7 @@ Une manche de questions buzzer est une activité de `rounds` dont le `type` vaut
 |---|---|---|
 | `text` | Oui | Texte de la question, de 1 à 200 caractères. |
 | `answer` | Oui | Réponse attendue, de 1 à 100 caractères : affichée au GM, qui juge les réponses données à voix haute, puis à tous à la révélation. |
-| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png` ou `.webp`. La casse doit être exactement celle du fichier. |
+| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
 
 ### Vérifications au chargement
 

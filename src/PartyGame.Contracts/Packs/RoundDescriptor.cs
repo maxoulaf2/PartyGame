@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
@@ -21,6 +22,11 @@ namespace PartyGame.Contracts.Packs;
 public abstract record RoundDescriptor
 {
     /// <summary>
+    /// The most slides shown before a round.
+    /// </summary>
+    public const int MaxSlides = 20;
+
+    /// <summary>
     /// The title of the round, shown to everyone.
     /// </summary>
     [JsonPropertyOrder(-1)] // before the properties of the derived type, where an author of the pack looks for it
@@ -36,4 +42,13 @@ public abstract record RoundDescriptor
     [StringLength(300, MinimumLength = 1)]
     [Description("Présentation facultative de la manche, affichée avec la règle du mode quand la manche est annoncée.")]
     public string? Description { get; init; }
+
+    /// <summary>
+    /// The slides shown full screen on the TV screen before the round is announced, in this order, such as visual jokes:
+    /// none by default.
+    /// </summary>
+    [JsonPropertyOrder(-1)]
+    [Length(0, MaxSlides)]
+    [Description("Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.")]
+    public ImmutableArray<Slide> Slides { get; init; } = [];
 }

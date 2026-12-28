@@ -42,7 +42,7 @@ internal sealed class DescriptorReader
     internal static DescriptorReading Read(JsonElement root, Type type)
     {
         var reader = new DescriptorReader();
-        reader.Read(root, type, JsonPath.Root, nullable: false, isAudio: false);
+        reader.Read(root, type, JsonPath.Root, nullable: false, kind: MediaKind.Image);
         return new DescriptorReading(
             reader._problems.ToImmutable(),
             reader._media.ToImmutable(),
@@ -50,9 +50,9 @@ internal sealed class DescriptorReader
             reader._rounds.ToImmutable());
     }
 
-    // isAudio: whether a media path here references an audio file rather than an image.
+    // kind: the kind of file a media path here references.
     /// <returns>Whether <paramref name="element"/> can be deserialized as <paramref name="type"/>.</returns>
-    private bool Read(JsonElement element, Type type, string path, bool nullable, bool isAudio)
+    private bool Read(JsonElement element, Type type, string path, bool nullable, MediaKind kind)
     {
         if (element.ValueKind == JsonValueKind.Null)
         {
@@ -63,8 +63,8 @@ internal sealed class DescriptorReader
         var readable = info.Kind switch
         {
             JsonTypeInfoKind.Object => ReadObject(element, info, path),
-            JsonTypeInfoKind.Enumerable => ReadArray(element, info.ElementType!, path, isAudio),
-            JsonTypeInfoKind.None => ReadValue(element, type, path, isAudio),
+            JsonTypeInfoKind.Enumerable => ReadArray(element, info.ElementType!, path, kind),
+            JsonTypeInfoKind.None => ReadValue(element, type, path, kind),
             _ => throw new InvalidOperationException($"Descriptor type {type.Name} is a {info.Kind}, which packs do not use."),
         };
 
@@ -153,7 +153,7 @@ internal sealed class DescriptorReader
         return null;
     }
 
-    private bool ReadArray(JsonElement element, Type itemType, string path, bool isAudio)
+    private bool ReadArray(JsonElement element, Type itemType, string path, MediaKind kind)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -165,7 +165,7 @@ internal sealed class DescriptorReader
         foreach (var item in element.EnumerateArray())
         {
             // Unlike properties, collections accept null items whatever the annotations: only a nullable value type does here.
-            readable &= Read(item, itemType, JsonPath.Index(path, index++), nullable: Nullable.GetUnderlyingType(itemType) is not null, isAudio);
+            readable &= Read(item, itemType, JsonPath.Index(path, index++), nullable: Nullable.GetUnderlyingType(itemType) is not null, kind);
         }
 
         return readable;
@@ -173,8 +173,8 @@ internal sealed class DescriptorReader
 
     private bool ReadProperty(JsonElement value, JsonPropertyInfo property, string path)
     {
-        var isAudio = property.AttributeProvider?.IsDefined(typeof(AudioFileAttribute), inherit: true) ?? false;
-        if (!Read(value, property.PropertyType, path, property.IsSetNullable, isAudio))
+        var kind = KindOf(property);
+        if (!Read(value, property.PropertyType, path, property.IsSetNullable, kind))
         {
             return false;
         }
@@ -196,7 +196,12 @@ internal sealed class DescriptorReader
         return true;
     }
 
-    private bool ReadValue(JsonElement element, Type type, string path, bool isAudio)
+    private static MediaKind KindOf(JsonPropertyInfo property) =>
+        property.AttributeProvider?.IsDefined(typeof(AudioFileAttribute), inherit: true) == true ? MediaKind.Audio
+        : property.AttributeProvider?.IsDefined(typeof(VideoFileAttribute), inherit: true) == true ? MediaKind.Video
+        : MediaKind.Image;
+
+    private bool ReadValue(JsonElement element, Type type, string path, MediaKind kind)
     {
         var readable = Expected(type) switch
         {
@@ -223,7 +228,7 @@ internal sealed class DescriptorReader
 
         if (value is MediaPath media)
         {
-            _media.Add(new MediaReference(path, media, isAudio));
+            _media.Add(new MediaReference(path, media, kind));
         }
 
         return true;

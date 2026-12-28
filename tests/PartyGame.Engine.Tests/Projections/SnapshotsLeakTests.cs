@@ -83,6 +83,15 @@ public sealed class SnapshotsLeakTests
 
         yield return ("described rounds", Games.PlayedUpTo(phase, DescribedLobby()));
 
+        // Announced, the first round shows its first slide.
+        yield return ("slides", Games.PlayedUpTo(phase, Games.SlideLobbyWith("Zoé", "Max")));
+        if (phase == GamePhase.RoundIntro)
+        {
+            var shown = Games.PlayedUpTo(phase, Games.SlideLobbyWith("Zoé", "Max"));
+            yield return ("second slide", Games.Accepted(shown, Games.NextSlide(shown)));
+            yield return ("slides skipped", Games.SlidesSkipped(shown));
+        }
+
         yield return ("other address chosen", Games.PlayedUpTo(phase, Games.Accepted(Games.LobbyWith("Zoé"), Games.ChooseAddress(Games.OtherAddress))));
 
         if (phase is GamePhase.RoundIntro or GamePhase.Round or GamePhase.BetweenRounds)
@@ -108,6 +117,8 @@ public sealed class SnapshotsLeakTests
             // The TV screen previews a pack, the chosen one or another: the phones learn nothing of it.
             yield return ("preview of another pack", Previewed("illustre"));
             yield return ("preview of the chosen pack", Previewed(Games.PackId));
+            var slides = Games.Accepted(Games.Accepted(Games.LobbyWith("Zoé", "Max"), Games.Loaded(Games.Pack, Games.SlidePack())), new StartPreview("humour", Games.Now));
+            yield return ("preview of a slide", slides);
         }
     }
 
@@ -169,6 +180,19 @@ public sealed class SnapshotsLeakTests
                 Pack = pack with { Rounds = pack.Rounds.SetItem(0, ((FakeRoundDescriptor)pack.Rounds[0]) with { Image = Games.Monument }) },
             };
             yield return new SecretPair<GameState>("content of the round announced", announced, otherContent, Audience.Everyone);
+        }
+
+        // The slides to come of the round announced stay hidden until shown, the punchline of a joke above all.
+        if (phase == GamePhase.RoundIntro)
+        {
+            var shown = Games.PlayedUpTo(phase, Games.SlideLobbyWith("Zoé", "Max"));
+            var pack = shown.Pack!;
+            var round = pack.Rounds[0];
+            var otherNext = shown with
+            {
+                Pack = pack with { Rounds = pack.Rounds.SetItem(0, round with { Slides = round.Slides.SetItem(2, round.Slides[2] with { Text = "Une autre chute" }) }) },
+            };
+            yield return new SecretPair<GameState>("slides to come", shown, otherNext, Audience.Everyone);
         }
 
         var state = Games.InPhase(phase, "Zoé", "Max");
@@ -311,6 +335,24 @@ public sealed class SnapshotsLeakTests
                 yield return new Secret(part, Audience.Everyone);
                 yield return new Secret(Path.GetFileNameWithoutExtension(part), Audience.Everyone);
             }
+        }
+
+        // The slides: the one shown to the TV screen and the game master alone, the others to nobody, whether to come or past.
+        var shownText = state switch
+        {
+            { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } slide } current } => state.Rounds[current.Index].Slides[slide].Text,
+            { Preview: { } preview } when preview.StepIndex < preview.Pack.Rounds[preview.RoundIndex].Slides.Length =>
+                preview.Pack.Rounds[preview.RoundIndex].Slides[preview.StepIndex].Text,
+            _ => null,
+        };
+        var texts = state.Catalog.Packs.SelectMany(p => p.Descriptor?.Rounds ?? []).Concat(state.Pack?.Rounds ?? [])
+            .SelectMany(r => r.Slides)
+            .Select(s => s.Text)
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal);
+        foreach (var text in texts)
+        {
+            yield return new Secret(text, text == shownText ? Audience.Players : Audience.Everyone);
         }
 
         foreach (var player in state.Players)

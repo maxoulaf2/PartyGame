@@ -61,7 +61,7 @@ test('the game master previews a pack of each mode on the TV screen, the phones 
     await gm.getByRole('button', { name: fr.gm.preview.previous, exact: true }).click();
     await expect(display.getByText(position(1, 2, 1, 3))).toBeVisible();
     await gm.getByLabel(fr.gm.preview.roundLabel).selectOption('2');
-    await expect(display.getByText(/Manche 2\/2 · Question 1\//)).toBeVisible();
+    await expect(display.getByText(/Manche 2\/2 · Étape 1\//)).toBeVisible();
 
     // The phones learn nothing of it.
     await expect(zoe.page.getByText(fr.player.waiting)).toBeVisible();

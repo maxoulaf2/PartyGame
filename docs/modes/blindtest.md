@@ -63,7 +63,7 @@ Une manche de blind test est une activité de `rounds` dont le `type` vaut `blin
 | `excerpt` | Oui | Extrait joué sur l'écran TV (voir ci-dessous). |
 | `title` | Oui | Titre du morceau, de 1 à 100 caractères : affiché au GM, qui juge les réponses données à voix haute, puis à tous à la révélation. |
 | `artist` | Non | Artiste du morceau, de 1 à 100 caractères, affiché comme le titre. Sans artiste, le morceau ne se joue que sur le titre. |
-| `image` | Non | Visuel montré sur la TV à la révélation, comme la pochette de l'album : chemin d'une image du pack (`.jpg`, `.jpeg`, `.png` ou `.webp`). |
+| `image` | Non | Visuel montré sur la TV à la révélation, comme la pochette de l'album : chemin d'une image du pack (`.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`). |
 
 ### Extrait
 

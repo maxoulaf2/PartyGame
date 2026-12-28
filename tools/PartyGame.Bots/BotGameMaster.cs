@@ -159,6 +159,12 @@ internal sealed class BotGameMaster : IAsyncDisposable
                     .InvokeAsync("SendGameMasterRoundIntent", JsonSerializer.SerializeToElement(step, ContractJsonOptions.Default), cancellationToken)
                     .ConfigureAwait(false);
                 return true;
+            case { Phase: Phase.Slide, Round: { } announced, Slide: { } slide }:
+                // Nobody watches the slides of a game led by a bot.
+                await _connection
+                    .InvokeAsync("NextSlide", new NextSlideRequest(announced.RoundId, slide.Number, SkipRest: true), cancellationToken)
+                    .ConfigureAwait(false);
+                return true;
             case { Phase: Phase.RoundIntro, Round: { } announced }:
                 await _connection.InvokeAsync("StartRound", new StartRoundRequest(announced.RoundId), cancellationToken).ConfigureAwait(false);
                 return true;

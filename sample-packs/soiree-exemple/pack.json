@@ -50,6 +50,10 @@
     {
       "type": "buzzer",
       "title": "Le plus rapide",
+      "slides": [
+        { "image": "images/figure.png", "text": "Six côtés : c'était bien un hexagone !" },
+        { "text": "Doigts sur le buzzer…\nPrêts ?" }
+      ],
       "questions": [
         { "text": "De quel pays est ce drapeau ?", "answer": "L'Italie", "image": "images/drapeau.png" },
         { "text": "Dans quelle ville se trouve le Colisée ?", "answer": "Rome" },

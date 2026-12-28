@@ -17,7 +17,7 @@ export const fr = {
     game: {
         round: 'Manche {number}/{count}',
         // Where the preview of a pack stands, on the TV screen and the console.
-        previewPosition: 'Manche {number}/{count} · Question {step}/{steps}',
+        previewPosition: 'Manche {number}/{count} · Étape {step}/{steps}',
         roundEnded: 'Fin de la manche {number}/{count}',
         // Read by screen readers on the introduction of a round: the rule of its mode.
         ruleLabel: 'Règle',
@@ -164,6 +164,8 @@ export const fr = {
         paused: 'Pause',
         // Shown instead of what the TV screen could not render, until the next update.
         continuing: 'La partie continue…',
+        // Read by screen readers on the image or the video of a slide without text.
+        slide: 'Slide',
         // Shown next to the QR code between two rounds, for late arrivals.
         lateArrivals: 'Pas encore inscrit ? Scannez pour rejoindre',
     },
@@ -300,8 +302,9 @@ export const fr = {
                 boolean: 'true ou false',
                 array: 'une liste entre crochets [ ]',
                 object: 'un objet entre accolades { }',
-                image: 'une image .jpg, .jpeg, .png ou .webp',
+                image: 'une image .jpg, .jpeg, .png, .webp ou .gif',
                 audio: 'un fichier .mp3',
+                video: 'une vidéo .mp4 ou .webm',
             },
             // One message per PackProblemCode, with its parameters between braces. The bounds
             // of a length or a count come as one or both of min and max.
@@ -346,6 +349,8 @@ export const fr = {
                     'Le zip n’a pas pu être décompressé sur le serveur : disque plein ou écriture refusée.',
                 PackIdConflict:
                     'Un dossier et un zip, ou deux zips, s’appellent tous deux « {id} » : renommez ou retirez l’un d’eux.',
+                SlideEmpty: 'Slide vide : donnez-lui une image, une vidéo ou un texte',
+                SlideImageAndVideo: 'Slide avec une image et une vidéo : gardez l’une ou l’autre',
                 QuizCorrectChoiceMissing:
                     'Question sans bonne réponse : marquez une proposition avec "correct": true',
                 QuizCorrectChoiceDuplicated:
@@ -443,6 +448,18 @@ export const fr = {
                 'Plus aucune manche au programme : tous les écrans passent au classement final.',
         },
         // While a round is announced: the game master tells its rule, then starts it.
+        // The slides shown full screen on the TV screen before the round is announced.
+        slide: {
+            position: 'Slide {number}/{count} avant la manche',
+            next: 'Slide suivante',
+            // On the last slide: the next step is the announcement of the round.
+            announce: 'Annoncer la manche',
+            skip: 'Passer les slides',
+            hint: 'La TV affiche la slide en plein écran, les téléphones attendent.',
+            // Read by screen readers on the thumbnail.
+            image: 'Image de la slide',
+            video: 'Vidéo de la slide',
+        },
         startRound: {
             action: 'Commencer la manche',
             hint: 'Prenez le temps d’expliquer la règle : la manche démarre sur tous les écrans dès que vous la commencez.',

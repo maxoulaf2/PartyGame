@@ -57,7 +57,7 @@ Une manche de quiz est une activité de `rounds` dont le `type` vaut `quiz`. Le 
 | Propriété | Obligatoire | Description |
 |---|---|---|
 | `text` | Oui | Texte de la question, de 1 à 200 caractères. |
-| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png` ou `.webp`. La casse doit être exactement celle du fichier. |
+| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
 | `answerSeconds` | Non | Durée de réponse de cette question, de 5 à 120 s. Remplace celle de la manche. |
 | `choices` | Oui | Propositions, de 2 à 4. |
 

@@ -33,15 +33,17 @@ public sealed class Snapshots(GameModes modes)
             PackTitleOf(state),
             RoundInfoOf(state),
             RoundInProgress(state) is var (mode, round) ? mode.ProjectForDisplay(round.State!, state) : null,
+            SlideOf(state),
             RankingOf(state),
             state.JoinCodeShown,
-            PreviewOf(state) is var (previewMode, preview, step, shown)
+            PreviewOf(state) is var (previewMode, preview, step, shown, slide)
                 ? new DisplayPreview(
                     preview.Round,
                     step,
 
                     // Without any player, and with the media files of the preview: the round is projected as during a game.
-                    previewMode.ProjectForDisplay(shown.Round, state with { Players = [], Media = preview.Media }))
+                    shown is null ? null : previewMode.ProjectForDisplay(shown.Round, state with { Players = [], Media = preview.Media }),
+                    slide)
                 : null,
             FinishedAtOf(state),
             PausedAtOf(state),
@@ -69,13 +71,14 @@ public sealed class Snapshots(GameModes modes)
             PackTitleOf(state),
             RoundInfoOf(state),
             RoundInProgress(state) is var (mode, round) ? mode.ProjectForGameMaster(round.State!, state) : null,
+            SlideOf(state),
             RankingOf(state),
             NextRoundTitleOf(state),
             state.CurrentRound?.IsSkipped ?? false,
             SavedGameOf(state),
             state.JoinCodeShown,
-            PreviewOf(state) is var (_, preview, step, shown)
-                ? new GameMasterPreview(preview.PackId, preview.Round, step, shown.HasExcerpt)
+            PreviewOf(state) is var (_, preview, step, shown, _)
+                ? new GameMasterPreview(preview.PackId, preview.Round, step, shown?.HasExcerpt ?? false)
                 : null,
             PausedAtOf(state),
             ScheduleOf(state),
@@ -158,7 +161,7 @@ public sealed class Snapshots(GameModes modes)
     private static Phase PhaseOf(GameState state) => state.Phase switch
     {
         GamePhase.Lobby => Phase.Lobby,
-        GamePhase.RoundIntro => Phase.RoundIntro,
+        GamePhase.RoundIntro => state.CurrentRound?.SlideIndex is null ? Phase.RoundIntro : Phase.Slide,
         GamePhase.Round => Phase.Round,
         GamePhase.BetweenRounds => Phase.BetweenRounds,
         GamePhase.Finished => Phase.Finished,
@@ -288,9 +291,10 @@ public sealed class Snapshots(GameModes modes)
         state is { Phase: GamePhase.BetweenRounds, Schedule.Upcoming: [var next, ..] } ? state.Rounds[next].Title : null;
 
     /// <summary>
-    /// The step of the pack previewed, built by the game mode of its round. Never part of the projection of a player.
+    /// The step of the pack previewed: a slide of its round, which come first, or a step built by the game mode of the round.
+    /// Never part of the projection of a player.
     /// </summary>
-    private (IGameMode Mode, PackPreview Preview, RoundStep Step, RoundPreview Shown)? PreviewOf(GameState state)
+    private (IGameMode Mode, PackPreview Preview, RoundStep Step, RoundPreview? Shown, SlideView? Slide)? PreviewOf(GameState state)
     {
         if (state.Preview is not { } preview)
         {
@@ -299,11 +303,30 @@ public sealed class Snapshots(GameModes modes)
 
         var descriptor = preview.Pack.Rounds[preview.RoundIndex];
         var mode = modes.For(descriptor);
-        return (
-            mode,
-            preview,
-            new RoundStep(preview.StepIndex + 1, mode.CountPreviewSteps(descriptor)),
-            mode.Preview(descriptor, preview.StepIndex, preview.ExcerptStartsAt));
+        var slides = descriptor.Slides;
+        var step = new RoundStep(preview.StepIndex + 1, slides.Length + mode.CountPreviewSteps(descriptor));
+        return preview.StepIndex < slides.Length
+            ? (mode, preview, step, null, SlideViewOf(slides, preview.StepIndex, preview.Media))
+            : (mode, preview, step, mode.Preview(descriptor, preview.StepIndex - slides.Length, preview.ExcerptStartsAt), null);
+    }
+
+    /// <summary>
+    /// The slide shown before the round announced, if any: public, so the TV screen and the console see the same.
+    /// </summary>
+    private static SlideView? SlideOf(GameState state) =>
+        state is { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } index } round }
+            ? SlideViewOf(state.Rounds[round.Index].Slides, index, state.Media)
+            : null;
+
+    private static SlideView SlideViewOf(ImmutableArray<Slide> slides, int index, PackMedia media)
+    {
+        var slide = slides[index];
+        return new SlideView(
+            index + 1,
+            slides.Length,
+            slide.Image is { } image ? media.UrlOf(image) : null,
+            slide.Video is { } video ? media.UrlOf(video) : null,
+            slide.Text);
     }
 
     /// <summary>

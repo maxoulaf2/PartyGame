@@ -61,6 +61,42 @@
                 "minLength": 1,
                 "maxLength": 300
               },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "description": "Image facultative, animée ou non, affichée en plein écran : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "video": {
+                      "description": "Vidéo facultative, affichée en plein écran, jouée une fois avec son son puis figée sur sa dernière image : chemin d'un fichier .mp4 (H.264 et AAC conseillés, 1080p au plus) ou .webm du pack.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "text": {
+                      "description": "Texte facultatif, de 1 à 200 caractères, retours à la ligne permis : affiché en grand seul, ou en bandeau sur l'image ou la vidéo.",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
               "answerSeconds": {
                 "description": "Durée de réponse par défaut des questions, en secondes, de 5 à 120. 20 si absente.",
                 "type": "integer",
@@ -97,7 +133,7 @@
                       "maxLength": 200
                     },
                     "image": {
-                      "description": "Image facultative, affichée sur l'écran TV seulement : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "description": "Image facultative, affichée sur l'écran TV seulement : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
                       "type": [
                         "string",
                         "null"
@@ -177,6 +213,16 @@
                 "minLength": 1,
                 "maxLength": 300
               },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
               "points": {
                 "description": "Points d'une bonne réponse, de 0 à 10 000. 1 000 si absent.",
                 "type": "integer",
@@ -203,7 +249,7 @@
                       "maxLength": 100
                     },
                     "image": {
-                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
                       "type": [
                         "string",
                         "null"
@@ -247,6 +293,16 @@
                 ],
                 "minLength": 1,
                 "maxLength": 300
+              },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
+                },
+                "minItems": 0,
+                "maxItems": 20
               },
               "titlePoints": {
                 "description": "Points de qui trouve le titre d'un morceau, de 0 à 10 000. 500 si absent.",
@@ -310,7 +366,7 @@
                       "maxLength": 100
                     },
                     "image": {
-                      "description": "Visuel facultatif, comme la pochette de l'album, affiché sur l'écran TV à la révélation : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "description": "Visuel facultatif, comme la pochette de l'album, affiché sur l'écran TV à la révélation : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
                       "type": [
                         "string",
                         "null"
@@ -355,6 +411,16 @@
                 "minLength": 1,
                 "maxLength": 300
               },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
               "answerSeconds": {
                 "description": "Durée de réponse par défaut des questions, en secondes, de 5 à 120. 30 si absente.",
                 "type": "integer",
@@ -393,7 +459,7 @@
                       "maxLength": 200
                     },
                     "image": {
-                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
                       "type": [
                         "string",
                         "null"
@@ -469,6 +535,16 @@
                 "minLength": 1,
                 "maxLength": 300
               },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
               "points": {
                 "description": "Points de toute réponse trouvée, quel que soit son rang, de 0 à 10 000. 200 si absent.",
                 "type": "integer",
@@ -510,7 +586,7 @@
                       "maxItems": 10
                     },
                     "image": {
-                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.",
+                      "description": "Image facultative, affichée sur l'écran TV avec la question : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
                       "type": [
                         "string",
                         "null"

@@ -74,6 +74,18 @@ public enum RejectionReason
     /// <summary>A round is started while none is announced.</summary>
     NoRoundAnnounced,
 
+    /// <summary>A round is started while a slide is shown before it: the game master moves on from the slides first.</summary>
+    SlidesInProgress,
+
+    /// <summary>The game master moves on from a slide while none is shown.</summary>
+    NoSlideShown,
+
+    /// <summary>
+    /// The game master moves on from another slide than the one shown: the request is obsolete, for instance sent twice or by
+    /// a second game master console.
+    /// </summary>
+    SlideMismatch,
+
     /// <summary>The game mode of the round in progress plays no such intent.</summary>
     IntentUnsupported,
 
