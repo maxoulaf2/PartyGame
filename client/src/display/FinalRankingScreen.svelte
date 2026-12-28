@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import ConnectionIcon from '../shared/components/ConnectionIcon.svelte';
     import type { ServerClock } from '../shared/connection/clockSync.svelte';
     import type { RankedPlayer } from '../shared/contracts';
@@ -45,12 +45,12 @@
     const layout = $derived(playerListLayout(ranking.length));
 </script>
 
-<!-- Beyond 12 players, the stickers slim down so that 20 long nicknames still fit. -->
+<!-- Beyond 12 players, the cards slim down so that 20 long nicknames still fit. -->
 <main style:--nickname-size={layout.fontSize} class:dense={ranking.length > 12}>
-    <Confetti tv />
+    <Glitter tv />
     <header>
         <p class="progress">{fr.game.finished}</p>
-        <h1>{fr.game.finalRanking}</h1>
+        <h1 class="gold-title">{fr.game.finalRanking}</h1>
     </header>
     {#if final.steps.length > 0}
         <!-- In the order of the ranking for screen readers, laid out as a podium. -->
@@ -122,7 +122,6 @@
         height: 100vh;
         padding: 5vh 5vw;
         overflow: hidden;
-        color: var(--color-ink);
     }
 
     header {
@@ -141,20 +140,15 @@
     .progress {
         padding: calc(4 * var(--u)) calc(14 * var(--u));
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: calc(16 * var(--u));
         font-weight: 700;
     }
 
     h1 {
-        color: var(--color-surface);
         font-size: calc(42 * var(--u));
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.02em;
-        -webkit-text-stroke: calc(1.5 * var(--u)) var(--color-ink);
-        text-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        line-height: 1.05;
     }
 
     ol,
@@ -212,10 +206,10 @@
         align-items: center;
         gap: 0.4em;
         padding: 0.1em 0.5em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(12 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
     }
 
     .step .nickname {
@@ -229,10 +223,11 @@
         align-items: center;
         justify-content: center;
         min-width: calc(200 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-bottom: none;
         border-radius: calc(18 * var(--u)) calc(18 * var(--u)) 0 0;
-        background: var(--color-accent);
+        background: var(--gold);
+        color: var(--color-ink);
         line-height: 1.05;
         text-align: center;
     }
@@ -244,17 +239,18 @@
 
     .block[data-rank='2'] {
         height: calc(92 * var(--u));
-        background: var(--color-blue);
+        background: var(--color-silver);
     }
 
     .block[data-rank='3'] {
         height: calc(66 * var(--u));
-        background: var(--color-pink);
+        background: var(--color-bronze);
     }
 
     .block .rank {
         font-size: calc(40 * var(--u));
-        letter-spacing: -0.03em;
+        font-family: var(--font-family-title);
+        font-weight: 400;
     }
 
     .block .score {
@@ -285,14 +281,14 @@
         gap: 0.5em;
         min-width: 0;
         padding: 0.1em 0.6em;
-        border: calc(2.5 * var(--u)) solid var(--color-ink);
+        border: calc(2.5 * var(--u)) solid var(--color-line);
         border-radius: calc(12 * var(--u));
         background: var(--color-surface);
     }
 
     .rest .rank {
         flex: 0 0 2.6em;
-        color: var(--color-bg);
+        color: var(--color-accent);
     }
 
     .rest .nickname {
@@ -314,7 +310,7 @@
     }
 
     .dense {
-        --sticker-line: calc(2 * var(--u));
+        --card-line: calc(2 * var(--u));
         gap: 1.5vh;
     }
 

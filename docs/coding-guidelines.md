@@ -144,7 +144,8 @@ catch (Exception ex)
   - variables et fonctions en camelCase.
 - Styles :
   - CSS scopé dans les composants ;
-  - thème en variables CSS dans `shared/theme.css`, surchargées par `shared/pop.css` (habillage « pop party ») pour les pages joueur et TV ;
+  - thème en variables CSS dans `shared/theme.css`, surchargées par `shared/gala.css` (habillage « gala du nouvel an ») pour les pages joueur et TV ;
+  - titres dorés par la classe globale `gold-title` de `gala.css`, neige par `WinterBackdrop.svelte`, paillettes par `Glitter.svelte` ; toute animation continue se limite à `transform` et `opacity` (le Raspberry Pi doit suivre) et s'arrête avec `prefers-reduced-motion` ;
   - aucun framework CSS ;
   - polices auto-hébergées dans `client/src/assets/fonts/`.
 - Interface joueur :

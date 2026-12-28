@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import type { PlayerStanding, RoundInfo } from '../shared/contracts';
     import { countText } from '../shared/i18n/countText';
     import { roundText } from '../shared/i18n/fill';
@@ -18,15 +18,8 @@
 </script>
 
 <main>
-    <Confetti
-        colors={[
-            'var(--color-accent)',
-            'var(--color-surface)',
-            'var(--color-pink)',
-            'var(--color-green)',
-        ]}
-    />
-    <h1>{roundText(fr.game.roundEnded, round)}</h1>
+    <Glitter />
+    <h1 class="gold-title">{roundText(fr.game.roundEnded, round)}</h1>
     <StandingBadge {standing} />
     <p class="score">{countText(fr.game.points, score)}</p>
     <p class="status">{fr.player.betweenRounds}</p>
@@ -45,8 +38,6 @@
         min-height: 100dvh;
         padding: 40px 24px;
         overflow: hidden;
-        background: var(--color-blue);
-        color: var(--color-ink);
         text-align: center;
     }
 
@@ -56,19 +47,15 @@
     }
 
     h1 {
-        color: var(--color-surface);
-        font-size: 32px;
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -0.02em;
-        -webkit-text-stroke: 1.5px var(--color-ink);
+        font-size: min(34px, 10vw);
+        line-height: 1.1;
     }
 
     .score {
         padding: 10px 20px;
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: 22px;
         font-weight: 800;
     }

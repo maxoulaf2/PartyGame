@@ -1,0 +1,163 @@
+/* The new year's gala theme of the pages seen by the room, the phones and the TV screen: a midnight
+   ground under a light snow, gold lettering that shimmers, dark cards lined with gold. The game
+   master console keeps the plain theme. Loaded after theme.css, whose tokens it overrides. */
+
+/* Self-hosted, as nothing may be fetched from outside the local network: one variable file covers
+   every weight. */
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../assets/fonts/bricolage-grotesque-latin-wght.woff2') format('woff2');
+}
+
+/* The titles only: an art deco face, in a single weight. */
+@font-face {
+    font-family: Limelight;
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../assets/fonts/limelight-latin.woff2') format('woff2');
+}
+
+:root {
+    --color-bg: #0a0f26;
+    --color-surface: #141b3c;
+    --color-text: #fbf3df;
+    --color-text-muted: #d3cbb8;
+    --color-accent: #f3c653;
+    --color-ink: #0b0d1c;
+    --color-on-surface: var(--color-text);
+    --color-on-surface-muted: var(--color-text-muted);
+    --color-backdrop: rgb(4 6 18 / 70%);
+
+    /* Both ends of the gold gradients, whose middle is the accent. */
+    --color-gold-light: #ffeeb8;
+    --color-gold-deep: #dda63c;
+    --gold: linear-gradient(
+        170deg,
+        var(--color-gold-light),
+        var(--color-accent) 45%,
+        var(--color-gold-deep)
+    );
+
+    /* The metals of the badges and of the names of the lobby, all light enough for ink. */
+    --color-champagne: #f6ead0;
+    --color-silver: #cfd8ea;
+    --color-bronze: #e6a97c;
+    --color-rose: #f2b8b0;
+    /* What happened, on ink: a problem, a success. */
+    --color-pink: #ff7f8e;
+    --color-green: #3ccf8e;
+    /* The verdict that floods a phone, dark enough for gold and text. */
+    --color-correct-flood: #0b4630;
+    --color-wrong-flood: #5e1628;
+    /* What stays behind: the pills, the wrong choices of a reveal, the empty part of a countdown. */
+    --color-night: #232c56;
+
+    /* The gold outline of every card, thicker on the TV screen. */
+    --color-line: #c99a45;
+    --card-line: 2px;
+    /* A card lifted off the ground in a faint golden light, then lying on it. */
+    --shadow-raised: 0 8px 22px rgb(0 0 0 / 45%), 0 0 18px rgb(243 198 83 / 20%);
+    --shadow-flat: 0 2px 6px rgb(0 0 0 / 45%);
+
+    --font-family:
+        'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+        Arial, sans-serif;
+    --font-family-title: Limelight, 'Bricolage Grotesque', system-ui, sans-serif;
+    --radius: 1rem;
+}
+
+/* A title in gold letters, crossed by a glint from time to time, with two stars twinkling at its
+   corners. The gold shows through the letters: a component that sets a color on it hides it. */
+.gold-title {
+    position: relative;
+    /* The letters show only where the background is: room for the accents and the descenders. */
+    padding-block: 0.12em;
+    background:
+        linear-gradient(110deg, transparent 44%, var(--color-white) 50%, transparent 56%) 120% 0 /
+            300% 100% no-repeat,
+        linear-gradient(
+            175deg,
+            var(--color-gold-light) 15%,
+            var(--color-accent) 50%,
+            var(--color-gold-deep) 85%
+        );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-family-title);
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.gold-title::before,
+.gold-title::after {
+    position: absolute;
+    width: 0.34em;
+    height: 0.34em;
+    background: var(--color-gold-light);
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    content: '';
+    pointer-events: none;
+}
+
+.gold-title::before {
+    top: 0.02em;
+    left: -0.3em;
+}
+
+.gold-title::after {
+    right: -0.28em;
+    bottom: 0.05em;
+    scale: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .gold-title {
+        animation: gold-glint 7s ease-in-out 0.6s infinite;
+    }
+
+    .gold-title::before {
+        animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    .gold-title::after {
+        animation: twinkle 3.6s ease-in-out -1.3s infinite;
+    }
+
+    /* The glint repaints the letters at every frame, which the Pi of the kiosk has better not do
+       all evening: once, as the title appears. The stars cost it nothing. */
+    :root.kiosk .gold-title {
+        animation-iteration-count: 1;
+    }
+}
+
+@keyframes gold-glint {
+    0% {
+        background-position:
+            120% 0,
+            0 0;
+    }
+    28%,
+    100% {
+        background-position:
+            -20% 0,
+            0 0;
+    }
+}
+
+/* Shared with the glitter: transform and opacity only, left to the compositor. */
+@keyframes twinkle {
+    0%,
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+    50% {
+        opacity: 0.15;
+        transform: scale(0.4) rotate(45deg);
+    }
+}

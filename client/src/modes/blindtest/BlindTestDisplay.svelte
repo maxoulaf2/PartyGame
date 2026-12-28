@@ -44,14 +44,14 @@
                     onerror={() => imageFailed(src)}
                 />
             {/if}
-            <h1 class="title">{view.title}</h1>
+            <h1 class="title gold-title">{view.title}</h1>
             {#if view.artist !== null}
                 <p class="artist">
                     {fill(fr.modes.blindtest.display.artist, { artist: view.artist })}
                 </p>
             {/if}
         {:else}
-            <h1>
+            <h1 class="gold-title">
                 {fill(fr.modes.blindtest.track, {
                     number: view.trackNumber,
                     count: view.trackCount,
@@ -108,13 +108,11 @@
         margin: 0;
     }
 
-    /* Yellow on the violet ground falls short of 7:1 from the back of the room: on an ink pill. */
     .round,
-    .title,
     .listen {
         padding: 0.1em 0.5em;
         border-radius: 999px;
-        background: var(--color-ink);
+        background: var(--color-night);
     }
 
     .round {
@@ -135,19 +133,20 @@
 
     h1 {
         font-size: 6rem;
-        font-weight: 800;
+        line-height: 1.1;
     }
 
     .title {
         font-size: 5rem;
-        color: var(--color-accent);
         overflow-wrap: anywhere;
     }
 
     /* The title, the moment it is revealed. */
     @media (prefers-reduced-motion: no-preference) {
         .title {
-            animation: reveal-highlight 0.6s ease-out;
+            animation:
+                reveal-highlight 0.6s ease-out,
+                gold-glint 7s ease-in-out 0.6s infinite;
         }
     }
 
@@ -191,10 +190,10 @@
     /* Who answers, readable from the back of the room. */
     .winner {
         padding: 2vh 2vw;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
-        background: var(--color-accent);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 5rem;
         font-weight: 800;

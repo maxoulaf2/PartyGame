@@ -107,11 +107,10 @@
         margin: 0;
     }
 
-    /* Yellow on the violet ground falls short of 7:1 from the back of the room: on an ink pill. */
     .round {
         padding: 0.1em 0.5em;
         border-radius: 999px;
-        background: var(--color-ink);
+        background: var(--color-night);
         color: var(--color-accent);
         overflow-wrap: anywhere;
     }
@@ -168,7 +167,7 @@
         gap: 1.5vw;
         min-height: 0;
         padding: 0 1.5vw;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(20 * var(--u));
         background: var(--color-night);
         color: var(--color-text-muted);
@@ -191,9 +190,9 @@
     }
 
     .found {
-        background: var(--color-surface);
-        box-shadow: 0 calc(6 * var(--u)) 0 var(--color-ink);
-        color: var(--color-on-surface);
+        background: var(--color-champagne);
+        box-shadow: var(--shadow-raised);
+        color: var(--color-ink);
     }
 
     .revealed {
@@ -210,7 +209,7 @@
     .points {
         padding: 0.05em 0.4em;
         border-radius: 999px;
-        background: var(--color-ink);
+        background: var(--color-night);
         color: var(--color-accent);
     }
 
@@ -224,10 +223,10 @@
     /* Who answers, readable from the back of the room. */
     .winner {
         padding: 1.5vh 2vw;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
-        background: var(--color-accent);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 3.5rem;
         font-weight: 800;

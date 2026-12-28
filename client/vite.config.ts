@@ -48,6 +48,6 @@ export default defineConfig({
         environment: './vite/svelteClientEnvironment.ts',
         server: { deps: { inline: ['svelte'] } },
         // The contrast test reads the theme: CSS is emptied otherwise, even imported with ?raw.
-        css: { include: [/\/shared\/(theme|pop)\.css/] },
+        css: { include: [/\/shared\/(theme|gala)\.css/] },
     },
 });

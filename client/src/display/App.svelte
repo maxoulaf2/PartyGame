@@ -4,6 +4,7 @@
     import ConnectionIndicator from '../shared/components/ConnectionIndicator.svelte';
     import ViewBoundary from '../shared/components/ViewBoundary.svelte';
     import WaitingScreen from '../shared/components/WaitingScreen.svelte';
+    import WinterBackdrop from '../shared/components/WinterBackdrop.svelte';
     import type { DisplayRoundView, DisplaySnapshot } from '../shared/contracts';
     import { watchBuild } from '../shared/connection/buildCheck';
     import { ClockSync } from '../shared/connection/clockSync.svelte';
@@ -129,6 +130,8 @@
         };
     });
 </script>
+
+<WinterBackdrop tv />
 
 <!-- Never an empty screen: what fails to render gives way to the waiting screen until the next
      snapshot, the view of a round as the rest of the page. -->
@@ -261,10 +264,10 @@
         z-index: 1;
         margin: 0;
         padding: var(--space-s) var(--space-m);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
-        background: var(--color-accent);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 2.5rem;
         font-weight: 800;
@@ -283,10 +286,10 @@
     .paused p {
         margin: 0;
         padding: var(--space-m) var(--space-l);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
-        background: var(--color-accent);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 8rem;
         font-weight: 800;
@@ -314,10 +317,10 @@
         z-index: 2;
         width: 34vw;
         padding: var(--space-s) var(--space-m);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
-        background: var(--color-accent);
-        box-shadow: 0 calc(6 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font: inherit;
         font-size: 3rem;

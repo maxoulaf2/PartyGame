@@ -3,6 +3,7 @@
     import ConnectionIndicator from '../shared/components/ConnectionIndicator.svelte';
     import ViewBoundary from '../shared/components/ViewBoundary.svelte';
     import WaitingScreen from '../shared/components/WaitingScreen.svelte';
+    import WinterBackdrop from '../shared/components/WinterBackdrop.svelte';
     import type { PlayerRoundIntent, PlayerSnapshot } from '../shared/contracts';
     import {
         localCodeStorage,
@@ -67,6 +68,8 @@
         };
     });
 </script>
+
+<WinterBackdrop />
 
 <!-- What fails to render gives way to the waiting screen, with nothing to tap, until the next
      snapshot: the view of a round as the rest of the page. -->

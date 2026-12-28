@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import Logo from '../shared/components/Logo.svelte';
     import QrCode from '../shared/components/QrCode.svelte';
     import type { DisplaySnapshot } from '../shared/contracts';
@@ -28,9 +28,9 @@
     );
 </script>
 
-<!-- Beyond 12 players, the stickers slim down so that 20 long nicknames still fit. -->
+<!-- Beyond 12 players, the cards slim down so that 20 long nicknames still fit. -->
 <main class:dense={snapshot.players.length > 12}>
-    <Confetti tv />
+    <Glitter tv />
     <section class="join">
         {#if joinUrl}
             <p class="invite">{fr.display.scanToJoin}</p>
@@ -77,19 +77,18 @@
         align-items: center;
         gap: calc(12 * var(--u));
         padding: calc(22 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
         text-align: center;
-        transform: rotate(-2deg);
     }
 
     .qr {
         width: calc(220 * var(--u));
         overflow: hidden;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(14 * var(--u));
     }
 
@@ -121,9 +120,9 @@
 
     .url {
         padding: calc(2 * var(--u)) calc(10 * var(--u));
-        border: calc(2 * var(--u)) solid var(--color-ink);
+        border: calc(2 * var(--u)) solid var(--color-line);
         border-radius: calc(10 * var(--u));
-        background: var(--color-accent);
+        background: var(--gold);
         color: var(--color-ink);
         font-size: calc(18 * var(--u));
         font-weight: 800;
@@ -141,21 +140,20 @@
         font-size: calc(44 * var(--u));
         font-weight: 800;
         line-height: 1.1;
-        -webkit-text-stroke: calc(1.5 * var(--u)) var(--color-ink);
     }
 
     .status {
         align-self: flex-start;
         padding: calc(5 * var(--u)) calc(14 * var(--u));
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: calc(16 * var(--u));
         font-weight: 700;
     }
 
     .dense {
-        --sticker-line: calc(2 * var(--u));
+        --card-line: calc(2 * var(--u));
         --player-gap: 0.6vh 1.5vw;
     }
 

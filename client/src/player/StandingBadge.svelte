@@ -35,18 +35,18 @@
         gap: 4px;
         margin: 0;
         padding: 28px 40px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 28px;
         background: var(--color-surface);
-        box-shadow: 0 8px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
     }
 
     .rank {
         font-size: 110px;
-        font-weight: 800;
+        font-family: var(--font-family-title);
+        font-weight: 400;
         line-height: 1;
-        letter-spacing: -0.05em;
     }
 
     sup {
@@ -66,11 +66,12 @@
         height: 230px;
         padding: 0;
         border-radius: 50%;
-        background: var(--color-accent);
+        background: var(--gold);
         box-shadow:
-            0 10px 0 var(--color-ink),
-            inset 0 0 0 14px var(--color-orange),
-            inset 0 0 0 17px var(--color-ink);
+            var(--shadow-raised),
+            inset 0 0 0 12px var(--color-gold-deep),
+            inset 0 0 0 14px var(--color-gold-light);
+        color: var(--color-ink);
     }
 
     .medal .rank {

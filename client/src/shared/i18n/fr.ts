@@ -3,7 +3,7 @@
 export const fr = {
     app: {
         name: 'PartyGame',
-        // The name as the logo shows it, on two stickers: read as the name above.
+        // The name as the logo shows it, on two lines on a phone: read as the name above.
         logo: {
             first: 'Party',
             second: 'Game',

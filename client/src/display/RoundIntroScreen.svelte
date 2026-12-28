@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../shared/components/Confetti.svelte';
+    import Glitter from '../shared/components/Glitter.svelte';
     import type { RoundInfo } from '../shared/contracts';
     import { roundText } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
@@ -17,9 +17,9 @@
 </script>
 
 <main>
-    <Confetti tv />
+    <Glitter tv />
     <p class="progress">{roundText(fr.game.round, round)}</p>
-    <h1>{round.title}</h1>
+    <h1 class="gold-title">{round.title}</h1>
     {#if mode}
         <p class="mode">{mode.name}</p>
         <p class="rule" aria-label={fr.game.ruleLabel}>{mode.rule}</p>
@@ -57,39 +57,34 @@
     .progress {
         padding: 0.15em 0.8em;
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: 4vh;
         font-weight: 700;
     }
 
     h1 {
         font-size: 9vh;
-        font-weight: 800;
         line-height: 1.1;
-        letter-spacing: -0.02em;
-        -webkit-text-stroke: calc(2 * var(--u)) var(--color-ink);
-        text-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
     }
 
     .mode {
         padding: 0.2em 0.9em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 999px;
-        background: var(--color-accent);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 4.5vh;
         font-weight: 800;
-        transform: rotate(-2deg);
     }
 
     .rule {
         padding: 0.5em 1em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
         font-size: 4vh;
         font-weight: 700;
