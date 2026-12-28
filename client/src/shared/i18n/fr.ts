@@ -3,7 +3,7 @@
 export const fr = {
     app: {
         name: 'PartyGame',
-        // The name as the logo shows it, on two stickers: read as the name above.
+        // The name as the logo shows it, on two lines on a phone: read as the name above.
         logo: {
             first: 'Party',
             second: 'Game',
@@ -281,6 +281,10 @@ export const fr = {
             showProblems: 'Voir les problèmes',
             // Where a problem is: the file of the pack, then the JSON path within it, as written.
             location: '{file}, {path}',
+            // Above the list of the packs when global.json, at the root of the pack directory, is invalid.
+            globalInvalid: 'Réglages globaux (global.json) invalides',
+            globalInvalidHint:
+                'La partie utilise le titre et les sons embarqués. Corrigez le fichier, puis actualisez.',
             reload: 'Actualiser les packs',
             reloading: 'Actualisation…',
             reloadHint: 'Après avoir modifié un pack sur le disque, actualisez pour le revérifier.',

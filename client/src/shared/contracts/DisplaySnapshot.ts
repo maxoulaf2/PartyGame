@@ -27,4 +27,5 @@ export interface DisplaySnapshot {
     readonly finishedAt: number | null;
     readonly pausedAt: number | null;
     readonly sounds: DisplaySounds;
+    readonly gameTitle: string | null;
 }

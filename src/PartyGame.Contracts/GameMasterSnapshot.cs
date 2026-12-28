@@ -69,6 +69,7 @@ namespace PartyGame.Contracts;
 /// Whether the TV screen plays the music of the lobby and the jingles, as the game master set it. The excerpts of a blind
 /// test play either way.
 /// </param>
+/// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
 public sealed record GameMasterSnapshot(
     GameId GameId,
     long Version,
@@ -90,4 +91,5 @@ public sealed record GameMasterSnapshot(
     GameMasterPreview? Preview,
     long? PausedAt,
     ImmutableArray<GameMasterScheduledRound> Schedule,
-    bool AmbientSound);
+    bool AmbientSound,
+    string? GameTitle);

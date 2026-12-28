@@ -85,6 +85,7 @@ function displaySnapshot(version: number, view: Partial<DisplaySnapshot> = {}): 
         preview: null,
         finishedAt: null,
         pausedAt: null,
+        gameTitle: null,
         sounds: {
             enabled: true,
             lobby: null,
@@ -130,6 +131,7 @@ function playerSnapshot(version: number, view: Partial<QuizPlayerView> = {}): Pl
         standing: null,
         finishedAt: null,
         pausedAt: null,
+        gameTitle: null,
     };
 }
 
@@ -181,6 +183,7 @@ function gameMasterSnapshot(
         pausedAt: null,
         schedule: [],
         ambientSound: true,
+        gameTitle: null,
     };
 }
 

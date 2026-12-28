@@ -127,6 +127,13 @@ public sealed record GameState(
     public bool AmbientSound { get; init; } = true;
 
     /// <summary>
+    /// The media files of <see cref="PackCatalog.Global"/>, relative to the pack directory, by their identifier: drawn with
+    /// each catalog, so that the TV screen plays them from the lobby on, before any pack is chosen. Apart from
+    /// <see cref="Media"/>, whose paths are relative to the folder of the pack.
+    /// </summary>
+    public PackMedia GlobalMedia { get; init; } = PackMedia.Empty;
+
+    /// <summary>
     /// The programme of the rounds, around <see cref="CurrentRound"/>; <see cref="RoundSchedule.Empty"/> in the lobby. Only
     /// the game master sees it. Absent from a game saved before it existed: the loader then follows the order of the pack.
     /// </summary>

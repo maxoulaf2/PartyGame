@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Réglages globaux de PartyGame : le fichier facultatif global.json à la racine du dossier des packs, commun à tous les packs.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Chemin du schéma JSON, pour l'autocomplétion dans l'éditeur. Ignoré par le serveur.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "formatVersion": {
+      "description": "Version du format du fichier. Seule la version 1 est prise en charge.",
+      "type": "integer",
+      "const": 1
+    },
+    "title": {
+      "description": "Titre affiché à la place de « PartyGame » sur l'écran TV, les téléphones et la console du game master.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "sounds": {
+      "description": "Sons facultatifs, à la place des sons embarqués, sauf si le pack joué définit les siens : chemins relatifs au dossier des packs.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "lobby": {
+          "description": "Musique d'attente du lobby, jouée en boucle : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reveal": {
+          "description": "Jingle de la révélation de chaque réponse : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "podium": {
+          "description": "Jingle du podium final : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finalCountdown": {
+          "description": "Décompte des 3 dernières secondes d'une question, qui doit durer 3 s : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeUp": {
+          "description": "Son de la fin du compte à rebours, quand les réponses se verrouillent : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allAnswered": {
+          "description": "Son du verrouillage des réponses quand tous les joueurs ont répondu : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "buzz": {
+          "description": "Son d'un joueur qui remporte le buzzer : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "correct": {
+          "description": "Son d'une bonne réponse jugée par le game master : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wrong": {
+          "description": "Son d'une mauvaise réponse jugée par le game master : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "playerJoined": {
+          "description": "Son de l'arrivée d'un joueur dans le lobby : chemin d'un fichier .mp3 du pack.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion"
+  ],
+  "additionalProperties": false
+}

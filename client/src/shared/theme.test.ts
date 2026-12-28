@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import popSource from './pop.css?raw';
+import galaSource from './gala.css?raw';
 import themeSource from './theme.css?raw';
 
 /** The custom properties of the `:root` rules of the sources, a later one overriding an earlier one. */
@@ -53,52 +53,48 @@ function contrast(a: string, b: string): number {
 type Pair = [text: string, background: string, where: string];
 
 const plain = tokens(themeSource);
-const pop = tokens(themeSource, popSource);
+const gala = tokens(themeSource, galaSource);
 
-// Every couple the components use. A new one goes here: outlined texts (text-stroke in ink) are
-// read against their outline and stay out.
+// Every couple the components use. A new one goes here. A gold gradient reads at its worst at one of
+// its ends: the deep one under ink, and as the letters of a title.
 const tv: Pair[] = [
     ['color-text', 'color-bg', 'questions and answers on the ground'],
     ['color-text-muted', 'color-bg', 'progress, hints, players yet to answer'],
-    ['color-accent', 'color-ink', 'round titles, countdowns, answers on their ink pill'],
-    ['color-ink', 'color-accent', 'banners, who has the hand, correct answers, first rank'],
-    ['color-on-surface', 'color-surface', 'cream stickers'],
-    [
-        'color-on-surface-muted',
-        'color-surface',
-        'authors, counts, rank moves, disconnected players',
-    ],
-    ['color-surface', 'color-ink', 'progress and answered count'],
-    ['color-bg', 'color-surface', 'ranks off the podium'],
-    ['color-ink', 'color-sand', 'ranks off the podium of the ranking'],
-    ['color-ink', 'color-blue', 'second rank, lobby stickers'],
-    ['color-ink', 'color-pink', 'third rank, lobby stickers'],
-    ['color-ink', 'color-green', 'lobby stickers'],
-    ['color-ink', 'color-orange', 'lobby stickers'],
-    ['color-ink', 'color-lilac', 'lobby stickers'],
-    ['color-ink', 'color-rose', 'lobby stickers'],
+    ['color-gold-deep', 'color-bg', 'gold titles'],
+    ['color-accent', 'color-night', 'round titles, countdowns, answers on their pill'],
+    ['color-ink', 'color-gold-deep', 'banners, who has the hand, correct answers, first rank'],
+    ['color-on-surface', 'color-surface', 'cards'],
+    ['color-on-surface-muted', 'color-surface', 'authors, rank moves, disconnected players'],
+    ['color-text', 'color-night', 'progress, answered count, wrong choices of a reveal'],
+    ['color-text-muted', 'color-night', 'answers of a top yet to be found'],
+    ['color-accent', 'color-surface', 'ranks off the podium'],
+    ['color-ink', 'color-champagne', 'ranks off the podium, answers found, names of the lobby'],
+    ['color-ink', 'color-silver', 'second rank, names of the lobby'],
+    ['color-ink', 'color-bronze', 'third rank, names of the lobby'],
+    ['color-ink', 'color-rose', 'names of the lobby'],
     ['color-ink', 'choice-a-color', 'quiz choice A'],
     ['color-ink', 'choice-b-color', 'quiz choice B'],
     ['color-ink', 'choice-c-color', 'quiz choice C'],
     ['color-ink', 'choice-d-color', 'quiz choice D'],
-    ['color-ink', 'color-violet-light', 'wrong choices of a reveal'],
-    ['color-correct-text', 'color-surface', 'mark of the correct choice'],
     ['color-ink', 'color-white', 'nicknames under a choice'],
-    ['color-text', 'color-night', 'nicknames without an answer'],
 ];
 
 const player: Pair[] = [
     ['color-text', 'color-bg', 'texts on the ground'],
     ['color-text-muted', 'color-bg', 'progress, labels, score'],
     ['color-accent', 'color-bg', 'countdown, points, correct verdict'],
-    ['color-accent', 'color-ink', 'waiting screen title'],
-    ['color-ink', 'color-accent', 'buttons, buzzer'],
+    ['color-gold-deep', 'color-bg', 'gold titles'],
+    ['color-ink', 'color-gold-deep', 'buttons, buzzer, medal'],
     ['color-on-surface', 'color-surface', 'cards'],
     ['color-on-surface-muted', 'color-surface', 'labels, secondary buttons, closed buzzer'],
-    ['color-surface', 'color-ink', 'score'],
+    ['color-accent', 'color-surface', 'nickname'],
+    ['color-text', 'color-night', 'score, heading of the nickname'],
     ['color-ink', 'color-white', 'inputs'],
-    ['color-ink', 'color-green', 'correct verdict, recorded answer, won buzzer'],
-    ['color-ink', 'color-pink', 'wrong verdict, problems'],
+    ['color-ink', 'color-green', 'recorded answer, won buzzer'],
+    ['color-ink', 'color-pink', 'problems'],
+    ['color-text', 'color-correct-flood', 'correct verdict'],
+    ['color-gold-deep', 'color-correct-flood', 'points of a correct verdict'],
+    ['color-text', 'color-wrong-flood', 'wrong verdict'],
     ['color-ink', 'choice-a-color', 'quiz choice A'],
     ['color-ink', 'choice-b-color', 'quiz choice B'],
     ['color-ink', 'choice-c-color', 'quiz choice C'],
@@ -119,8 +115,8 @@ const consolePairs: Pair[] = [
 ];
 
 describe.each([
-    { page: 'TV screen', theme: pop, pairs: tv, minimum: 7 },
-    { page: 'player page', theme: pop, pairs: player, minimum: 4.5 },
+    { page: 'TV screen', theme: gala, pairs: tv, minimum: 7 },
+    { page: 'player page', theme: gala, pairs: player, minimum: 4.5 },
     { page: 'game master console', theme: plain, pairs: consolePairs, minimum: 4.5 },
 ])('the theme of the $page', ({ theme, pairs, minimum }) => {
     it.each(pairs)(`reads --%s on --%s at ${minimum}:1 at least (%s)`, (text, background) => {

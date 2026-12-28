@@ -62,8 +62,8 @@ internal static class PackValidationCommand
             return Report(loader.LoadArchive(path, cache), output) ? Valid : Invalid;
         }
 
-        // A pack.json given directly stands for its pack.
-        if (File.Exists(path) && Path.GetFileName(path) == Contracts.Packs.PackDescriptor.FileName)
+        // A pack.json given directly stands for its pack, a global.json for the pack directory.
+        if (File.Exists(path) && Path.GetFileName(path) is Contracts.Packs.PackDescriptor.FileName or Contracts.Packs.GlobalDescriptor.FileName)
         {
             path = Path.GetDirectoryName(path)!;
         }
@@ -88,10 +88,37 @@ internal static class PackValidationCommand
             return NotFound;
         }
 
+        var globalValid = Report(library.Global, output);
         var valid = library.Packs.Count(pack => Report(pack, output));
         var invalid = library.Packs.Length - valid;
         output.WriteLine($"{Plural(valid, "pack valide", "packs valides")}, {Plural(invalid, "invalide", "invalides")}");
-        return invalid == 0 ? Valid : Invalid;
+        return invalid == 0 && globalValid ? Valid : Invalid;
+    }
+
+    // Writes the problems of global.json, if any, and tells whether it is valid or absent.
+    private static bool Report(LoadedGlobal global, TextWriter output)
+    {
+        if (global.Failure is { } failure)
+        {
+            Log(logger => logger.Error(failure, "global.json failed to load"));
+        }
+
+        if (global.Descriptor is null && global.Problems.IsEmpty)
+        {
+            return true;
+        }
+
+        output.WriteLine(Contracts.Packs.GlobalDescriptor.FileName);
+        foreach (var problem in global.Problems)
+        {
+            output.WriteLine($"  {problem.Path} : {PackProblemMessages.Describe(problem)} [{problem.Code}]");
+        }
+
+        output.WriteLine(global.Problems.IsEmpty
+            ? "  Réglages globaux valides"
+            : $"  Réglages globaux invalides : {Plural(global.Problems.Length, "problème", "problèmes")} (titre et sons embarqués à la place)");
+        output.WriteLine();
+        return global.Problems.IsEmpty;
     }
 
     // Writes what the author needs to know of a pack, and tells whether it is valid.

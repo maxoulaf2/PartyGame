@@ -40,6 +40,16 @@ internal static class PackSchemaGenerator
     public static string Generate() => Generate(typeof(PackDescriptor));
 
     /// <summary>
+    /// The name of the schema of <c>global.json</c>, in the folder of the pack schema.
+    /// </summary>
+    public const string GlobalSchemaFileName = "global.schema.json";
+
+    /// <summary>
+    /// Generates the schema of <c>global.json</c>.
+    /// </summary>
+    public static string GenerateGlobal() => Generate(typeof(GlobalDescriptor));
+
+    /// <summary>
     /// Generates the schema of the given descriptor type, read with <see cref="PackJsonOptions"/>.
     /// </summary>
     public static string Generate(Type rootType)

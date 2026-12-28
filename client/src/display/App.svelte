@@ -4,8 +4,10 @@
     import ConnectionIndicator from '../shared/components/ConnectionIndicator.svelte';
     import ViewBoundary from '../shared/components/ViewBoundary.svelte';
     import WaitingScreen from '../shared/components/WaitingScreen.svelte';
+    import WinterBackdrop from '../shared/components/WinterBackdrop.svelte';
     import type { DisplayRoundView, DisplaySnapshot } from '../shared/contracts';
     import { watchBuild } from '../shared/connection/buildCheck';
+    import { gameTitle, watchGameTitle } from '../shared/connection/gameTitle.svelte';
     import { ClockSync } from '../shared/connection/clockSync.svelte';
     import { ConnectionStatus } from '../shared/connection/connectionStatus.svelte';
     import { reportRoundTrips } from '../shared/connection/roundTripReport.svelte';
@@ -111,6 +113,7 @@
         // For the game master console, which shows how well each phone and the TV screen reach the server.
         const stopRoundTrips = reportRoundTrips(connection, clock);
         const stopBuild = watchBuild(connection);
+        const stopTitle = watchGameTitle(connection);
         const stopErrors = connectErrorReporting(connection, game);
         const stopCode = connection.on('ReceiveGameMasterCode', ({ code }) => {
             gameMasterCode = code;
@@ -123,6 +126,7 @@
             stopClock();
             stopRoundTrips();
             stopBuild();
+            stopTitle();
             stopErrors();
             stopCode();
             disconnect();
@@ -130,10 +134,12 @@
     });
 </script>
 
+<WinterBackdrop tv />
+
 <!-- Never an empty screen: what fails to render gives way to the waiting screen until the next
      snapshot, the view of a round as the rest of the page. -->
 {#snippet continuing()}
-    <WaitingScreen title={fr.app.name} message={fr.display.continuing} />
+    <WaitingScreen title={gameTitle.current} message={fr.display.continuing} />
 {/snippet}
 
 <ViewBoundary shown={game.current} fallback={continuing}>
@@ -197,7 +203,7 @@
              address, shown nowhere else meanwhile, lets the game master reach the console on a
              network they do not know. -->
         <WaitingScreen
-            title={fr.app.name}
+            title={gameTitle.current}
             message={fr.display.resumePending}
             detail={snapshot.joinAddress
                 ? fill(fr.display.resumePendingAddress, {
@@ -214,7 +220,7 @@
         />
     {:else}
         <!-- Until the server first answers, the TV screen waits neutrally. -->
-        <WaitingScreen title={fr.app.name} message={fr.display.waiting} />
+        <WaitingScreen title={gameTitle.current} message={fr.display.waiting} />
     {/if}
 {/snippet}
 
@@ -261,10 +267,10 @@
         z-index: 1;
         margin: 0;
         padding: var(--space-s) var(--space-m);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
-        background: var(--color-accent);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 2.5rem;
         font-weight: 800;
@@ -283,10 +289,10 @@
     .paused p {
         margin: 0;
         padding: var(--space-m) var(--space-l);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(26 * var(--u));
-        background: var(--color-accent);
-        box-shadow: 0 calc(8 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-size: 8rem;
         font-weight: 800;
@@ -314,10 +320,10 @@
         z-index: 2;
         width: 34vw;
         padding: var(--space-s) var(--space-m);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
-        background: var(--color-accent);
-        box-shadow: 0 calc(6 * var(--u)) 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font: inherit;
         font-size: 3rem;

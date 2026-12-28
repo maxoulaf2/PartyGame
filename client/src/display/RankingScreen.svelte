@@ -61,12 +61,12 @@
     }
 </script>
 
-<!-- Beyond 6 rows, the stickers slim down so that 20 long nicknames still fit. -->
+<!-- Beyond 6 rows, the cards slim down so that 20 long nicknames still fit. -->
 <main class:dense={ranking.length > 6 * layout.columns}>
     <header>
         <div class="titles">
             <p class="progress">{roundText(fr.game.roundEnded, round)}</p>
-            <h1>{fill(fr.game.rankingAfter, { number: round.number })}</h1>
+            <h1 class="gold-title">{fill(fr.game.rankingAfter, { number: round.number })}</h1>
         </div>
         {#if joinUrl}
             <!-- Registration stays open between two rounds: late arrivals still join here. -->
@@ -125,8 +125,6 @@
         height: 100vh;
         padding: 5vh 5vw;
         overflow: hidden;
-        background: var(--color-blue);
-        color: var(--color-ink);
     }
 
     header {
@@ -137,6 +135,7 @@
     }
 
     .titles {
+        align-items: flex-start;
         display: flex;
         flex-direction: column;
         gap: calc(6 * var(--u));
@@ -152,20 +151,15 @@
         align-self: flex-start;
         padding: calc(4 * var(--u)) calc(14 * var(--u));
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: calc(16 * var(--u));
         font-weight: 700;
     }
 
     h1 {
-        color: var(--color-surface);
-        font-size: calc(40 * var(--u));
-        font-weight: 800;
-        line-height: 1.05;
-        letter-spacing: -0.02em;
-        -webkit-text-stroke: calc(1.5 * var(--u)) var(--color-ink);
-        text-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        font-size: calc(32 * var(--u));
+        line-height: 1.1;
     }
 
     .join {
@@ -175,12 +169,11 @@
         gap: calc(12 * var(--u));
         max-width: 34vw;
         padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(18 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-on-surface);
-        transform: rotate(2deg);
     }
 
     .join p {
@@ -195,7 +188,7 @@
         flex: 0 0 auto;
         width: calc(80 * var(--u));
         overflow: hidden;
-        border: calc(2 * var(--u)) solid var(--color-ink);
+        border: calc(2 * var(--u)) solid var(--color-line);
         border-radius: calc(10 * var(--u));
     }
 
@@ -222,10 +215,10 @@
         gap: 0.55em;
         min-width: 0;
         padding: 0.27em 0.64em 0.27em 0.27em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(16 * var(--u));
         background: var(--color-surface);
-        box-shadow: 0 calc(5 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         font-weight: 800;
     }
 
@@ -234,22 +227,23 @@
         flex: 0 0 2.6em;
         place-items: center;
         height: 2em;
-        border: calc(2.5 * var(--u)) solid var(--color-ink);
+        border: calc(2.5 * var(--u)) solid var(--color-line);
         border-radius: calc(12 * var(--u));
-        background: var(--color-sand);
+        background: var(--color-champagne);
+        color: var(--color-ink);
         font-size: 0.9em;
     }
 
     .rank[data-rank='1'] {
-        background: var(--color-accent);
+        background: var(--gold);
     }
 
     .rank[data-rank='2'] {
-        background: var(--color-blue);
+        background: var(--color-silver);
     }
 
     .rank[data-rank='3'] {
-        background: var(--color-pink);
+        background: var(--color-bronze);
     }
 
     .nickname {
@@ -279,7 +273,7 @@
     }
 
     .dense {
-        --sticker-line: calc(2 * var(--u));
+        --card-line: calc(2 * var(--u));
     }
 
     .dense ol {
@@ -288,7 +282,7 @@
 
     .dense li {
         padding: 0.1em 0.5em 0.1em 0.1em;
-        box-shadow: 0 calc(3 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     .dense .rank {

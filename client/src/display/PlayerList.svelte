@@ -13,19 +13,15 @@
 
     const layout = $derived(playerListLayout(players.length));
 
-    // A sticker each, of a color and a tilt of its own: taken in turn in the order of arrival, so
-    // that nobody's sticker changes when another one joins. Never the only way to tell them apart.
+    // A metal each, taken in turn in the order of arrival, so that nobody's changes when another one
+    // joins. Never the only way to tell them apart.
     const colors = [
-        'var(--color-pink)',
-        'var(--color-blue)',
-        'var(--color-accent)',
-        'var(--color-green)',
-        'var(--color-orange)',
-        'var(--color-lilac)',
-        'var(--color-surface)',
+        'var(--gold)',
+        'var(--color-silver)',
         'var(--color-rose)',
+        'var(--color-champagne)',
+        'var(--color-bronze)',
     ];
-    const tilts = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.5];
 </script>
 
 {#if players.length > 0}
@@ -38,7 +34,6 @@
             <li
                 class:disconnected={!player.isConnected}
                 style:background={colors[index % colors.length]}
-                style:transform="rotate({tilts[index % tilts.length]}deg)"
             >
                 <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
                 <span class="nickname">{player.nickname}</span>
@@ -71,9 +66,9 @@
         gap: 0.4em;
         min-width: 0;
         padding: 0.15em 0.5em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: calc(14 * var(--u));
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-weight: 800;
     }

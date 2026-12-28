@@ -135,6 +135,34 @@ L'écran TV joue une musique d'attente en boucle dans le lobby, un jingle à cha
 - Aucun jingle ne joue pendant un extrait de blind test ; seuls `buzz`, `correct` et `wrong` peuvent chevaucher la reprise d'un extrait. La pause de la partie coupe le son en cours.
 - Le game master peut couper tous ces sons depuis sa console (« Sons ») ; les extraits du blind test restent joués.
 
+## Réglages globaux : `global.json`
+
+Un fichier facultatif `global.json`, à la racine du dossier des packs (à côté des dossiers de packs, pas dedans), règle ce qui vaut pour toute la soirée, quel que soit le pack joué :
+
+```json
+{
+  "$schema": "../schemas/global.schema.json",
+  "formatVersion": 1,
+  "title": "Soirée du Nouvel An",
+  "sounds": {
+    "lobby": "sons-communs/attente.mp3",
+    "podium": "sons-communs/podium.mp3"
+  }
+}
+```
+
+| Propriété | Obligatoire | Description |
+|---|---|---|
+| `formatVersion` | Oui | Toujours `1`. |
+| `title` | Non | Titre affiché à la place de « PartyGame », de 1 à 40 caractères : logo de la TV, inscription et lobby des téléphones, écrans d'attente et onglet du navigateur. |
+| `sounds` | Non | Les mêmes sons que la section `sounds` d'un pack (tableau ci-dessus), avec des chemins **relatifs au dossier des packs**. |
+
+- **Priorité des sons :** un son défini par le pack joué l'emporte sur celui de `global.json`, qui l'emporte sur le son embarqué. La musique d'attente de `global.json` joue donc dans le lobby avant même le choix d'un pack.
+- Rangez les MP3 communs dans un sous-dossier sans `pack.json` (par exemple `packs/sons-communs/`) : le serveur ne le prend pas pour un pack.
+- Un `global.json` invalide n'empêche pas de jouer : la console GM affiche ses problèmes au-dessus de la liste des packs, et la partie garde le titre et les sons embarqués. `validate` sur le dossier des packs le vérifie aussi.
+- Comme les packs, il est relu par « Actualiser les packs », dans le lobby.
+- VS Code l'associe au schéma [`schemas/global.schema.json`](../schemas/global.schema.json) dans `packs/` et `sample-packs/`.
+
 ## Vérifier le pack avec `validate`
 
 La commande `validate` vérifie un pack exactement comme le serveur le charge (structure, limites, médias, cohérence), sans lancer de partie. Depuis la racine du dépôt, dans PowerShell :

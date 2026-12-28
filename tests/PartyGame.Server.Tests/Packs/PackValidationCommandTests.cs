@@ -69,6 +69,20 @@ public sealed class PackValidationCommandTests : IDisposable
     }
 
     [Fact]
+    public void Run_DirectoryWithInvalidGlobalJson_ReportsItsProblemsAndExitsWithOne()
+    {
+        WritePack("a", TestPacks.Quiz("A", "Manche"));
+        File.WriteAllText(Path.Combine(_packs.Path, "global.json"), """{ "formatVersion": 1, "title": "" }""");
+
+        var (code, output) = Run(_packs.Path);
+
+        Assert.Equal(PackValidationCommand.Invalid, code);
+        Assert.Contains("$.title", output, StringComparison.Ordinal);
+        Assert.Contains("Réglages globaux invalides : 1 problème", output, StringComparison.Ordinal);
+        Assert.Contains("1 pack valide, 0 invalide", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Run_SamplePacks_AreAllValid()
     {
         var (code, output) = Run(Path.Combine(RepositoryRoot.Find(), "sample-packs"));

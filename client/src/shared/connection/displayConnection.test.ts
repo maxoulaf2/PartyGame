@@ -86,6 +86,7 @@ describe('connectDisplay', () => {
             preview: null,
             finishedAt: null,
             pausedAt: null,
+            gameTitle: null,
             sounds: {
                 enabled: true,
                 lobby: null,
@@ -122,6 +123,7 @@ describe('connectDisplay', () => {
             preview: null,
             finishedAt: null,
             pausedAt: null,
+            gameTitle: null,
             sounds: {
                 enabled: true,
                 lobby: null,

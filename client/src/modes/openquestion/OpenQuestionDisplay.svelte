@@ -15,9 +15,6 @@
     const image = $derived(view.imageUrl !== failedImage ? view.imageUrl : null);
     const locked = $derived(view.phase === 'Locked' || view.phase === 'Judged');
 
-    // A tilt each, as the stickers of the lobby, taken in turn in the order of arrival.
-    const tilts = [-2, 1.5, -1, 2, -1.5, 1];
-
     function imageFailed(url: string) {
         failedImage = url;
         reportMediaFailure(url);
@@ -80,16 +77,16 @@
         {/if}
     </div>
     {#if view.participants.length > 0}
-        <!-- Who answered and how fast, never what: a ghost until then, a sticker slapped on once
+        <!-- Who answered and how fast, never what: a ghost until then, a card once
              they did. Told by the time and its mark too, never by the color alone. -->
         <ul class="participants" aria-label={fr.modes.openquestion.display.participantsLabel}>
             {#each view.participants as participant, index (index)}
                 {@const time = participant.answerMilliseconds}
-                <li class:answered={time !== null} style:--tilt="{tilts[index % tilts.length]}deg">
+                <li class:answered={time !== null}>
                     <!-- Plain text interpolation: Svelte escapes nicknames. -->
                     <span class="nickname">{participant.nickname}</span>
                     {#if time === null}
-                        <!-- The room of the time, kept so that no sticker moves when one answers. -->
+                        <!-- The room of the time, kept so that no card moves when one answers. -->
                         <span class="time" aria-hidden="true">…</span>
                         <span class="visually-hidden">
                             ({fr.modes.openquestion.display.waitingMark})
@@ -188,14 +185,13 @@
         margin: 0;
     }
 
-    /* Yellow on the violet ground falls short of 7:1 from the back of the room: on an ink pill. */
     .round,
     .countdown,
     .time-up,
     .expected .answer {
         padding: 0.1em 0.5em;
         border-radius: 999px;
-        background: var(--color-ink);
+        background: var(--color-night);
     }
 
     .round {
@@ -280,14 +276,14 @@
         list-style: none;
     }
 
-    /* Not answered yet: a ghost of a sticker, dashed, flat on the ground. */
+    /* Not answered yet: the ghost of a card, dashed, flat on the ground. */
     .participants li {
         display: flex;
         align-items: center;
         gap: 0.4em;
         min-width: 0;
         padding: 0.15em 0.5em;
-        border: var(--sticker-line) dashed var(--color-text-muted);
+        border: var(--card-line) dashed var(--color-text-muted);
         border-radius: calc(14 * var(--u));
         color: var(--color-text-muted);
         font-size: 1.625rem;
@@ -295,15 +291,13 @@
         line-height: 1.25;
     }
 
-    /* Answered: a cream sticker, outlined, tilted, with its hard drop shadow. The individual
-       rotate property leaves transform to the animation. */
+    /* Answered: a champagne card, outlined and lifted off the ground. */
     .participants li.answered {
         border-style: solid;
-        border-color: var(--color-ink);
-        background: var(--color-surface);
-        box-shadow: 0 calc(4 * var(--u)) 0 var(--color-ink);
+        border-color: var(--color-line);
+        background: var(--color-champagne);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
-        rotate: var(--tilt);
     }
 
     .nickname {
@@ -326,7 +320,7 @@
     }
 
     .answered .time {
-        background: var(--color-ink);
+        background: var(--color-night);
         color: var(--color-accent);
     }
 
@@ -409,7 +403,7 @@
         display: flex;
         flex-direction: column;
         padding: 0.3em 0.6em;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: var(--radius);
         background: var(--color-surface);
         color: var(--color-on-surface);
@@ -419,7 +413,7 @@
 
     /* Told by its icon as well, never by its color alone. */
     .reveal li.correct {
-        background: var(--color-accent);
+        background: var(--gold);
         color: var(--color-ink);
     }
 
@@ -449,6 +443,10 @@
         overflow-wrap: anywhere;
     }
 
+    .correct .authors {
+        color: var(--color-ink);
+    }
+
     .unanswered {
         font-size: 1.5rem;
         overflow-wrap: anywhere;
@@ -467,7 +465,7 @@
             animation: reveal-highlight 0.6s ease-out;
         }
 
-        /* The sticker of a player, the moment they answer. */
+        /* The card of a player, the moment they answer. */
         .participants li.answered {
             animation: reveal-highlight 0.6s ease-out;
         }

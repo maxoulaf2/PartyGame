@@ -171,7 +171,7 @@ function snapshot(version: number): GameMasterSnapshot {
         minimumPlayerCount: 1,
         joinAddress: '192.168.1.42',
         joinAddressCandidates: [{ address: '192.168.1.42', interfaceName: 'Wi-Fi' }],
-        packCatalog: { directory: '/srv/packs', packs: [] },
+        packCatalog: { directory: '/srv/packs', packs: [], globalProblems: [] },
         selectedPackId: null,
         packTitle: null,
         round: null,
@@ -183,6 +183,7 @@ function snapshot(version: number): GameMasterSnapshot {
         joinCodeShown: false,
         preview: null,
         pausedAt: null,
+        gameTitle: null,
         schedule: [],
         ambientSound: true,
     };

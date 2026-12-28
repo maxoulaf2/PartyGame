@@ -60,6 +60,7 @@ function fakeSnapshot(
         preview: null,
         finishedAt: null,
         pausedAt: null,
+        gameTitle: null,
         sounds: {
             enabled: true,
             lobby: null,
@@ -117,22 +118,20 @@ test('/display/ shows a QR code and the join url without external requests', asy
     expect(external).toEqual([]);
 });
 
-test('/display/ loads its self-hosted font from the server', async ({ page }) => {
+test('/display/ loads its self-hosted fonts from the server', async ({ page }) => {
     const external = trackExternalRequests(page);
 
     await page.goto('/display/');
 
     await expect(page.getByText(fr.display.scanToJoin)).toBeVisible();
-    // A family the page never loaded passes `document.fonts.check`: only the face's status tells.
+    // A family the page never loaded passes `document.fonts.check`: only the status of a face tells.
     const loaded = await page.evaluate(async () => {
         await document.fonts.ready;
-        return [...document.fonts].some(
-            (face) =>
-                face.family.replaceAll('"', '') === 'Bricolage Grotesque' &&
-                face.status === 'loaded',
-        );
+        return [...document.fonts]
+            .filter((face) => face.status === 'loaded')
+            .map((face) => face.family.replaceAll('"', ''));
     });
-    expect(loaded).toBe(true);
+    expect(loaded).toEqual(expect.arrayContaining(['Bricolage Grotesque', 'Limelight']));
     expect(external).toEqual([]);
 });
 

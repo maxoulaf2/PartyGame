@@ -12,4 +12,5 @@ namespace PartyGame.Contracts;
 /// Whether the server waits for the game master to resume a saved game or start a new one: a phone then neither registers
 /// nor resumes its session, and waits for the next welcome.
 /// </param>
-public sealed record Welcome(string? BuildId, bool GamePending);
+/// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, known before a phone registers, or <see langword="null"/> to keep it.</param>
+public sealed record Welcome(string? BuildId, bool GamePending, string? GameTitle);

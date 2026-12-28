@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Confetti from '../../shared/components/Confetti.svelte';
+    import Glitter from '../../shared/components/Glitter.svelte';
     import Countdown from '../../shared/components/Countdown.svelte';
     import type {
         QuizChoiceLetter,
@@ -88,14 +88,7 @@
 
 <main class:revealed data-verdict={revealed ? view.verdict : null}>
     {#if revealed && view.verdict === 'Correct'}
-        <Confetti
-            colors={[
-                'var(--color-accent)',
-                'var(--color-surface)',
-                'var(--color-blue)',
-                'var(--color-pink)',
-            ]}
-        />
+        <Glitter />
     {/if}
     <header>
         <p class="progress">
@@ -138,7 +131,7 @@
         {#if view.points !== null}
             <!-- Both computed by the server: the phone adds nothing up. -->
             <div class="points">
-                <p class="earned">
+                <p class="earned" class:gold-title={view.verdict === 'Correct'}>
                     {fill(fr.modes.quiz.pointsEarned, { points: formatNumber(view.points) })}
                 </p>
                 <p class="score">{countText(fr.modes.quiz.player.score, score)}</p>
@@ -198,7 +191,6 @@
         min-height: 100dvh;
         padding: 56px 18px 32px;
         overflow: hidden;
-        color: var(--color-ink);
     }
 
     p {
@@ -216,10 +208,11 @@
 
     .progress {
         padding: 8px 16px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 999px;
         background: var(--color-surface);
-        box-shadow: 0 4px 0 var(--color-ink);
+        color: var(--color-on-surface);
+        box-shadow: var(--shadow-raised);
         font-size: 17px;
         font-weight: 800;
     }
@@ -247,9 +240,9 @@
         width: 100%;
         height: 100%;
         min-height: 6rem;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 26px;
-        box-shadow: 0 8px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         /* Ink on the light colors of the choices: the shape and the letter stay contrasted. */
         color: var(--color-ink);
         font: inherit;
@@ -260,7 +253,7 @@
 
     button:active:enabled {
         transform: translateY(5px);
-        box-shadow: 0 3px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     /* Not on the TV screen yet, or another choice taken: dimmed, still recognizable. */
@@ -271,13 +264,13 @@
 
     .decided button:not(.chosen) {
         opacity: 0.35;
-        box-shadow: 0 3px 0 var(--color-ink);
+        box-shadow: var(--shadow-flat);
     }
 
     /* The choice taken stands out by a ring and a tilt, never by its color alone. */
     button.chosen {
         opacity: 1;
-        outline: 5px solid var(--color-surface);
+        outline: 5px solid var(--color-gold-light);
         outline-offset: 5px;
         transform: rotate(-2deg) scale(1.03);
     }
@@ -301,10 +294,10 @@
 
     .status.recorded {
         padding: 8px 18px 8px 12px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 999px;
         background: var(--color-green);
-        box-shadow: 0 4px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         color: var(--color-ink);
         font-weight: 800;
     }
@@ -335,16 +328,11 @@
 
     .revealed[data-verdict='Correct'] {
         gap: 28px;
-        background: var(--color-green);
+        background: var(--color-correct-flood);
     }
 
     .revealed[data-verdict='Wrong'] {
-        background: var(--color-pink);
-    }
-
-    /* On the violet ground, without a verdict to flood it. */
-    .revealed:not([data-verdict='Correct'], [data-verdict='Wrong']) {
-        color: var(--color-text);
+        background: var(--color-wrong-flood);
     }
 
     .revealed header {
@@ -371,10 +359,10 @@
         place-items: center;
         width: 120px;
         height: 120px;
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 50%;
-        background: var(--color-surface);
-        box-shadow: 0 7px 0 var(--color-ink);
+        background: var(--gold);
+        box-shadow: var(--shadow-raised);
     }
 
     .check svg {
@@ -412,10 +400,7 @@
     }
 
     .earned {
-        color: var(--color-surface);
         font-size: 40px;
-        font-weight: 800;
-        -webkit-text-stroke: 2px var(--color-ink);
     }
 
     .score {
@@ -427,19 +412,20 @@
         gap: 28px;
     }
 
+    [data-verdict]:not([data-verdict='Correct']) .earned {
+        font-weight: 800;
+    }
+
     [data-verdict='Correct'] .earned {
-        font-size: min(128px, 32vw);
-        line-height: 0.9;
-        letter-spacing: -0.05em;
-        -webkit-text-stroke-width: 4px;
-        text-shadow: 0 8px 0 var(--color-ink);
+        font-size: min(100px, 24vw);
+        line-height: 1;
     }
 
     [data-verdict='Correct'] .score {
         padding: 10px 20px;
         border-radius: 999px;
-        background: var(--color-ink);
-        color: var(--color-surface);
+        background: var(--color-night);
+        color: var(--color-text);
         font-size: 20px;
     }
 
@@ -455,12 +441,11 @@
         justify-content: center;
         width: min(220px, 56vw);
         height: min(220px, 56vw);
-        border: var(--sticker-line) solid var(--color-ink);
+        border: var(--card-line) solid var(--color-line);
         border-radius: 32px;
-        box-shadow: 0 9px 0 var(--color-ink);
+        box-shadow: var(--shadow-raised);
         /* Ink on the light colors of the choices, as on the pad. */
         color: var(--color-ink);
         font-size: min(64px, 16vw);
-        transform: rotate(-3deg);
     }
 </style>

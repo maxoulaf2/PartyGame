@@ -6,6 +6,7 @@
     import type { GameMasterSnapshot } from '../shared/contracts';
     import { gameMasterCodeKey, localCodeStorage } from '../shared/connection/codeStorage';
     import { watchBuild } from '../shared/connection/buildCheck';
+    import { gameTitle, watchGameTitle } from '../shared/connection/gameTitle.svelte';
     import { ClockSync } from '../shared/connection/clockSync.svelte';
     import { ConnectionStatus } from '../shared/connection/connectionStatus.svelte';
     import { createGameConnection } from '../shared/connection/gameHub';
@@ -27,12 +28,14 @@
         // Before the session starts the connection, so as not to miss the first one, nor the welcome.
         const stopClock = clock.start();
         const stopBuild = watchBuild(connection);
+        const stopTitle = watchGameTitle(connection);
         const stopErrors = connectErrorReporting(connection, game);
         const stopSession = session.start();
         return () => {
             stopStatus();
             stopClock();
             stopBuild();
+            stopTitle();
             stopErrors();
             stopSession();
         };
@@ -42,7 +45,7 @@
 <!-- What fails to render outside the view of a round, which has its own protection, gives way to
      the waiting screen until the next snapshot. -->
 {#snippet unavailable()}
-    <WaitingScreen title={fr.app.name} message={fr.gm.consoleUnavailable} />
+    <WaitingScreen title={gameTitle.current} message={fr.gm.consoleUnavailable} />
 {/snippet}
 
 <ViewBoundary shown={game.current} fallback={unavailable}>
@@ -51,7 +54,7 @@
     {:else if session.access === 'codeRequired'}
         <CodeForm {session} interactive={status.interactive} />
     {:else}
-        <WaitingScreen title={fr.app.name} message={fr.gm.waiting} />
+        <WaitingScreen title={gameTitle.current} message={fr.gm.waiting} />
     {/if}
 </ViewBoundary>
 
