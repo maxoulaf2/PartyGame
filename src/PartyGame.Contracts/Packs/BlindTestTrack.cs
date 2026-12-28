@@ -32,6 +32,6 @@ public sealed record BlindTestTrack
     /// <summary>
     /// An optional image, such as the cover of the album, shown on the TV screen at the reveal.
     /// </summary>
-    [Description("Visuel facultatif, comme la pochette de l'album, affiché sur l'écran TV à la révélation : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.")]
+    [Description("Visuel facultatif, comme la pochette de l'album, affiché sur l'écran TV à la révélation : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.")]
     public MediaPath? Image { get; init; }
 }

@@ -74,6 +74,7 @@ type GameMasterIntentMethod =
     | 'CheckSavedGameMedia'
     | 'NextRound'
     | 'StartRound'
+    | 'NextSlide'
     | 'SkipRound'
     | 'ReturnToLobby'
     | 'ShowJoinCode'
@@ -291,6 +292,16 @@ export class GameMasterSession {
      */
     startRound(roundId: RoundId): Promise<IntentOutcome> {
         return this.#send('StartRound', { roundId });
+    }
+
+    /**
+     * Moves on from slide `slideNumber`, shown before `roundId`, the round announced: to the next
+     * slide, or to the announcement of the round after the last one or with `skipRest`. Naming both
+     * makes the request safe to repeat: a second one, from a double tap or another console, is
+     * ignored by the server. What follows reaches every page through the next snapshots.
+     */
+    nextSlide(roundId: RoundId, slideNumber: number, skipRest: boolean): Promise<IntentOutcome> {
+        return this.#send('NextSlide', { roundId, slideNumber, skipRest });
     }
 
     /**

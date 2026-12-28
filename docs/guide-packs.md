@@ -57,12 +57,38 @@ Chaque mode a sa page, avec ses règles, chacune de ses propriétés et un exemp
 
 Un pack peut mélanger les modes et répéter un même mode dans plusieurs manches.
 
-Chaque manche s'ouvre sur un écran d'introduction : la TV affiche son numéro (« Manche 2/4 »), son titre, le nom du mode et sa règle en deux ou trois lignes, et le GM la démarre quand il a fini de l'expliquer. Deux propriétés valent pour toutes les manches, quel que soit leur mode :
+Chaque manche s'ouvre sur un écran d'introduction : la TV affiche son numéro (« Manche 2/4 »), son titre, le nom du mode et sa règle en deux ou trois lignes, et le GM la démarre quand il a fini de l'expliquer. Trois propriétés valent pour toutes les manches, quel que soit leur mode :
 
 | Propriété | Obligatoire | Description |
 |---|---|---|
 | `title` | Oui | Titre de la manche, de 1 à 60 caractères, affiché à tous à partir de son introduction. |
 | `description` | Non | Présentation de la manche, de 1 à 300 caractères, affichée sur la TV et la console GM sous la règle du mode pendant l'introduction. Sans elle, seule la règle est affichée. La règle elle-même n'est pas à écrire : elle est la même pour toutes les manches d'un mode. |
+| `slides` | Non | Slides affichées en plein écran sur la TV avant l'introduction de la manche, de 0 à 20 (voir ci-dessous). |
+
+### Slides entre les manches
+
+Une blague visuelle, une vidéo, une annonce : les `slides` d'une manche passent sur la TV avant son introduction, donc après le classement de la manche précédente (ou dès le lancement de la partie pour la première). Chacune occupe tout l'écran, sans le titre ni le QR code. Le GM passe de l'une à l'autre depuis sa console, au moment qu'il choisit, ou les saute toutes d'un coup ; les téléphones attendent sans rien afficher. Si le GM déplace ou retire la manche dans le programme, ses slides la suivent.
+
+```json
+{
+  "type": "buzzer",
+  "title": "Le plus rapide",
+  "slides": [
+    { "image": "gags/chat-qui-tombe.gif", "text": "Quand on répond trop vite" },
+    { "video": "gags/chute.mp4" },
+    { "text": "Prêts pour la suite ?" }
+  ],
+  "questions": [ … ]
+}
+```
+
+| Propriété | Description |
+|---|---|
+| `image` | Image, animée ou non, affichée en plein écran sans être rognée (bandes noires si son format n'est pas 16:9). |
+| `video` | Vidéo affichée de la même façon, jouée une fois avec son son dès que la slide paraît, puis figée sur sa dernière image. Le son joue même si le GM a coupé la musique et les jingles. |
+| `text` | Texte de 1 à 200 caractères, retours à la ligne permis (`\n`) : en grand au centre s'il est seul, en bandeau en bas sur l'image ou la vidéo. |
+
+Une slide a au moins l'un des trois, et jamais une image et une vidéo à la fois. Une image ou une vidéo que la TV n'arrive pas à lire est signalée dans les incidents de la console ; la TV affiche alors le texte seul, ou un écran d'attente.
 
 ## Aide à la saisie dans VS Code
 
@@ -77,12 +103,14 @@ Le schéma ne voit pas tout : l'existence des médias et la cohérence des donn�
 
 | Usage | Formats acceptés |
 |---|---|
-| Images (questions, visuels du blind test) | `.jpg`, `.jpeg`, `.png`, `.webp` |
+| Images (questions, visuels du blind test, slides) | `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif` (animé ou non) |
 | Sons (extraits du blind test, musique d'attente, jingles et sons de jeu) | `.mp3` |
+| Vidéos (slides) | `.mp4`, `.webm` |
 
 - **Chemins relatifs au dossier du pack,** avec `/` pour séparer les dossiers, même sous Windows : `"images/tour-eiffel.jpg"`. Un média hors du dossier du pack est refusé.
 - **Casse exacte.** Majuscules et minuscules doivent être exactement celles du fichier : `images/Drapeau.png` et `images/drapeau.png` sont deux fichiers différents. Windows ne fait pas la différence, mais le Raspberry Pi si : le serveur la vérifie partout, pour qu'un pack préparé sur un PC marche aussi sur le Pi. Le plus sûr est de nommer ses fichiers en minuscules, sans espace ni accent.
-- **Images et sons ne s'affichent que sur la TV.** Les téléphones n'en reçoivent aucun.
+- **Images, sons et vidéos ne passent que sur la TV.** Les téléphones n'en reçoivent aucun.
+- **Vidéos en MP4 H.264 et AAC, 1080p au plus.** C'est le format le plus largement lu par les navigateurs, et 1080p suffit pour une TV sans trop charger un Raspberry Pi. Le WebM (VP9) est accepté aussi. Ni `validate` ni le serveur ne vérifient le codec : une vidéo en H.265 (HEVC), courante sur les téléphones récents, passe la validation mais ne se lit pas sur la TV. Convertissez-la avec HandBrake (préréglage « Fast 1080p30 ») ou VLC, et vérifiez-la dans l'aperçu sur la TV qui servira le soir même.
 - **Droits.** Pour un pack partagé, indiquez l'origine et la licence de chaque média dans un `LICENCE.md`, comme dans les packs d'exemple.
 
 ### Préparer un extrait audio
@@ -285,7 +313,7 @@ pack.json, $.rounds[3].tracks[0].excerpt.start : L'extrait commence à 600 s, ap
 
 ## Aperçu sur la TV
 
-Avant la soirée, faites défiler le pack sur l'écran TV pour relire chaque question telle que le public la verra, réponse comprise, et écouter chaque extrait : dans le lobby de la console GM, « Aperçu » à côté du pack. La console avance et recule d'une question, choisit une manche et joue l'extrait d'un blind test sur la TV. Les téléphones restent sur le lobby et ne voient rien. Une image ou un extrait que la TV n'arrive pas à charger apparaît dans les incidents de la console. Le détail est dans [l'installation](installation.md#aperçu-dun-pack-sur-la-tv).
+Avant la soirée, faites défiler le pack sur l'écran TV pour relire chaque question telle que le public la verra, réponse comprise, et écouter chaque extrait : dans le lobby de la console GM, « Aperçu » à côté du pack. La console avance et recule d'une étape, choisit une manche et joue l'extrait d'un blind test sur la TV. Les slides d'une manche en sont les premières étapes : c'est le moment de vérifier qu'une vidéo se lit bien sur la TV, en particulier sur le Raspberry Pi. Les téléphones restent sur le lobby et ne voient rien. Une image ou un extrait que la TV n'arrive pas à charger apparaît dans les incidents de la console. Le détail est dans [l'installation](installation.md#aperçu-dun-pack-sur-la-tv).
 
 Après une modification du pack : « Actualiser les packs », puis relancer l'aperçu.
 

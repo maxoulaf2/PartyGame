@@ -38,7 +38,51 @@
 </script>
 
 <section class="round">
-    {#if screen.kind === 'roundIntro'}
+    {#if screen.kind === 'slide' && snapshot.slide && snapshot.round}
+        <!-- What the TV screen shows full screen, for the game master to time the joke. -->
+        {@const slide = snapshot.slide}
+        {@const round = snapshot.round}
+        <p class="progress">
+            {fill(fr.gm.slide.position, { number: slide.number, count: slide.count })}
+        </p>
+        <h2>{round.title}</h2>
+        {#if slide.videoUrl !== null}
+            <!-- Silent and still until the game master plays it: the TV plays it with its sound. -->
+            <video
+                class="thumbnail"
+                src={slide.videoUrl}
+                muted
+                controls
+                playsinline
+                preload="metadata"
+                aria-label={fr.gm.slide.video}
+            ></video>
+        {:else if slide.imageUrl !== null}
+            <img class="thumbnail" src={slide.imageUrl} alt={fr.gm.slide.image} />
+        {/if}
+        {#if slide.text !== null}
+            <p class="slide-text">{slide.text}</p>
+        {/if}
+        <button
+            type="button"
+            disabled={!interactive || sending}
+            aria-describedby="slide-hint"
+            onclick={() => advance(() => session.nextSlide(round.roundId, slide.number, false))}
+        >
+            {slide.number === slide.count ? fr.gm.slide.announce : fr.gm.slide.next}
+        </button>
+        {#if slide.number < slide.count}
+            <button
+                type="button"
+                class="secondary"
+                disabled={!interactive || sending}
+                onclick={() => advance(() => session.nextSlide(round.roundId, slide.number, true))}
+            >
+                {fr.gm.slide.skip}
+            </button>
+        {/if}
+        <p id="slide-hint" class="hint">{fr.gm.slide.hint}</p>
+    {:else if screen.kind === 'roundIntro'}
         <!-- What the TV screen announces, for the game master to tell the rule aloud. -->
         {@const round = screen.round}
         {@const mode = findModeTexts(round.mode)}
@@ -166,6 +210,19 @@
         overflow-wrap: anywhere;
     }
 
+    .thumbnail {
+        width: 100%;
+        max-height: 40vh;
+        border-radius: var(--radius);
+        background: #000;
+        object-fit: contain;
+    }
+
+    .slide-text {
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
     .unavailable {
         padding: var(--space-m) 0;
         color: var(--color-text-muted);
@@ -189,6 +246,12 @@
         font-weight: 700;
         cursor: pointer;
         touch-action: manipulation;
+    }
+
+    button.secondary {
+        border: 2px solid var(--color-accent);
+        background: transparent;
+        color: var(--color-accent);
     }
 
     button:disabled {

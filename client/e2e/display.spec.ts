@@ -55,6 +55,7 @@ function fakeSnapshot(
         packTitle: null,
         round: phase === 'Lobby' ? null : fakeRound,
         roundView,
+        slide: null,
         ranking: [],
         joinCodeShown: false,
         preview: null,
@@ -1324,4 +1325,47 @@ test('/display/ fits the reveal of an open question answered by 20 players on a 
         );
     });
     expect(overflows).toBe(false);
+});
+
+test('/display/ shows a slide of text alone, large within the margins, without the QR code', async ({
+    page,
+}) => {
+    const text = 'Pourquoi les plongeurs plongent-ils en arrière ?';
+    await serveDisplaySnapshot(page, {
+        ...fakeSnapshot([fakePlayer(1, 'Zoé')], advertisedAddress, 'Slide'),
+        joinCodeShown: true,
+        slide: { number: 1, count: 2, imageUrl: null, videoUrl: null, text },
+    });
+
+    await page.goto('/display/');
+
+    const viewport = page.viewportSize();
+    if (!viewport) {
+        throw new Error('The test needs a fixed viewport');
+    }
+    const slide = page.getByText(text, { exact: true });
+    await expect(slide).toBeVisible();
+    expectWithinSafeArea(await slide.boundingBox(), viewport);
+    // The whole screen to the slide: neither the QR code nor the round to come shows.
+    await expect(page.getByRole('img', { name: fr.display.qrCodeLabel })).toHaveCount(0);
+    await expect(page.getByText(fakeRound.title)).toHaveCount(0);
+});
+
+test('/display/ keeps the caption of a slide whose image cannot load', async ({ page }) => {
+    await page.route('**/media/introuvable', (route) => route.fulfill({ status: 404 }));
+    await serveDisplaySnapshot(page, {
+        ...fakeSnapshot([fakePlayer(1, 'Zoé')], advertisedAddress, 'Slide'),
+        slide: {
+            number: 1,
+            count: 1,
+            imageUrl: '/media/introuvable',
+            videoUrl: null,
+            text: 'Le félin manque sa cible',
+        },
+    });
+
+    await page.goto('/display/');
+
+    await expect(page.getByText('Le félin manque sa cible', { exact: true })).toBeVisible();
+    await expect(page.locator('img')).toHaveCount(0);
 });

@@ -19,4 +19,10 @@ public sealed record PlayedRound(RoundId Id, int Index, RoundState? State)
     /// the mode last left it, in the middle of the round.
     /// </summary>
     public bool IsSkipped { get; init; }
+
+    /// <summary>
+    /// Position of the slide shown before the round announced, among the slides of its activity, from 0; or
+    /// <see langword="null"/> once they are all shown, or when it has none: the round is announced then.
+    /// </summary>
+    public int? SlideIndex { get; init; }
 }

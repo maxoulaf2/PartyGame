@@ -43,6 +43,8 @@ internal static partial class PackProblemMessages
         [PackProblemCode.PackArchiveTooLarge] = "Le zip dépasse 2 Go une fois décompressé.",
         [PackProblemCode.PackArchiveExtractionFailed] = "Le zip n'a pas pu être décompressé sur le serveur : disque plein ou écriture refusée.",
         [PackProblemCode.PackIdConflict] = "Un dossier et un zip, ou deux zips, s'appellent tous deux « {id} » : renommez ou retirez l'un d'eux.",
+        [PackProblemCode.SlideEmpty] = "Slide vide : donnez-lui une image, une vidéo ou un texte",
+        [PackProblemCode.SlideImageAndVideo] = "Slide avec une image et une vidéo : gardez l'une ou l'autre",
         [PackProblemCode.QuizCorrectChoiceMissing] = "Question sans bonne réponse : marquez une proposition avec \"correct\": true",
         [PackProblemCode.QuizCorrectChoiceDuplicated] = "Question avec plusieurs bonnes réponses : une seule proposition doit avoir \"correct\": true",
         [PackProblemCode.QuizChoiceDuplicated] = "Proposition en double : « {choice} »",
@@ -64,8 +66,9 @@ internal static partial class PackProblemMessages
         ["boolean"] = "true ou false",
         ["array"] = "une liste entre crochets [ ]",
         ["object"] = "un objet entre accolades { }",
-        ["image"] = "une image .jpg, .jpeg, .png ou .webp",
+        ["image"] = "une image .jpg, .jpeg, .png, .webp ou .gif",
         ["audio"] = "un fichier .mp3",
+        ["video"] = "une vidéo .mp4 ou .webm",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>

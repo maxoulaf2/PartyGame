@@ -84,6 +84,9 @@ internal sealed class GameHub(
     /// <summary>SignalR target of <see cref="StartRoundAsync"/>, as the clients call it.</summary>
     public const string StartRound = nameof(StartRound);
 
+    /// <summary>SignalR target of <see cref="NextSlideAsync"/>, as the clients call it.</summary>
+    public const string NextSlide = nameof(NextSlide);
+
     /// <summary>SignalR target of <see cref="SkipRoundAsync"/>, as the clients call it.</summary>
     public const string SkipRound = nameof(SkipRound);
 
@@ -663,6 +666,30 @@ internal sealed class GameHub(
         // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
         await inputs
             .SubmitAsync(new Engine.Inputs.StartRound(request.RoundId, timeProvider.GetUtcNow()), CancellationToken.None)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Moves on from the slide shown before the round announced at the request of the game master. The loop alone decides
+    /// whether the request still names the slide shown, so that a double tap or two consoles move on only once. Nothing is
+    /// answered: the snapshots show the next slide, or the round announced, either way.
+    /// </summary>
+    /// <param name="message">A <see cref="NextSlideRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(NextSlide)]
+    public async Task NextSlideAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<NextSlideRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(NextSlide, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
+        await inputs
+            .SubmitAsync(
+                new Engine.Inputs.NextSlide(request.RoundId, request.SlideNumber, request.SkipRest, timeProvider.GetUtcNow()),
+                CancellationToken.None)
             .ConfigureAwait(false);
     }
 

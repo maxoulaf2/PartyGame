@@ -152,6 +152,7 @@ public sealed class PackLoader(RoundValidator validateRound)
             foreach (var round in reading.Rounds)
             {
                 problems.AddRange(validateRound(round.Round, round.Path));
+                problems.AddRange(SlideCheck.Check(round.Round, round.Path));
             }
 
             problems.AddRange(MediaCheck.Check(fullPath, reading));

@@ -14,6 +14,7 @@ import type { GameMasterScheduledRound } from './GameMasterScheduledRound';
 import type { Phase } from './Phase';
 import type { RankedPlayer } from './RankedPlayer';
 import type { RoundInfo } from './RoundInfo';
+import type { SlideView } from './SlideView';
 
 export interface GameMasterSnapshot {
     readonly gameId: GameId;
@@ -28,6 +29,7 @@ export interface GameMasterSnapshot {
     readonly packTitle: string | null;
     readonly round: RoundInfo | null;
     readonly roundView: GameMasterRoundView | null;
+    readonly slide: SlideView | null;
     readonly ranking: readonly RankedPlayer[];
     readonly nextRoundTitle: string | null;
     readonly roundSkipped: boolean;

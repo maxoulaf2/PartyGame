@@ -54,7 +54,7 @@ Avec les valeurs par défaut, une question de 4 réponses rapporte 500, 400, 300
 |---|---|---|
 | `text` | Oui | Texte de la question ou thème du top, de 1 à 200 caractères. |
 | `answers` | Oui | Réponses, de la n° 1 à la dernière du classement : de 2 à 10, chacune de 1 à 60 caractères. |
-| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png` ou `.webp`. La casse doit être exactement celle du fichier. |
+| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
 
 ### Vérifications au chargement
 

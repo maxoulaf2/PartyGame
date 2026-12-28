@@ -16,6 +16,7 @@ public sealed class MediaProblemsTests : IDisposable
     [InlineData("photo.jpg", "photo.jpg")]
     [InlineData("images/vacances/photo.jpeg", "images/vacances/photo.jpeg")]
     [InlineData("images/photo.WEBP", "images/photo.WEBP")]
+    [InlineData("images/anim.gif", "images/anim.gif")]
     public void Load_MediaPresentWithTheSameCase_IsValid(string image, string file)
     {
         // When
@@ -75,7 +76,7 @@ public sealed class MediaProblemsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("images/anim.gif", ".gif")]
+    [InlineData("images/dessin.bmp", ".bmp")]
     [InlineData("images/photo", "")]
     [InlineData("sons/extrait.mp3", ".mp3")]
     public void Load_MediaOfAnUnsupportedType_IsReported(string image, string extension)
@@ -91,13 +92,13 @@ public sealed class MediaProblemsTests : IDisposable
     public void Load_MediaOfAnUnsupportedTypeAndMissing_ReportsBoth()
     {
         // When
-        var pack = _packs.Load(Pack(Quiz(QuestionWithImage("anim.gif"))));
+        var pack = _packs.Load(Pack(Quiz(QuestionWithImage("dessin.bmp"))));
 
         // Then
         Assert.Equal(
             [
-                $"PackMediaTypeUnsupported pack.json {ImagePath} expected=image extension=.gif media=anim.gif",
-                $"PackMediaMissing pack.json {ImagePath} media=anim.gif",
+                $"PackMediaTypeUnsupported pack.json {ImagePath} expected=image extension=.bmp media=dessin.bmp",
+                $"PackMediaMissing pack.json {ImagePath} media=dessin.bmp",
             ],
             Describe(pack));
     }

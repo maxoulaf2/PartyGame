@@ -93,6 +93,7 @@ function fakeServer(options: { startFails?: boolean } = {}) {
                     method === 'CheckSavedGameMedia' ||
                     method === 'NextRound' ||
                     method === 'StartRound' ||
+                    method === 'NextSlide' ||
                     method === 'SkipRound' ||
                     method === 'ReturnToLobby' ||
                     method === 'ShowJoinCode' ||
@@ -176,6 +177,7 @@ function snapshot(version: number): GameMasterSnapshot {
         packTitle: null,
         round: null,
         roundView: null,
+        slide: null,
         ranking: [],
         nextRoundTitle: null,
         roundSkipped: false,
@@ -720,6 +722,32 @@ describe('GameMasterSession', () => {
             expect(await session.startRound(roundId)).toBe('unreachable');
             expect(server.connection.invoke).not.toHaveBeenCalledWith(
                 'StartRound',
+                expect.anything(),
+            );
+        });
+    });
+
+    describe('nextSlide', () => {
+        it('names the round announced and the slide shown, and whether to skip the rest', async () => {
+            const { session, server } = await grantedSession();
+
+            const outcome = await session.nextSlide(roundId, 2, true);
+
+            expect(outcome).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('NextSlide', {
+                roundId,
+                slideNumber: 2,
+                skipRest: true,
+            });
+        });
+
+        it('sends nothing while disconnected', async () => {
+            const { session, server } = await grantedSession();
+            server.drop();
+
+            expect(await session.nextSlide(roundId, 1, false)).toBe('unreachable');
+            expect(server.connection.invoke).not.toHaveBeenCalledWith(
+                'NextSlide',
                 expect.anything(),
             );
         });

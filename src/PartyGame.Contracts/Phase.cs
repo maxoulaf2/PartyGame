@@ -9,6 +9,12 @@ public enum Phase
     Lobby,
 
     /// <summary>
+    /// A slide of the round to come is shown full screen on the TV screen, before the round is announced: the game master
+    /// moves on from one to the next.
+    /// </summary>
+    Slide,
+
+    /// <summary>
     /// A round of the pack is announced, its rule recalled, and the game master has yet to start it: its game mode does not
     /// play it yet.
     /// </summary>

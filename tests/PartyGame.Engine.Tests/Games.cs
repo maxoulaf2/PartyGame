@@ -128,6 +128,54 @@ internal static class Games
         return Accepted(Accepted(LobbyWith(nicknames), Loaded(Pack, pack)), Select(pack.Id));
     }
 
+    /// <summary>The animated image of the first slide of <see cref="SlidePack"/>.</summary>
+    public static readonly MediaPath SlideImage = new("gags/chat-qui-rate-son-saut.gif");
+
+    /// <summary>The video of the second slide of <see cref="SlidePack"/>.</summary>
+    public static readonly MediaPath SlideVideo = new("gags/chute-a-velo.mp4");
+
+    /// <summary>The caption of the first slide of <see cref="SlidePack"/>.</summary>
+    public const string SlideCaption = "Le félin manque sa cible";
+
+    /// <summary>The text of the third and last slide of the first round of <see cref="SlidePack"/>.</summary>
+    public const string SlideJoke = "Pourquoi les plongeurs plongent-ils en arrière ?";
+
+    /// <summary>The text of the slide of the second round of <see cref="SlidePack"/>.</summary>
+    public const string SlideTeaser = "Silence, on tourne la page";
+
+    /// <summary>
+    /// A pack of two rounds: the first one after three slides, an animated image with a caption, a video and a text; the
+    /// second one after a slide of text.
+    /// </summary>
+    public static CatalogPack SlidePack() =>
+        ValidPack(
+            "humour",
+            "Soirée blagues",
+            [
+                new FakeRoundDescriptor
+                {
+                    Title = "Mise en jambes",
+                    Slides = [new Slide { Image = SlideImage, Text = SlideCaption }, new Slide { Video = SlideVideo }, new Slide { Text = SlideJoke }],
+                },
+                new FakeRoundDescriptor { Title = "Grande finale", Slides = [new Slide { Text = SlideTeaser }] },
+            ]) with
+        {
+            Media = [SlideImage, SlideVideo],
+        };
+
+    /// <summary>
+    /// A lobby with the given players, where <see cref="SlidePack"/> is chosen.
+    /// </summary>
+    public static GameState SlideLobbyWith(params string[] nicknames)
+    {
+        var pack = SlidePack();
+        return Accepted(Accepted(LobbyWith(nicknames), Loaded(Pack, pack)), Select(pack.Id));
+    }
+
+    /// <summary>The game master moves on from the slide shown before the round announced.</summary>
+    public static NextSlide NextSlide(GameState state, bool skipRest = false) =>
+        new(state.CurrentRound!.Id, state.CurrentRound.SlideIndex!.Value + 1, skipRest, Now);
+
     /// <summary>A pack with a missing media file and a question without correct choice.</summary>
     public static CatalogPack InvalidPack(string id, string title = "Pack cassé") =>
         new(
@@ -177,7 +225,7 @@ internal static class Games
     /// </summary>
     public static GameState NextRoundStarted(GameState state)
     {
-        var announced = Accepted(state, NextRound(state), seed: 43);
+        var announced = SlidesSkipped(Accepted(state, NextRound(state), seed: 43));
         return Accepted(announced, StartRound(announced));
     }
 
@@ -257,6 +305,7 @@ internal static class Games
             return state;
         }
 
+        state = SlidesSkipped(state);
         state = Accepted(state, StartRound(state));
         if (phase == GamePhase.Round)
         {
@@ -272,6 +321,12 @@ internal static class Games
         state = NextRoundStarted(state);
         return Accepted(state, GameMasterActs(state, FakeGameMasterIntent.Finish));
     }
+
+    /// <summary>
+    /// The state once the game master skipped the slides of the round announced, if it has some.
+    /// </summary>
+    public static GameState SlidesSkipped(GameState state) =>
+        state.CurrentRound?.SlideIndex is null ? state : Accepted(state, NextSlide(state, skipRest: true));
 
     /// <summary>
     /// The state with the given scores, one per player in order of arrival, as the rounds played would have awarded them.

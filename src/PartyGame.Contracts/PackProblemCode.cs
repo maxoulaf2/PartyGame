@@ -72,7 +72,7 @@ public enum PackProblemCode
     /// <summary>
     /// The extension of a media file is not one its property accepts. The <c>media</c> parameter is the path, the
     /// <c>extension</c> parameter its extension, empty when it has none, and the <c>expected</c> parameter the kind of file
-    /// the property accepts: <c>image</c> or <c>audio</c>.
+    /// the property accepts: <c>image</c>, <c>audio</c> or <c>video</c>.
     /// </summary>
     PackMediaTypeUnsupported,
 
@@ -138,6 +138,16 @@ public enum PackProblemCode
     /// file is the one of the archive, the path <c>$</c>, and the <c>id</c> parameter the identifier.
     /// </summary>
     PackIdConflict,
+
+    /// <summary>
+    /// A slide has neither image, nor video, nor text: it would show nothing. The path is the one of the slide.
+    /// </summary>
+    SlideEmpty,
+
+    /// <summary>
+    /// A slide has both an image and a video, which would hide one another. The path is the one of the slide.
+    /// </summary>
+    SlideImageAndVideo,
 
     /// <summary>A question of a quiz round has no correct choice. The path is the one of the question.</summary>
     QuizCorrectChoiceMissing,

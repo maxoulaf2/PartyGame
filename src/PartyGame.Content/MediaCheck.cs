@@ -21,12 +21,17 @@ internal static class MediaCheck
     /// The extensions of the images, shown on the TV screen.
     /// </summary>
     public static readonly FrozenSet<string> ImageExtensions =
-        FrozenSet.Create(StringComparer.OrdinalIgnoreCase, ".jpg", ".jpeg", ".png", ".webp");
+        FrozenSet.Create(StringComparer.OrdinalIgnoreCase, ".jpg", ".jpeg", ".png", ".webp", ".gif");
 
     /// <summary>
     /// The extensions of the audio files, played by the TV screen.
     /// </summary>
     public static readonly FrozenSet<string> AudioExtensions = FrozenSet.Create(StringComparer.OrdinalIgnoreCase, ".mp3");
+
+    /// <summary>
+    /// The extensions of the videos, played by the TV screen.
+    /// </summary>
+    public static readonly FrozenSet<string> VideoExtensions = FrozenSet.Create(StringComparer.OrdinalIgnoreCase, ".mp4", ".webm");
 
     // Refused in file names by Windows, so a pack that uses them on Linux could not be copied to a PC.
     private static readonly SearchValues<char> _forbiddenCharacters = SearchValues.Create("<>:\"|?*");
@@ -74,14 +79,14 @@ internal static class MediaCheck
         }
 
         var extension = Path.GetExtension(segments[^1]);
-        var supported = (reference.IsAudio ? AudioExtensions : ImageExtensions).Contains(extension);
+        var supported = ExtensionsOf(reference.Kind).Contains(extension);
         if (!supported)
         {
             yield return Problem(
                 PackProblemCode.PackMediaTypeUnsupported,
                 reference,
                 ("extension", extension),
-                ("expected", reference.IsAudio ? "audio" : "image"));
+                ("expected", ExpectedOf(reference.Kind)));
         }
 
         if (Find(folder, segments) is not { } actual)
@@ -92,7 +97,7 @@ internal static class MediaCheck
         {
             yield return Problem(PackProblemCode.PackMediaCaseMismatch, reference, ("actual", actual));
         }
-        else if (reference.IsAudio && supported && !durations.ContainsKey(reference.Media))
+        else if (reference.Kind == MediaKind.Audio && supported && !durations.ContainsKey(reference.Media))
         {
             if (Mp3File.Read(Path.Combine([folder, .. segments])) is { } mp3)
             {
@@ -104,6 +109,21 @@ internal static class MediaCheck
             }
         }
     }
+
+    private static FrozenSet<string> ExtensionsOf(MediaKind kind) => kind switch
+    {
+        MediaKind.Audio => AudioExtensions,
+        MediaKind.Video => VideoExtensions,
+        _ => ImageExtensions,
+    };
+
+    // The kind of file a property accepts, as the problem names it.
+    private static string ExpectedOf(MediaKind kind) => kind switch
+    {
+        MediaKind.Audio => "audio",
+        MediaKind.Video => "video",
+        _ => "image",
+    };
 
     private static bool IsOutsidePack(string media) =>
         media.StartsWith('/')

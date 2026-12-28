@@ -15,9 +15,9 @@ namespace PartyGame.Engine.Rounds;
 internal static class RoundFlow
 {
     /// <summary>
-    /// Announces the first round to come of the programme, which its game mode does not play until the game master starts
-    /// it; the current round, if any, joins those past. The ranking the players leave is remembered, for the next one to
-    /// show who gained or lost places: none before the first round.
+    /// Announces the first round to come of the programme, after its slides if it has some: its game mode does not play it
+    /// until the game master starts it. The current round, if any, joins those past. The ranking the players leave is
+    /// remembered, for the next one to show who gained or lost places: none before the first round.
     /// </summary>
     public static Transition Announce(GameState state, GameContext context)
     {
@@ -32,12 +32,16 @@ internal static class RoundFlow
         }
 
         var ranks = state.CurrentRound is null ? [] : Ranking.Of(state.Players).ToDictionary(s => s.Player.Id, s => s.Rank);
+        var index = schedule.Upcoming[0];
         return new(
             state with
             {
                 Phase = GamePhase.RoundIntro,
                 Players = [.. state.Players.Select(p => p with { PreviousRank = ranks.TryGetValue(p.Id, out var rank) ? rank : null })],
-                CurrentRound = new PlayedRound(NewRoundId(context.Random), schedule.Upcoming[0], State: null),
+                CurrentRound = new PlayedRound(NewRoundId(context.Random), index, State: null)
+                {
+                    SlideIndex = state.Rounds[index].Slides.IsEmpty ? null : 0,
+                },
                 Schedule = schedule with { Upcoming = schedule.Upcoming.RemoveAt(0) },
             },
             []);
@@ -60,6 +64,11 @@ internal static class RoundFlow
             return Transition.Rejected(state, RejectionReason.RoundMismatch);
         }
 
+        if (round.SlideIndex is not null)
+        {
+            return Transition.Rejected(state, RejectionReason.SlidesInProgress);
+        }
+
         var descriptor = state.Rounds[round.Index];
         var started = modes.For(descriptor).Start(descriptor, state, context);
         if (started.Rejection is { } rejection)
@@ -69,6 +78,33 @@ internal static class RoundFlow
 
         var playing = round with { State = started.State };
         return Apply(state with { Phase = GamePhase.Round, CurrentRound = playing }, playing, started, context);
+    }
+
+    /// <summary>
+    /// Moves on from the slide shown before the round announced that the game master names: to the next one, or to the
+    /// announcement of the round after the last one or when the game master skips the rest. A request sent twice, or by two
+    /// consoles at once, moves on only once.
+    /// </summary>
+    public static Transition NextSlide(GameState state, NextSlide next)
+    {
+        if (state is not { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } index } round })
+        {
+            return Transition.Rejected(state, RejectionReason.NoSlideShown);
+        }
+
+        if (round.Id != next.RoundId)
+        {
+            return Transition.Rejected(state, RejectionReason.RoundMismatch);
+        }
+
+        if (index + 1 != next.SlideNumber)
+        {
+            return Transition.Rejected(state, RejectionReason.SlideMismatch);
+        }
+
+        var following = index + 1;
+        int? shown = next.SkipRest || following == state.Rounds[round.Index].Slides.Length ? null : following;
+        return new Transition(state with { CurrentRound = round with { SlideIndex = shown } }, []);
     }
 
     /// <summary>

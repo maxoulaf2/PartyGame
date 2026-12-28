@@ -57,6 +57,10 @@ describe('selectGameScreen', () => {
         });
     });
 
+    it('shows the slide of the round to come, which the page finds in its snapshot', () => {
+        expect(selectGameScreen(progress('Slide', round), findView)).toEqual({ kind: 'slide' });
+    });
+
     it('shows the introduction of the round announced, without any view', () => {
         expect(selectGameScreen(progress('RoundIntro', round), findView)).toEqual({
             kind: 'roundIntro',

@@ -51,6 +51,7 @@ function fakeLobby(
         packTitle: null,
         round: null,
         roundView: null,
+        slide: null,
         ranking: [],
         nextRoundTitle: null,
         roundSkipped: false,
@@ -953,4 +954,35 @@ test('/gm/ cannot resume while media files are missing, until they are checked a
 
     await expect(resume).toBeEnabled();
     await expect(page.getByRole('list', { name: fr.gm.resume.missingMediaLabel })).toHaveCount(0);
+});
+
+test('/gm/ shows the slide on the TV screen, then moves on from it or skips the rest', async ({
+    page,
+}) => {
+    const text = 'Pourquoi les plongeurs plongent-ils en arrière ?';
+    const hub = await serveGameMasterSnapshot(page, {
+        ...fakeLobby(),
+        phase: 'Slide',
+        packCatalog: null,
+        selectedPackId: 'soiree',
+        packTitle: 'Grande soirée',
+        round: firstRound,
+        slide: { number: 1, count: 2, imageUrl: null, videoUrl: null, text },
+    });
+
+    await openConsole(page);
+
+    await expect(page.getByText(fill(fr.gm.slide.position, { number: 1, count: 2 }))).toBeVisible();
+    await expect(page.getByText(text)).toBeVisible();
+    await expect(page.getByRole('button', { name: fr.gm.startRound.action })).toHaveCount(0);
+    await page.getByRole('button', { name: fr.gm.slide.next }).click();
+    await page.getByRole('button', { name: fr.gm.slide.skip }).click();
+
+    // Each request names the slide it moves on from: sent twice, it moves on only once.
+    await expect
+        .poll(() => hub.slides)
+        .toEqual([
+            { roundId: firstRound.roundId, slideNumber: 1, skipRest: false },
+            { roundId: firstRound.roundId, slideNumber: 1, skipRest: true },
+        ]);
 });

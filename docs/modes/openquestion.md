@@ -50,7 +50,7 @@ Une manche de questions ouvertes est une activité de `rounds` dont le `type` va
 | `acceptedAnswers` | Non | Autres réponses acceptées, de 0 à 20, chacune de 1 caractère à `maxLength`. Inutile d'y répéter une variante de casse, d'accents ou d'article : la normalisation s'en charge. |
 | `inputMode` | Non | Clavier des téléphones : `"text"` (par défaut) ou `"numeric"`, pour un nombre entier écrit en chiffres, comparé sans tolérance. |
 | `answerSeconds` | Non | Durée de réponse de cette question, de 5 à 120 secondes, à la place de celle de la manche. |
-| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png` ou `.webp`. Affichée sur la TV avec la question. |
+| `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. Affichée sur la TV avec la question. |
 
 ### Vérifications au chargement
 

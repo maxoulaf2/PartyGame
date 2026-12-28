@@ -20,7 +20,7 @@ public sealed record QuizQuestion
     /// <summary>
     /// An optional image, shown on the TV screen only.
     /// </summary>
-    [Description("Image facultative, affichée sur l'écran TV seulement : chemin d'un fichier .jpg, .jpeg, .png ou .webp du pack.")]
+    [Description("Image facultative, affichée sur l'écran TV seulement : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.")]
     public MediaPath? Image { get; init; }
 
     /// <summary>

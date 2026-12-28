@@ -28,7 +28,7 @@ public sealed class GameEngine(GameModes modes) : IGameEngine
             return Transition.Rejected(state, RejectionReason.GamePending);
         }
 
-        if (state.PausedAt is not null && input is NextRound or StartRound or SkipRound or PlayerRoundInput or GameMasterRoundInput or TimerElapsed)
+        if (state.PausedAt is not null && input is NextRound or NextSlide or StartRound or SkipRound or PlayerRoundInput or GameMasterRoundInput or TimerElapsed)
         {
             // Nothing moves in a round: the timers were cancelled, but one may have elapsed just before the pause.
             return Transition.Rejected(state, RejectionReason.GamePaused);
@@ -58,6 +58,7 @@ public sealed class GameEngine(GameModes modes) : IGameEngine
             StopPreview stop => PackPreviewing.Stop(state),
             PacksLoaded loaded => PackChoice.Load(state, loaded, context),
             NextRound next => RoundFlow.Next(state, next, context),
+            NextSlide next => RoundFlow.NextSlide(state, next),
             StartRound start => RoundFlow.Start(state, start, modes, context),
             SkipRound skip => RoundFlow.Skip(state, skip, context),
             ReorderRounds reorder => Programme.Reorder(state, reorder),

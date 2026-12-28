@@ -6,9 +6,11 @@
 import type { DisplayRoundView } from './DisplayRoundView';
 import type { RoundInfo } from './RoundInfo';
 import type { RoundStep } from './RoundStep';
+import type { SlideView } from './SlideView';
 
 export interface DisplayPreview {
     readonly round: RoundInfo;
     readonly step: RoundStep;
-    readonly view: DisplayRoundView;
+    readonly view: DisplayRoundView | null;
+    readonly slide: SlideView | null;
 }

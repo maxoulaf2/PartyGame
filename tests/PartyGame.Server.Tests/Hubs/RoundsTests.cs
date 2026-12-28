@@ -531,6 +531,7 @@ public sealed class RoundsTests : IAsyncDisposable
     [InlineData(GameHub.SendGameMasterRoundIntent)]
     [InlineData(GameHub.NextRound)]
     [InlineData(GameHub.StartRound)]
+    [InlineData(GameHub.NextSlide)]
     [InlineData(GameHub.SkipRound)]
     [InlineData(GameHub.ReturnToLobby)]
     public async Task GameMasterRoundIntent_NotAuthenticatedAsGameMaster_IsIgnored(string method)
@@ -551,6 +552,7 @@ public sealed class RoundsTests : IAsyncDisposable
         {
             GameHub.NextRound => Message(new NextRoundRequest(roundId)),
             GameHub.StartRound => Message(new StartRoundRequest(roundId)),
+            GameHub.NextSlide => Message(new NextSlideRequest(roundId, 1, SkipRest: false)),
             GameHub.SkipRound => Message(new SkipRoundRequest(roundId)),
             GameHub.ReturnToLobby => Message(new ReturnToLobbyRequest(Game.State.GameId)),
             _ => Message<GameMasterRoundIntent>(new QuizSkipQuestion(roundId, 1)),
