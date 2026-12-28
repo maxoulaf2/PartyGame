@@ -140,6 +140,51 @@
         </p>
     {/if}
 
+    <!-- Before the answers: with many players, a long list would push the actions out of sight. -->
+    <div class="actions">
+        {#if view.phase === 'Presentation'}
+            <button
+                type="button"
+                disabled={!interactive || sending}
+                onclick={() => step('openquestion.showQuestion')}
+            >
+                {fr.modes.openquestion.gm.showQuestion}
+            </button>
+        {:else if view.phase === 'Locked'}
+            <button type="button" disabled={!interactive || sending} onclick={judge}>
+                {fr.modes.openquestion.gm.validate}
+            </button>
+        {:else if view.phase === 'Judged'}
+            <button
+                type="button"
+                disabled={!interactive || sending}
+                onclick={() => step('openquestion.revealAnswer')}
+            >
+                {fr.modes.openquestion.gm.revealAnswer}
+            </button>
+        {:else if view.phase === 'Revealed'}
+            <button
+                type="button"
+                disabled={!interactive || sending}
+                onclick={() => step('openquestion.nextQuestion')}
+            >
+                {lastQuestion
+                    ? fr.modes.openquestion.gm.endRound
+                    : fr.modes.openquestion.gm.nextQuestion}
+            </button>
+        {/if}
+        {#if view.phase !== 'Revealed'}
+            <button
+                type="button"
+                class="secondary"
+                disabled={!interactive || sending}
+                onclick={() => (skipping = view.questionNumber)}
+            >
+                {fr.modes.openquestion.gm.skipQuestion}
+            </button>
+        {/if}
+    </div>
+
     {#if view.questionShown}
         <p class="answered" role="status">
             {fill(fr.modes.openquestion.answered, {
@@ -203,50 +248,6 @@
             {/if}
         {/if}
     {/if}
-
-    <div class="actions">
-        {#if view.phase === 'Presentation'}
-            <button
-                type="button"
-                disabled={!interactive || sending}
-                onclick={() => step('openquestion.showQuestion')}
-            >
-                {fr.modes.openquestion.gm.showQuestion}
-            </button>
-        {:else if view.phase === 'Locked'}
-            <button type="button" disabled={!interactive || sending} onclick={judge}>
-                {fr.modes.openquestion.gm.validate}
-            </button>
-        {:else if view.phase === 'Judged'}
-            <button
-                type="button"
-                disabled={!interactive || sending}
-                onclick={() => step('openquestion.revealAnswer')}
-            >
-                {fr.modes.openquestion.gm.revealAnswer}
-            </button>
-        {:else if view.phase === 'Revealed'}
-            <button
-                type="button"
-                disabled={!interactive || sending}
-                onclick={() => step('openquestion.nextQuestion')}
-            >
-                {lastQuestion
-                    ? fr.modes.openquestion.gm.endRound
-                    : fr.modes.openquestion.gm.nextQuestion}
-            </button>
-        {/if}
-        {#if view.phase !== 'Revealed'}
-            <button
-                type="button"
-                class="secondary"
-                disabled={!interactive || sending}
-                onclick={() => (skipping = view.questionNumber)}
-            >
-                {fr.modes.openquestion.gm.skipQuestion}
-            </button>
-        {/if}
-    </div>
 </div>
 {#if confirmingSkip}
     <ConfirmDialog

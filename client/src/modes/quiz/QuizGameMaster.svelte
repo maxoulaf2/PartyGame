@@ -152,42 +152,7 @@
         {/each}
     </ol>
 
-    {#if answersOpened}
-        <p class="answered" role="status">
-            {fill(fr.modes.quiz.answered, {
-                answered: answeredCount,
-                participants: view.answers.length,
-            })}{#if allAnswered}
-                · <strong>{fr.modes.quiz.allAnswered}</strong>{/if}
-        </p>
-        <ul class="players" aria-label={fr.modes.quiz.gm.answersLabel}>
-            {#each view.answers as answer (answer.playerId)}
-                <li>
-                    <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-                    <span class="nickname">{answer.nickname}</span>
-                    <span class="answer">
-                        {#if answer.choice !== null}
-                            <ChoiceMarker letter={answer.choice} />
-                        {:else}
-                            <span class="none">
-                                {view.phase === 'Answering' || view.phase === 'Presentation'
-                                    ? fr.modes.quiz.gm.waitingAnswer
-                                    : fr.modes.quiz.noAnswer}
-                            </span>
-                        {/if}
-                        {#if answer.points !== null}
-                            <span class="points">
-                                {fill(fr.modes.quiz.pointsEarned, {
-                                    points: formatNumber(answer.points),
-                                })}
-                            </span>
-                        {/if}
-                    </span>
-                </li>
-            {/each}
-        </ul>
-    {/if}
-
+    <!-- Before the answers: with many players, a long list would push the actions out of sight. -->
     <div class="actions">
         {#if view.phase === 'Presentation'}
             {#if !view.questionShown}
@@ -246,6 +211,42 @@
             </button>
         {/if}
     </div>
+
+    {#if answersOpened}
+        <p class="answered" role="status">
+            {fill(fr.modes.quiz.answered, {
+                answered: answeredCount,
+                participants: view.answers.length,
+            })}{#if allAnswered}
+                · <strong>{fr.modes.quiz.allAnswered}</strong>{/if}
+        </p>
+        <ul class="players" aria-label={fr.modes.quiz.gm.answersLabel}>
+            {#each view.answers as answer (answer.playerId)}
+                <li>
+                    <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
+                    <span class="nickname">{answer.nickname}</span>
+                    <span class="answer">
+                        {#if answer.choice !== null}
+                            <ChoiceMarker letter={answer.choice} />
+                        {:else}
+                            <span class="none">
+                                {view.phase === 'Answering' || view.phase === 'Presentation'
+                                    ? fr.modes.quiz.gm.waitingAnswer
+                                    : fr.modes.quiz.noAnswer}
+                            </span>
+                        {/if}
+                        {#if answer.points !== null}
+                            <span class="points">
+                                {fill(fr.modes.quiz.pointsEarned, {
+                                    points: formatNumber(answer.points),
+                                })}
+                            </span>
+                        {/if}
+                    </span>
+                </li>
+            {/each}
+        </ul>
+    {/if}
 </div>
 {#if confirmingSkip}
     <ConfirmDialog
