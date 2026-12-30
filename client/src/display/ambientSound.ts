@@ -99,6 +99,9 @@ function findsOf(view: DisplayRoundView, player: string): number {
  */
 export function playSound(previous: DisplaySnapshot, current: DisplaySnapshot): PlaySound | null {
     if (previous.phase === 'Lobby' && current.phase === 'Lobby') {
+        if (current.slide !== null) {
+            return null; // over the introduction, whose video may be playing
+        }
         const known = new Set(previous.players.map((player) => player.id));
         return current.players.some((player) => !known.has(player.id)) ? 'playerJoined' : null;
     }
@@ -270,7 +273,7 @@ export class AmbientSound {
 
         if (!allowed || excerpt) {
             this.#loop.stop();
-        } else if (snapshot.phase === 'Lobby') {
+        } else if (snapshot.phase === 'Lobby' && snapshot.slide === null) {
             this.#loop.play(urlOf(snapshot.sounds, 'lobby'), {
                 loop: true,
                 volume: loopVolume,

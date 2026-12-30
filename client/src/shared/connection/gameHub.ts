@@ -40,6 +40,7 @@ import type {
     StartPreviewRequest,
     StartRoundRequest,
     NextSlideRequest,
+    NextIntroSlideRequest,
     ReturnToLobbyRequest,
     PauseGameRequest,
     AdjustScoreRequest,
@@ -74,6 +75,8 @@ export interface GameHubMethods {
     CheckSavedGameMedia: { args: []; result: null };
     NextRound: { args: [request: NextRoundRequest]; result: null };
     StartRound: { args: [request: StartRoundRequest]; result: null };
+    NextIntroSlide: { args: [request: NextIntroSlideRequest]; result: null };
+    ReplayIntro: { args: []; result: null };
     NextSlide: { args: [request: NextSlideRequest]; result: null };
     SkipRound: { args: [request: SkipRoundRequest]; result: null };
     ReturnToLobby: { args: [request: ReturnToLobbyRequest]; result: null };

@@ -52,7 +52,8 @@ internal static class PackChoice
     /// </summary>
     /// <remarks>
     /// A cancelled selection is never replaced by another pack, even a single valid one: the game would not play the pack
-    /// the game master chose without them noticing. The media files of <c>global.json</c> get theirs too.
+    /// the game master chose without them noticing. The media files of <c>global.json</c> get theirs too,
+    /// and an introduction in progress starts over with its new slides, or ends when there are none left.
     /// </remarks>
     public static GameState WithCatalog(GameState state, PackCatalog catalog, Random random)
     {
@@ -68,7 +69,13 @@ internal static class PackChoice
         }
 
         return WithLobbyMusic(
-            state with { Catalog = catalog, SelectedPackId = selected, GlobalMedia = PackMedia.Draw(catalog.Global.Media, random) },
+            state with
+            {
+                Catalog = catalog,
+                SelectedPackId = selected,
+                GlobalMedia = PackMedia.Draw(catalog.Global.Media, random),
+                IntroSlideIndex = state.IntroSlideIndex is null || catalog.Global.Intro.IsEmpty ? null : 0,
+            },
             random);
     }
 

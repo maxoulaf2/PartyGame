@@ -36,7 +36,8 @@ namespace PartyGame.Contracts;
 /// What the game mode of the round in progress shows on the console, or <see langword="null"/> outside a round.
 /// </param>
 /// <param name="Slide">
-/// The slide the TV screen shows full screen before the round announced, or <see langword="null"/> when none is.
+/// The slide the TV screen shows full screen before the round announced or, in the lobby, the one of the introduction
+/// that hides it; <see langword="null"/> when none is.
 /// </param>
 /// <param name="Ranking">
 /// The players by rank, then in alphabetical order of nickname within a rank, between two rounds and once the game is

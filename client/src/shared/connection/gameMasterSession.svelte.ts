@@ -75,6 +75,8 @@ type GameMasterIntentMethod =
     | 'NextRound'
     | 'StartRound'
     | 'NextSlide'
+    | 'NextIntroSlide'
+    | 'ReplayIntro'
     | 'SkipRound'
     | 'ReturnToLobby'
     | 'ShowJoinCode'
@@ -302,6 +304,20 @@ export class GameMasterSession {
      */
     nextSlide(roundId: RoundId, slideNumber: number, skipRest: boolean): Promise<IntentOutcome> {
         return this.#send('NextSlide', { roundId, slideNumber, skipRest });
+    }
+
+    /**
+     * Moves on from slide `slideNumber` of the introduction, shown before the lobby: to the next
+     * slide, or to the lobby after the last one or with `skipRest`. Naming it makes the request
+     * safe to repeat, like `nextSlide`.
+     */
+    nextIntroSlide(slideNumber: number, skipRest: boolean): Promise<IntentOutcome> {
+        return this.#send('NextIntroSlide', { slideNumber, skipRest });
+    }
+
+    /** Plays the introduction again on the TV screen, from its first slide, in the lobby. */
+    replayIntro(): Promise<IntentOutcome> {
+        return this.#send('ReplayIntro');
     }
 
     /**

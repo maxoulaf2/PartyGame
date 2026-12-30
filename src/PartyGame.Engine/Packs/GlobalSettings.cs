@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 using PartyGame.Contracts;
 using PartyGame.Contracts.Packs;
 
@@ -20,4 +21,10 @@ public sealed record GlobalSettings(GlobalDescriptor? Descriptor, ImmutableArray
     /// The media files of a valid file, relative to the pack directory, each path once. Empty otherwise.
     /// </summary>
     public ImmutableArray<MediaPath> Media { get; init; } = [];
+
+    /// <summary>
+    /// The slides shown before the lobby: none when the file is absent, has problems, or defines none.
+    /// </summary>
+    [JsonIgnore] // read from the descriptor, which is persisted
+    public ImmutableArray<Slide> Intro => Descriptor?.Intro ?? [];
 }

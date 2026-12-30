@@ -65,7 +65,7 @@
                 "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
                 "type": "array",
                 "items": {
-                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
                   "type": "object",
                   "properties": {
                     "image": {
@@ -226,7 +226,7 @@
                 "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
                 "type": "array",
                 "items": {
-                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
                   "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
                 },
                 "minItems": 0,
@@ -316,7 +316,7 @@
                 "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
                 "type": "array",
                 "items": {
-                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
                   "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
                 },
                 "minItems": 0,
@@ -433,7 +433,7 @@
                 "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
                 "type": "array",
                 "items": {
-                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
                   "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
                 },
                 "minItems": 0,
@@ -566,7 +566,7 @@
                 "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
                 "type": "array",
                 "items": {
-                  "description": "Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
                   "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
                 },
                 "minItems": 0,

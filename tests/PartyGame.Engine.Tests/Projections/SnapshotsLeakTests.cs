@@ -3,6 +3,7 @@ using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Packs;
 using PartyGame.Engine.Projections;
 using PartyGame.Engine.State;
+using PartyGame.Engine.Tests.Lobby;
 using PartyGame.Engine.Tests.Rounds;
 using PartyGame.Tests.Shared.Leaks;
 
@@ -119,6 +120,12 @@ public sealed class SnapshotsLeakTests
             yield return ("preview of the chosen pack", Previewed(Games.PackId));
             var slides = Games.Accepted(Games.Accepted(Games.LobbyWith("Zoé", "Max"), Games.Loaded(Games.Pack, Games.SlidePack())), new StartPreview("humour", Games.Now));
             yield return ("preview of a slide", slides);
+
+            // The introduction hides the lobby on the TV screen: the phones learn nothing of it.
+            var introduced = Games.Accepted(IntroductionTests.Introduced(), Games.Join("Zoé"));
+            yield return ("introduction", introduced);
+            yield return ("second slide of the introduction", introduced with { IntroSlideIndex = 1 });
+            yield return ("introduction over", introduced with { IntroSlideIndex = null });
         }
     }
 
@@ -167,6 +174,8 @@ public sealed class SnapshotsLeakTests
         {
             var previewed = Previewed("illustre");
             yield return new SecretPair<GameState>("preview", previewed, previewed with { Preview = null }, Audience.Players);
+            var introduced = Games.Accepted(IntroductionTests.Introduced(), Games.Join("Zoé"));
+            yield return new SecretPair<GameState>("introduction", introduced, introduced with { IntroSlideIndex = null }, Audience.Players);
         }
 
         // Before the round starts, nothing of its content reaches anybody, not even the game master: only its title and
@@ -326,7 +335,8 @@ public sealed class SnapshotsLeakTests
         // A media file is named after what it shows, which may be the answer.
         var media = state.Media.Files.Values
             .Concat(state.Catalog.Packs.Where(p => p.Id == state.SelectedPackId).SelectMany(p => p.Media))
-            .Concat(state.Preview?.Media.Files.Values ?? []);
+            .Concat(state.Preview?.Media.Files.Values ?? [])
+            .Concat(state.GlobalMedia.Files.Values);
         foreach (var path in media.Select(m => m.Value).Distinct())
         {
             yield return new Secret(path, Audience.Everyone);
@@ -343,10 +353,12 @@ public sealed class SnapshotsLeakTests
             { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } slide } current } => state.Rounds[current.Index].Slides[slide].Text,
             { Preview: { } preview } when preview.StepIndex < preview.Pack.Rounds[preview.RoundIndex].Slides.Length =>
                 preview.Pack.Rounds[preview.RoundIndex].Slides[preview.StepIndex].Text,
+            { Phase: GamePhase.Lobby, IntroSlideIndex: { } slide } => state.Catalog.Global.Intro[slide].Text,
             _ => null,
         };
         var texts = state.Catalog.Packs.SelectMany(p => p.Descriptor?.Rounds ?? []).Concat(state.Pack?.Rounds ?? [])
             .SelectMany(r => r.Slides)
+            .Concat(state.Catalog.Global.Intro)
             .Select(s => s.Text)
             .OfType<string>()
             .Distinct(StringComparer.Ordinal);

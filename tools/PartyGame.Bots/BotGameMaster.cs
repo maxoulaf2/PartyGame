@@ -150,6 +150,12 @@ internal sealed class BotGameMaster : IAsyncDisposable
     {
         switch (snapshot)
         {
+            case { Phase: Phase.Lobby, Slide: { } intro }:
+                // Nobody watches the introduction of a game led by a bot either.
+                await _connection
+                    .InvokeAsync("NextIntroSlide", new NextIntroSlideRequest(intro.Number, SkipRest: true), cancellationToken)
+                    .ConfigureAwait(false);
+                return true;
             case { Phase: Phase.Lobby }:
                 await PrepareAsync(snapshot, cancellationToken).ConfigureAwait(false);
                 return true;

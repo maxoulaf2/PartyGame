@@ -69,6 +69,38 @@ public sealed class GlobalSettingsTests : IDisposable
     }
 
     [Fact]
+    public void LoadAll_GlobalFileWithIntro_ReadsItsSlidesAndMedia()
+    {
+        // Given
+        Write("intro/affiche.png", [0x89, 0x50, 0x4E, 0x47]);
+        WriteGlobal("""{ "formatVersion": 1, "intro": [{ "image": "intro/affiche.png" }, { "text": "Prêts ?" }] }""");
+
+        // When
+        var global = LoadAll().Global;
+
+        // Then
+        Assert.Empty(global.Problems);
+        Assert.Equal(["intro/affiche.png", null], global.Descriptor!.Intro.Select(slide => slide.Image?.Value));
+        Assert.Equal(["intro/affiche.png"], global.Media.Select(media => media.Value));
+    }
+
+    [Fact]
+    public void LoadAll_GlobalFileWithInvalidIntro_ReportsEachSlide()
+    {
+        // Given
+        WriteGlobal("""{ "formatVersion": 1, "intro": [{}, { "image": "intro/absente.png" }, { "image": "a.png", "video": "b.mp4" }] }""");
+
+        // When
+        var global = LoadAll().Global;
+
+        // Then
+        Assert.Null(global.Descriptor);
+        Assert.Contains("SlideEmpty global.json $.intro[0]", global.Problems.Select(problem => Describe(problem).TrimEnd()));
+        Assert.Contains("PackMediaMissing global.json $.intro[1].image media=intro/absente.png", global.Problems.Select(Describe));
+        Assert.Contains("SlideImageAndVideo global.json $.intro[2]", global.Problems.Select(problem => Describe(problem).TrimEnd()));
+    }
+
+    [Fact]
     public void LoadAll_GlobalFileNotJson_ReportsTheSyntaxError()
     {
         // Given

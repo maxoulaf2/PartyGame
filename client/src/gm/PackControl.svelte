@@ -136,7 +136,7 @@
                             {#if pack.isValid}
                                 <button
                                     type="button"
-                                    disabled={!interactive}
+                                    disabled={!interactive || snapshot.slide !== null}
                                     onclick={() => (previewing = pack.id)}
                                 >
                                     {fr.gm.preview.action}

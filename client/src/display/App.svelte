@@ -60,6 +60,8 @@
             ? game.current.joinAddress
             : null,
     );
+    // The introduction, which hides the lobby until the game master moves on from its last slide.
+    const intro = $derived(screen?.kind === 'lobby' ? (game.current?.slide ?? null) : null);
     // What changes the screen, and starts it afresh: a new round, step of a preview or ranking
     // replaces the previous one, never lingering in it. The phases of a round stay within its view.
     const screenKey = $derived.by(() => {
@@ -68,6 +70,9 @@
         }
         if (preview) {
             return `preview/${preview.round.roundId}/${preview.step.number}`;
+        }
+        if (intro) {
+            return `intro/${intro.number}`;
         }
         if (screen?.kind === 'slide') {
             return `slide/${game.current?.round?.roundId}/${game.current?.slide?.number}`;
@@ -181,6 +186,7 @@
                 <SlideScreen
                     slide={preview.slide}
                     paused={false}
+                    audioLocked={audioUnlocked === false}
                     reportMediaFailure={mediaFailed}
                 />
             {:else if PreviewView && preview.view}
@@ -202,12 +208,13 @@
                 steps: preview.step.count,
             })}
         </p>
-    {:else if snapshot?.slide && screen?.kind === 'slide'}
+    {:else if snapshot?.slide && (screen?.kind === 'slide' || screen?.kind === 'lobby')}
         <!-- Over the whole screen: nothing else of the game shows, not even the QR code. -->
         <ViewBoundary shown={snapshot} fallback={continuing}>
             <SlideScreen
                 slide={snapshot.slide}
                 paused={snapshot.pausedAt !== null}
+                audioLocked={audioUnlocked === false}
                 reportMediaFailure={mediaFailed}
             />
         </ViewBoundary>
@@ -263,7 +270,15 @@
 <ConnectionIndicator {status} tv />
 
 {#if gameMasterCode && gameMasterCodeShown}
-    <p class="game-master-code">{fill(fr.display.gameMasterCode, { code: gameMasterCode })}</p>
+    <p class="game-master-code" class:over-slide={intro !== null}>
+        {#if intro !== null && game.current?.joinAddress}
+            <!-- The lobby shows it otherwise: nobody sees the console of the server on the Pi. -->
+            {fill(fr.display.resumePendingAddress, {
+                url: composeJoinUrl(game.current.joinAddress, location),
+            })} ·
+        {/if}
+        {fill(fr.display.gameMasterCode, { code: gameMasterCode })}
+    </p>
 {/if}
 
 <style>
@@ -329,6 +344,14 @@
         font-size: 1.5rem;
         font-weight: 600;
         pointer-events: none;
+    }
+
+    /* Over any image: a band dark enough for 7:1. */
+    .game-master-code.over-slide {
+        padding: 0.2em 0.6em;
+        border-radius: var(--radius);
+        background: rgb(0 0 0 / 85%);
+        color: #fff;
     }
 
     /* Above the QR code of the lobby, within the 5% margin TVs may crop. */

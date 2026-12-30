@@ -51,6 +51,7 @@ Contraintes :
 ### Réglages globaux (`global.json`)
 
 - Un fichier facultatif `global.json`, à la racine du dossier des packs, porte les réglages communs à tous les packs : le titre affiché à la place de « PartyGame » et des sons par défaut. Son type, `GlobalDescriptor`, vit à côté de `PackDescriptor` et réutilise `PackSounds` ; son schéma, `schemas/global.schema.json`, est généré par la même commande.
+- Il porte aussi les slides d'introduction (`intro`), du même type `Slide` que celles des manches. Le moteur les joue dans le lobby (`IntroSlideIndex`), sans phase dédiée : l'inscription et la préparation de la partie continuent pendant que la TV les affiche.
 - Il est lu et validé comme un descripteur, avec les mêmes codes de problème ; ses chemins de médias sont relatifs au dossier des packs. Les sons se résolvent son par son : pack, puis `global.json`, puis le son embarqué.
 - Un fichier invalide ne bloque ni le serveur ni les packs : ses problèmes sont montrés au GM, et la partie garde le titre et les sons embarqués. Il est relu avec les packs.
 - Ses médias ont leur propre table d'identifiants dans l'état (`GameState.GlobalMedia`), tirée avec chaque catalogue, pour être servis dès le lobby sans jamais exposer leur chemin.

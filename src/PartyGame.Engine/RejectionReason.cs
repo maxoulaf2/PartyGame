@@ -193,6 +193,12 @@ public enum RejectionReason
     /// <summary>No pack is previewed: the preview ended, or never started.</summary>
     PreviewNotStarted,
 
+    /// <summary>The TV screen shows the introduction: the start of the game and the preview of a pack wait for its end.</summary>
+    IntroInProgress,
+
+    /// <summary>The game master plays the introduction again, but <c>global.json</c> defines none.</summary>
+    IntroMissing,
+
     /// <summary>The pack previewed has no such round, or the round no such step.</summary>
     PreviewStepUnknown,
 

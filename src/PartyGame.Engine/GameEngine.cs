@@ -56,6 +56,8 @@ public sealed class GameEngine(GameModes modes) : IGameEngine
             StartPreview preview => PackPreviewing.Start(state, preview, modes, context),
             ShowPreviewStep show => PackPreviewing.Show(state, show, modes, context),
             StopPreview stop => PackPreviewing.Stop(state),
+            NextIntroSlide next => Introduction.Next(state, next),
+            ReplayIntro => Introduction.Replay(state),
             PacksLoaded loaded => PackChoice.Load(state, loaded, context),
             NextRound next => RoundFlow.Next(state, next, context),
             NextSlide next => RoundFlow.NextSlide(state, next),

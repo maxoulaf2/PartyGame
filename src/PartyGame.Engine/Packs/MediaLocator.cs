@@ -24,7 +24,7 @@ public sealed class MediaLocator(GameModes modes)
 
         if (state.GlobalMedia.Find(id) is { } global)
         {
-            // The sounds of global.json belong to no step: the TV screen plays them all along the game.
+            // The files of global.json belong to no round: its sounds play all along the game, its slides before the lobby.
             return new MediaLocation(global, Round: null, Step: null);
         }
 

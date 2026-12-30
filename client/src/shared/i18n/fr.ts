@@ -462,6 +462,17 @@ export const fr = {
             image: 'Image de la slide',
             video: 'Vidéo de la slide',
         },
+        // The slides of global.json, shown full screen on the TV screen before the lobby.
+        intro: {
+            title: 'Introduction',
+            position: 'Slide {number}/{count} de l’introduction',
+            finish: 'Afficher le lobby',
+            skip: 'Passer l’introduction',
+            hint: 'La TV affiche la slide en plein écran. Le lobby et son QR code viennent après la dernière.',
+            replay: 'Rejouer l’introduction',
+            // Next to what waits for the end of the introduction.
+            startHint: 'La partie pourra être lancée après l’introduction.',
+        },
         startRound: {
             action: 'Commencer la manche',
             hint: 'Prenez le temps d’expliquer la règle : la manche démarre sur tous les écrans dès que vous la commencez.',

@@ -388,6 +388,18 @@ describe('AmbientSound', () => {
         expect(channel('effect')).toBeUndefined();
     });
 
+    it('keeps silent over the introduction, then plays the music of the lobby', () => {
+        const ambient = new AmbientSound();
+        const slide = { number: 1, count: 1, imageUrl: null, videoUrl: null, text: 'Bienvenue' };
+        ambient.update({ ...lobby, slide }, now);
+        ambient.update({ ...lobby, slide, players: [player(1)] }, now);
+        expect(channel('loop')).toBeUndefined();
+        expect(channel('effect')).toBeUndefined();
+
+        ambient.update({ ...lobby, players: [player(1)] }, now);
+        expect(channel('loop')?.src).toContain('lobby');
+    });
+
     it('pops over the music of the lobby', () => {
         const ambient = new AmbientSound();
         ambient.update(lobby, now);

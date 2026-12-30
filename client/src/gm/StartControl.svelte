@@ -21,12 +21,16 @@
     const playerCount = $derived(snapshot.players.length);
     const enoughPlayers = $derived(playerCount >= snapshot.minimumPlayerCount);
     const packChosen = $derived(snapshot.selectedPackId !== null);
-    const canStart = $derived(interactive && !sending && enoughPlayers && packChosen);
+    // In the lobby, a slide is one of the introduction, which plays to its end first.
+    const introOver = $derived(snapshot.slide === null);
+    const canStart = $derived(interactive && !sending && enoughPlayers && packChosen && introOver);
     // Every reason why the game cannot start yet, read with the button.
     const hints = $derived(
-        [packChosen ? null : 'start-pack-hint', enoughPlayers ? null : 'start-players-hint'].filter(
-            (id) => id !== null,
-        ),
+        [
+            introOver ? null : 'start-intro-hint',
+            packChosen ? null : 'start-pack-hint',
+            enoughPlayers ? null : 'start-players-hint',
+        ].filter((id) => id !== null),
     );
 
     async function start() {
@@ -55,6 +59,9 @@
     >
         {fr.gm.start.action}
     </button>
+    {#if !introOver}
+        <p id="start-intro-hint" class="hint">{fr.gm.intro.startHint}</p>
+    {/if}
     {#if !packChosen}
         <p id="start-pack-hint" class="hint">{fr.gm.start.packRequired}</p>
     {/if}

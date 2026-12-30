@@ -10,4 +10,5 @@ export interface GameMasterPackCatalog {
     readonly directory: string;
     readonly packs: readonly GameMasterPack[];
     readonly globalProblems: readonly PackProblem[];
+    readonly hasIntro: boolean;
 }

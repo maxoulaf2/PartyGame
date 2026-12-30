@@ -8,10 +8,12 @@
         slide: SlideView;
         /** Whether the game is paused: the video waits with it. */
         paused: boolean;
+        /** Whether the browser refuses to play sound until a click: a video then waits for it. */
+        audioLocked: boolean;
         reportMediaFailure: (url: string) => void;
     }
 
-    let { slide, paused, reportMediaFailure }: Props = $props();
+    let { slide, paused, audioLocked, reportMediaFailure }: Props = $props();
 
     // A media file that cannot be played leaves its text alone, or the waiting screen: never a
     // broken image on the TV, and the game master hears of it.
@@ -31,10 +33,10 @@
         if (video === null) {
             return;
         }
-        if (paused) {
+        if (paused || audioLocked) {
             video.pause();
         } else if (!video.ended) {
-            // Refused until the click on « Démarrer » unlocks the audio, which the page asks for.
+            // Refused while the page still finds out whether the audio is locked: played after the click.
             video.play().catch(() => {});
         }
     });

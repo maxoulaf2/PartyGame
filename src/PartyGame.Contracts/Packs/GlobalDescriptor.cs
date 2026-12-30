@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
@@ -21,6 +22,11 @@ public sealed record GlobalDescriptor
     /// The name of the file, at the root of the pack directory.
     /// </summary>
     public const string FileName = "global.json";
+
+    /// <summary>
+    /// The most slides of the introduction.
+    /// </summary>
+    public const int MaxIntroSlides = 20;
 
     /// <summary>
     /// The location of the JSON Schema, for the editor only: the server ignores it.
@@ -49,4 +55,12 @@ public sealed record GlobalDescriptor
     /// </summary>
     [Description("Sons facultatifs, à la place des sons embarqués, sauf si le pack joué définit les siens : chemins relatifs au dossier des packs.")]
     public PackSounds? Sounds { get; init; }
+
+    /// <summary>
+    /// The slides shown full screen on the TV screen from the start of the server, before the lobby, in this order: an
+    /// introduction to the game, none by default. Their paths are relative to the pack directory.
+    /// </summary>
+    [Length(0, MaxIntroSlides)]
+    [Description("Slides d'introduction facultatives, de 0 à 20, affichées en plein écran sur la TV dès le démarrage du serveur, avant le lobby, dans cet ordre : le game master passe de l'une à l'autre. Chemins relatifs au dossier des packs. Aucune si absent.")]
+    public ImmutableArray<Slide> Intro { get; init; } = [];
 }

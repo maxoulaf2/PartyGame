@@ -1,5 +1,9 @@
 {
   "$schema": "../schemas/global.schema.json",
   "formatVersion": 1,
-  "title": "Soirée du Nouvel An"
+  "title": "Soirée du Nouvel An",
+  "intro": [
+    { "text": "Bienvenue à la soirée du Nouvel An !" },
+    { "text": "Sortez vos téléphones :\nle QR code arrive…" }
+  ]
 }
