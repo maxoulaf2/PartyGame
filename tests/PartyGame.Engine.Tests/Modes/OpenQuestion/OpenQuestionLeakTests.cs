@@ -41,6 +41,10 @@ public sealed class OpenQuestionLeakTests
             ("revealed", OpenQuestionGames.Revealed(Started(), [1, 2], (3, "Monet"), (1, "Leonard de Vinchi"), (2, "Michel-Ange"))),
             ("revealed without answer", OpenQuestionGames.Revealed(Started(), [])),
             ("second question, after a skipped one", OpenQuestionGames.Skipped(OpenQuestionGames.Locked(Started(), (1, "Vinci"), (2, "Raphaël")))),
+            ("several images, question hidden", ManyImages()),
+            ("several images, first one shown", OpenQuestionGames.Answering(ManyImages())),
+            ("several images, second one shown", SecondImage(OpenQuestionGames.Answering(ManyImages()))),
+            ("several images, revealed", OpenQuestionGames.Revealed(ManyImages(), [])),
         ],
         SecretsOf = SecretsOf,
         Pairs =
@@ -141,6 +145,13 @@ public sealed class OpenQuestionLeakTests
             play(Started(), [(1, "Rembrandt"), (2, "Picasso")]),
             hiddenFrom ?? Audience.AllButGameMasterAnd("Zoé"));
 
+    /// <summary>
+    /// A game whose only question has several images.
+    /// </summary>
+    private static GameState ManyImages() => OpenQuestionGames.Started([OpenQuestionGames.Round(OpenQuestionGames.ManyImagesQuestion)], _players);
+
+    private static GameState SecondImage(GameState state) => OpenQuestionGames.Accepted(state, OpenQuestionGames.ShowImage(state, 2));
+
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {
         var round = OpenQuestionGames.RoundOf(state);
@@ -149,10 +160,12 @@ public sealed class OpenQuestionLeakTests
         if (round.Phase == OpenQuestionPhase.Presentation)
         {
             yield return new Secret(round.Question.Text, Audience.AllButGameMaster);
-            if (round.Question.Image is { } image)
-            {
-                yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
-            }
+        }
+
+        // The images show one at a time: those the TV screen does not show are for the game master only.
+        foreach (var url in Games.HiddenImageUrls(state, round.Question, round.ImageIndex, round.Phase != OpenQuestionPhase.Presentation))
+        {
+            yield return new Secret(url, Audience.AllButGameMaster);
         }
 
         // No answer is revealed yet.
@@ -172,7 +185,7 @@ public sealed class OpenQuestionLeakTests
         {
             yield return new Secret(question.Text, Audience.AllButGameMaster);
             yield return new Secret(question.Answer, Audience.AllButGameMaster);
-            if (question.Image is { } image)
+            foreach (var image in Games.ImagesOf(question))
             {
                 yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
             }

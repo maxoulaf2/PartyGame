@@ -87,6 +87,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             GameMasterRoundInput { RoundIntent: TopRevealAnswers reveal } => RevealAnswers(round, reveal),
             GameMasterRoundInput { RoundIntent: TopNextQuestion next } => NextQuestion(round, next),
             GameMasterRoundInput { RoundIntent: TopSkipQuestion skip } => SkipQuestion(round, skip),
+            GameMasterRoundInput { RoundIntent: TopShowImage show } => ShowImage(round, show),
             PlayerRoundInput { RoundIntent: TopBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, context),
             TimerElapsed timer => Apply(round, round.Buzzer.Arbitrate(timer)),
             _ => RoundTransition.Rejected(round, RejectionReason.IntentUnsupported),
@@ -143,7 +144,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             round.Descriptor.Questions.Length,
             PhaseOf(round),
             asked ? round.Question.Text : null,
-            asked && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
+            asked ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
             AnswersOf(round, game, secret: false),
             WinnerOf(round, game),
             QueueOf(round, game));
@@ -161,7 +162,8 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             round.Question.Text,
             AnswersOf(round, game, secret: true),
             WinnerOf(round, game),
-            QueueOf(round, game));
+            QueueOf(round, game),
+            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
     }
 
     /// <summary>
@@ -175,45 +177,34 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
     }
 
     /// <summary>
-    /// One step per question.
+    /// One step per image of each question, or a single one without image.
     /// </summary>
     /// <inheritdoc />
     public override int CountPreviewSteps(TopRoundDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
-        return descriptor.Questions.Length;
+        return Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: false).Length;
     }
 
     /// <summary>
     /// The question with its whole ranking revealed, found by nobody.
     /// </summary>
     /// <inheritdoc />
-    public override RoundPreview Preview(TopRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt) =>
-        new(new TopRound(descriptor, stepIndex) { RevealedRest = true }, HasExcerpt: false);
+    public override RoundPreview Preview(TopRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        var step = Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: false)[stepIndex];
+        return new(new TopRound(descriptor, step.QuestionIndex) { ImageIndex = step.ImageIndex, RevealedRest = true }, HasExcerpt: false);
+    }
 
     /// <summary>
-    /// The number of the question the image illustrates: the question in progress when it does, since the TV screen shows
-    /// only its image, or else the first one of the round.
+    /// The number of the question the image illustrates.
     /// </summary>
     /// <inheritdoc />
     public override int? LocateMedia(TopRound round, MediaPath media)
     {
         ArgumentNullException.ThrowIfNull(round);
-        if (round.Question.Image == media)
-        {
-            return round.QuestionNumber;
-        }
-
-        var questions = round.Descriptor.Questions;
-        for (var index = 0; index < questions.Length; index++)
-        {
-            if (questions[index].Image == media)
-            {
-                return index + 1;
-            }
-        }
-
-        return null;
+        return Illustrations.Locate(round.Descriptor.Questions, round.QuestionIndex, media);
     }
 
     /// <summary>
@@ -266,6 +257,24 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             Points = ImmutableDictionary<PlayerId, int>.Empty.Add(winner, points),
         };
     }
+
+    /// <summary>
+    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// </summary>
+    private static RoundTransition ShowImage(TopRound round, TopShowImage show)
+    {
+        var rejection = show.QuestionNumber != round.QuestionNumber
+            ? RejectionReason.QuestionMismatch
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+        return rejection is { } reason
+            ? RoundTransition.Rejected(round, reason)
+            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+    }
+
+    /// <summary>
+    /// Whether the TV screen shows the image of the question in progress.
+    /// </summary>
+    private static bool ImageShown(TopRound round) => round.Phase != TopPhase.Ready;
 
     /// <summary>
     /// Reveals the answers nobody found, without points, whoever has the hand: the buzzer closes, and an arbitration window

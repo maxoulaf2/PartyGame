@@ -24,6 +24,9 @@ namespace PartyGame.Contracts.OpenQuestion;
 /// The answers received, identical ones once normalized grouped together, pre-classified by the server and listed
 /// accepted first, then to check, then rejected: empty until the answers lock.
 /// </param>
+/// <param name="Illustration">
+/// The images of the question, or <see langword="null"/> when it has none, or once the TV screen no longer shows them.
+/// </param>
 public sealed record OpenQuestionGameMasterView(
     int QuestionNumber,
     int QuestionCount,
@@ -34,4 +37,5 @@ public sealed record OpenQuestionGameMasterView(
     ImmutableArray<string> AcceptedAnswers,
     long? AnswersCloseAt,
     ImmutableArray<OpenQuestionGameMasterAnswer> Answers,
-    ImmutableArray<OpenQuestionGameMasterGroup> Groups) : GameMasterRoundView;
+    ImmutableArray<OpenQuestionGameMasterGroup> Groups,
+    QuestionIllustration? Illustration) : GameMasterRoundView;

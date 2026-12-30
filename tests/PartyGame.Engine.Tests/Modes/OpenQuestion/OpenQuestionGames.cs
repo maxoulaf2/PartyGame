@@ -52,6 +52,10 @@ internal static class OpenQuestionGames
         AnswerSeconds = 15,
     };
 
+    /// <summary>A question illustrated by three images, which the game master shows one at a time.</summary>
+    public static OpenQuestionDescriptor ManyImagesQuestion { get; } =
+        FlagQuestion with { Text = "Quel est ce monument ?", Image = null, Images = [new("images/indice-loin.png"), new("images/indice-moyen.png"), new("images/indice-proche.png")] };
+
     public static OpenQuestionRoundDescriptor Round(params OpenQuestionDescriptor[] questions) =>
         new() { Title = "Réponses libres", MaxLength = 20, Questions = [.. questions] };
 
@@ -63,7 +67,7 @@ internal static class OpenQuestionGames
         ImmutableArray<RoundDescriptor> descriptors = [.. rounds];
         var pack = new CatalogPack(PackId, "Soirée libre", rounds.Length, new PackDescriptor { FormatVersion = 1, Title = "Soirée libre", Rounds = descriptors }, [])
         {
-            Media = [.. rounds.SelectMany(r => r.Questions).Select(q => q.Image).OfType<MediaPath>().Distinct()],
+            Media = [.. rounds.SelectMany(r => r.Questions).SelectMany(q => Games.ImagesOf(q)).Distinct()],
         };
         var lobby = Games.Accepted(Games.Accepted(Games.LobbyWith(nicknames), Games.Loaded(pack)), Games.Select(PackId));
         var announced = Accepted(lobby, Games.Start());
@@ -160,6 +164,10 @@ internal static class OpenQuestionGames
 
     /// <summary>The same game, its question in progress skipped for the next one.</summary>
     public static GameState Skipped(GameState state) => Accepted(state, SkipQuestion(state));
+
+    /// <summary>The game master shows another image of the question in progress on the TV screen.</summary>
+    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null) =>
+        new(new OpenQuestionShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber), Games.Now);
 
     /// <summary>
     /// The round in progress of a game of open questions.

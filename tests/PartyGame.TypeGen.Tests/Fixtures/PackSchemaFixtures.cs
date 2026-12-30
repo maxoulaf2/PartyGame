@@ -51,6 +51,8 @@ public static class PackSchemaFixtures
 
         [Description("Une image.")]
         public SamplePath? Picture { get; init; }
+
+        public ImmutableArray<SamplePath> Pictures { get; init; } = [];
     }
 
     [JsonConverter(typeof(TypedIdJsonConverterFactory))]

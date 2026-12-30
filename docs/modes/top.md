@@ -15,6 +15,7 @@ Chaque question est un classement caché : un thème (« Les planètes, de la pl
 - **Passer la question.** Avant la révélation, le GM peut passer la question après confirmation : les points déjà gagnés restent acquis, les réponses cachées le restent, et la question suivante est annoncée.
 - **Téléphones.** Ils n'affichent que le buzzer : ni question, ni réponses, ni points. Un joueur bloqué voit le compte à rebours de son blocage, calculé à partir de son échéance en heure serveur. Les téléphones n'affichent aucun média.
 - **Son.** La TV joue le jingle de révélation (`sounds.reveal` du pack, ou celui embarqué) à chaque réponse dévoilée, et à la révélation du reste.
+- **Plusieurs images.** Une question peut avoir plusieurs images (`images`). La TV en montre une à la fois : la première avec la question, puis celle que le GM choisit avec « Image précédente » et « Image suivante » (`top.showImage`), y compris après la révélation. Changer d'image n'a aucun effet sur le reste de la partie : buzzer, réponses, points. La console montre en miniature l'image en cours et la suivante ; la TV, elle, ne reçoit l'adresse d'une image qu'au moment de l'afficher, pour que personne ne la voie à l'avance.
 
 ## Phases d'une question
 
@@ -55,6 +56,7 @@ Avec les valeurs par défaut, une question de 4 réponses rapporte 500, 400, 300
 | `text` | Oui | Texte de la question ou thème du top, de 1 à 200 caractères. |
 | `answers` | Oui | Réponses, de la n° 1 à la dernière du classement : de 2 à 10, chacune de 1 à 60 caractères. |
 | `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
+| `images` | Non | Plusieurs images à la place de `image`, 10 au plus, affichées une à la fois : la première avec la question, puis celle que choisit le GM. Mêmes règles de chemin que `image`. Donner `image` et `images` à la fois est refusé. |
 
 ### Vérifications au chargement
 

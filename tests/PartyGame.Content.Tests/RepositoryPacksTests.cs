@@ -62,6 +62,7 @@ public sealed partial class RepositoryPacksTests
 
         Assert.Equal(10, round.Questions.Length);
         Assert.Contains(round.Questions, question => question.Image is not null);
+        Assert.Contains(round.Questions, question => question.Images.Length > 1);
     }
 
     [Fact]

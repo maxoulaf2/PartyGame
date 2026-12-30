@@ -21,6 +21,9 @@ namespace PartyGame.Contracts.Buzzer;
 /// <param name="FoundBy">
 /// The nickname of the player whose answer was judged correct, once revealed, or <see langword="null"/>.
 /// </param>
+/// <param name="Illustration">
+/// The images of the question, or <see langword="null"/> when it has none, or once the TV screen no longer shows them.
+/// </param>
 public sealed record BuzzerGameMasterView(
     int QuestionNumber,
     int QuestionCount,
@@ -31,4 +34,5 @@ public sealed record BuzzerGameMasterView(
     string Answer,
     string? Winner,
     ImmutableArray<string> Queue,
-    string? FoundBy) : GameMasterRoundView;
+    string? FoundBy,
+    QuestionIllustration? Illustration) : GameMasterRoundView;

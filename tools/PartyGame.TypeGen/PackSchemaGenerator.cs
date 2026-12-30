@@ -6,6 +6,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
+using System.Text.Json.Serialization.Metadata;
 using PartyGame.Contracts.Packs;
 using PartyGame.Contracts.Serialization;
 
@@ -83,6 +84,12 @@ internal static class PackSchemaGenerator
         if (node is not JsonObject schema)
         {
             return node;
+        }
+
+        // The exporter drops the items it knows nothing of: those of a list of media paths.
+        if (context.TypeInfo is { Kind: JsonTypeInfoKind.Enumerable, ElementType: { } element } && !schema.ContainsKey("items") && TypedIdSchema(element) is { } items)
+        {
+            schema["items"] = items;
         }
 
         var attributes = context.PropertyInfo?.AttributeProvider;

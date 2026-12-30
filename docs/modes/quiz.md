@@ -19,6 +19,7 @@ Le game master lit chaque question puis ses propositions à voix haute, en les a
 - **Joueurs arrivés en cours de partie.** Un joueur inscrit pendant une manche participe à toute question dont les réponses s'ouvrent après son inscription, c'est-à-dire dont la première proposition s'affiche après, et commence à 0 point. La règle définitive sera tranchée en phase 6.
 - **Propositions.** Chaque question a de 2 à 4 propositions, dont exactement une bonne. Chacune est distinguée par une lettre (A à D), une forme (A triangle, B losange, C cercle, D carré) et une couleur, jamais par la couleur seule. L'ordre est celui du descripteur, sauf si la manche demande un mélange (`shuffleChoices`) : l'ordre mélangé, tiré à la présentation de chaque question, est alors le même sur tous les écrans.
 - **Images.** Une question peut avoir une image, affichée sur l'écran TV seulement. Elle y occupe le tiers gauche, la question et ses propositions, l'une sous l'autre, le reste à droite ; à la révélation, elle s'efface pour laisser la place aux pseudos. Les téléphones n'affichent aucun média. Si la TV ne peut pas charger l'image, elle affiche la question sans elle, et la console GM signale l'incident avec la manche et le numéro de la question.
+- **Plusieurs images.** Une question peut avoir plusieurs images (`images`). La TV en montre une à la fois : la première avec la question, puis celle que le GM choisit avec « Image précédente » et « Image suivante » (`quiz.showImage`), jusqu'à la révélation, qui retire l'image. Changer d'image n'a aucun effet sur le reste de la partie : compte à rebours, réponses, points. La console montre en miniature l'image en cours et la suivante ; la TV, elle, ne reçoit l'adresse d'une image qu'au moment de l'afficher, pour que personne ne la voie à l'avance.
 - **Téléphone en pavé de réponse.** Le téléphone n'affiche ni la question ni le texte des propositions : seulement un bouton par proposition, avec sa lettre, sa forme et sa couleur. Les joueurs lisent tout sur l'écran TV, et gardent la tête levée.
 
 ## Phases d'une question
@@ -58,6 +59,7 @@ Une manche de quiz est une activité de `rounds` dont le `type` vaut `quiz`. Le 
 |---|---|---|
 | `text` | Oui | Texte de la question, de 1 à 200 caractères. |
 | `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
+| `images` | Non | Plusieurs images à la place de `image`, 10 au plus, affichées une à la fois : la première avec la question, puis celle que choisit le GM. Mêmes règles de chemin que `image`. Donner `image` et `images` à la fois est refusé. |
 | `answerSeconds` | Non | Durée de réponse de cette question, de 5 à 120 s. Remplace celle de la manche. |
 | `choices` | Oui | Propositions, de 2 à 4. |
 

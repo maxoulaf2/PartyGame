@@ -48,6 +48,10 @@ public sealed class BuzzerLeakTests
             ("question hidden, winner designated", BuzzerGames.Hidden(BuzzerGames.Answering(Started(), (2, 40)))),
             ("question hidden, every player blocked", BuzzerGames.Hidden(BuzzerGames.Judged(Started(), correct: false, 1, 2, 3))),
             ("last question found", BuzzerGames.Judged(BuzzerGames.AtQuestion(Started(), 2), correct: true, 3)),
+            ("several images, question hidden", ManyImages()),
+            ("several images, first one shown", BuzzerGames.Asked(ManyImages())),
+            ("several images, second one shown", SecondImage(BuzzerGames.Asked(ManyImages()))),
+            ("several images, revealed", Revealed(BuzzerGames.Asked(ManyImages()))),
         ],
         SecretsOf = SecretsOf,
         Pairs =
@@ -119,6 +123,13 @@ public sealed class BuzzerLeakTests
             play(BuzzerGames.Started(WithFirstQuestion(BuzzerGames.PaintingQuestion with { Answer = "Michel-Ange" }), _players)),
             Audience.AllButGameMaster);
 
+    /// <summary>
+    /// A game whose only question has several images.
+    /// </summary>
+    private static GameState ManyImages() => BuzzerGames.Started(BuzzerGames.Round(BuzzerGames.ManyImagesQuestion), _players);
+
+    private static GameState SecondImage(GameState state) => BuzzerGames.Accepted(state, BuzzerGames.ShowImage(state, 2));
+
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {
         var round = BuzzerGames.RoundOf(state);
@@ -133,10 +144,12 @@ public sealed class BuzzerLeakTests
         if (!round.Shown && !round.Revealed)
         {
             yield return new Secret(round.Question.Text, Audience.AllButGameMaster);
-            if (round.Question.Image is { } image)
-            {
-                yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
-            }
+        }
+
+        // The images show one at a time: those the TV screen does not show are for the game master only.
+        foreach (var url in Games.HiddenImageUrls(state, round.Question, round.ImageIndex, round.Shown || round.Revealed))
+        {
+            yield return new Secret(url, Audience.AllButGameMaster);
         }
 
         // The questions to come, and their images, are discovered as they are played.
@@ -144,7 +157,7 @@ public sealed class BuzzerLeakTests
         {
             yield return new Secret(question.Text, Audience.AllButGameMaster);
             yield return new Secret(question.Answer, Audience.AllButGameMaster);
-            if (question.Image is { } image)
+            foreach (var image in Games.ImagesOf(question))
             {
                 yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
             }

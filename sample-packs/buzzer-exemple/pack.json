@@ -17,7 +17,11 @@
         { "text": "Quel est le plus grand océan du monde ?", "answer": "L'océan Pacifique" },
         { "text": "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?", "answer": "1969" },
         { "text": "Quelle planète est surnommée la planète rouge ?", "answer": "Mars" },
-        { "text": "Combien de minutes compte une heure et demie ?", "answer": "90" }
+        {
+          "text": "Qui se cache sur cette image ?",
+          "answer": "Un bonhomme de neige",
+          "images": ["images/mystere-1.png", "images/mystere-2.png", "images/mystere-3.png"]
+        }
       ]
     }
   ]

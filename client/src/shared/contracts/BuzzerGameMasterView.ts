@@ -4,6 +4,7 @@
 // </auto-generated>
 
 import type { BuzzerQuestionPhase } from './BuzzerQuestionPhase';
+import type { QuestionIllustration } from './QuestionIllustration';
 
 export interface BuzzerGameMasterView {
     readonly type: 'buzzer';
@@ -17,4 +18,5 @@ export interface BuzzerGameMasterView {
     readonly winner: string | null;
     readonly queue: readonly string[];
     readonly foundBy: string | null;
+    readonly illustration: QuestionIllustration | null;
 }

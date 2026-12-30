@@ -58,6 +58,10 @@ public sealed class QuizLeakTests
             ("second question, after a skipped one", Skip(QuizGames.Locked(QuizGames.Started(_rounds, _players), (1, QuizChoiceLetter.A), (2, QuizChoiceLetter.B)))),
             ("second question locked, after scores", QuizGames.Locked(Next(QuizGames.Revealed(QuizGames.Started(_fast, _players), (1, QuizChoiceLetter.A))), (1, QuizChoiceLetter.A))),
             ("second question answered, after a skipped one", QuizGames.Answering(Skip(QuizGames.Answering(QuizGames.Started(_rounds, _players), (1, QuizChoiceLetter.A))), (2, QuizChoiceLetter.B))),
+            ("several images, question hidden", ManyImages()),
+            ("several images, first one shown", QuizGames.Shown(ManyImages(), choiceCount: 0)),
+            ("several images, second one shown", SecondImage(QuizGames.Shown(ManyImages(), choiceCount: 0))),
+            ("several images, revealed", QuizGames.Revealed(ManyImages())),
         ],
         SecretsOf = SecretsOf,
         Pairs =
@@ -230,6 +234,13 @@ public sealed class QuizLeakTests
     /// </summary>
     private static GameState Skip(GameState state) => QuizGames.Accepted(state, QuizGames.SkipQuestion(state));
 
+    /// <summary>
+    /// A game whose only question has several images.
+    /// </summary>
+    private static GameState ManyImages() => QuizGames.Started([QuizGames.Round(QuizGames.ManyImagesQuestion)], _players);
+
+    private static GameState SecondImage(GameState state) => QuizGames.Accepted(state, QuizGames.ShowImage(state, 2));
+
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {
         var round = QuizGames.RoundOf(state);
@@ -238,10 +249,12 @@ public sealed class QuizLeakTests
         if (!round.QuestionShown)
         {
             yield return new Secret(round.Question.Text, Audience.AllButGameMaster);
-            if (round.Question.Image is { } image)
-            {
-                yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
-            }
+        }
+
+        // The images show one at a time: those the TV screen does not show are for the game master only.
+        foreach (var url in Games.HiddenImageUrls(state, round.Question, round.ImageIndex, round.QuestionShown))
+        {
+            yield return new Secret(url, Audience.AllButGameMaster);
         }
 
         // The TV screen gets every choice from the start to lay them out at once, and hides those not shown yet; the
@@ -260,7 +273,7 @@ public sealed class QuizLeakTests
                 yield return new Secret(choice.Text, Audience.AllButGameMaster);
             }
 
-            if (question.Image is { } image)
+            foreach (var image in Games.ImagesOf(question))
             {
                 yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
             }

@@ -188,7 +188,8 @@ public sealed class QuizAnswersTests : IAsyncDisposable
 
         // When: the countdown runs out without any answer
         _time.Advance(TimeSpan.FromSeconds(QuizRoundDescriptor.DefaultAnswerSeconds));
-        await WaitUntilAsync(() => Game.State.Version > version);
+        // The snapshots rather than the version of the state, which moves just before they are sent.
+        await WaitUntilAsync(() => toDisplay.Display.Count > 0 && toZoe.Player.Count > 0);
 
         // Then
         await Task.WhenAll(FlushAsync(display), FlushAsync(zoe));

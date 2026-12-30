@@ -10,6 +10,7 @@ Le game master affiche une question sur l'écran TV. Chaque joueur tape sa répo
 - **Compte à rebours et réponse définitive.** Chaque question a une durée de réponse (`answerSeconds`). Un joueur n'envoie qu'une réponse, qu'il ne peut plus corriger.
 - **Comparaison tolérante.** Avant d'être comparée à la réponse attendue et à ses variantes, une réponse est normalisée : minuscules, sans accents, ponctuation et symboles remplacés par des espaces, espaces superflus retirés, et article initial ôté (le, la, les, l', un, une, des, the). « L'Italie ! » et « italie » sont donc la même réponse. Les fautes de frappe sont tolérées selon la longueur de la réponse attendue normalisée (distance de Levenshtein à la réponse attendue ou à la variante la plus proche) : aucune jusqu'à 3 caractères, 1 de 4 à 7, 2 au-delà. Une question numérique n'a aucune tolérance. Une réponse tolérée n'est qu'une suggestion « À vérifier » : c'est le GM qui tranche.
 - **Points.** Une réponse acceptée par le GM rapporte les points de la manche (`points`), plus un bonus de rapidité facultatif (`speedBonus`) en proportion du temps restant à la réception de la réponse, arrondi à l'entier. Une réponse refusée ou absente rapporte 0. Les points sont attribués à la révélation, jamais avant.
+- **Plusieurs images.** Une question peut avoir plusieurs images (`images`). La TV en montre une à la fois : la première avec la question, puis celle que le GM choisit avec « Image précédente » et « Image suivante » (`openquestion.showImage`), jusqu'à la révélation, qui retire l'image. Changer d'image n'a aucun effet sur le reste de la partie : compte à rebours, réponses, points. La console montre en miniature l'image en cours et la suivante ; la TV, elle, ne reçoit l'adresse d'une image qu'au moment de l'afficher, pour que personne ne la voie à l'avance.
 
 ## Phases d'une question
 
@@ -51,6 +52,7 @@ Une manche de questions ouvertes est une activité de `rounds` dont le `type` va
 | `inputMode` | Non | Clavier des téléphones : `"text"` (par défaut) ou `"numeric"`, pour un nombre entier écrit en chiffres, comparé sans tolérance. |
 | `answerSeconds` | Non | Durée de réponse de cette question, de 5 à 120 secondes, à la place de celle de la manche. |
 | `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. Affichée sur la TV avec la question. |
+| `images` | Non | Plusieurs images à la place de `image`, 10 au plus, affichées une à la fois : la première avec la question, puis celle que choisit le GM. Mêmes règles de chemin que `image`. Donner `image` et `images` à la fois est refusé. |
 
 ### Vérifications au chargement
 

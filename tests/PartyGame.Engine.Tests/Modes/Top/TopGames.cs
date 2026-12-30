@@ -42,6 +42,10 @@ internal static class TopGames
     public static TopQuestion LastQuestion { get; } =
         new() { Text = "Les pays les plus peuplés", Answers = ["Inde", "Chine", "États-Unis"] };
 
+    /// <summary>A question illustrated by three images, which the game master shows one at a time.</summary>
+    public static TopQuestion ManyImagesQuestion { get; } =
+        IllustratedQuestion with { Text = "Quel est ce monument ?", Image = null, Images = [new("images/indice-loin.png"), new("images/indice-moyen.png"), new("images/indice-proche.png")] };
+
     public static TopRoundDescriptor Round(params TopQuestion[] questions) =>
         new() { Title = "Le top", Questions = [.. questions] };
 
@@ -53,7 +57,7 @@ internal static class TopGames
         ImmutableArray<RoundDescriptor> descriptors = [round];
         var pack = new CatalogPack(PackId, "Soirée top", 1, new PackDescriptor { FormatVersion = 1, Title = "Soirée top", Rounds = descriptors }, [])
         {
-            Media = [.. round.Questions.Select(q => q.Image).OfType<MediaPath>().Distinct()],
+            Media = [.. round.Questions.SelectMany(q => Games.ImagesOf(q)).Distinct()],
         };
         var lobby = Games.Accepted(Games.Accepted(Games.LobbyWith(nicknames), Games.Loaded(pack)), Games.Select(PackId));
         var announced = Accepted(lobby, Games.Start());
@@ -187,6 +191,10 @@ internal static class TopGames
 
         return state;
     }
+
+    /// <summary>The game master shows another image of the question in progress on the TV screen.</summary>
+    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null) =>
+        new(new TopShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber), Games.Now);
 
     /// <summary>
     /// The round in progress of a top game.

@@ -17,6 +17,9 @@ namespace PartyGame.Contracts.Top;
 /// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
 /// answer after them.
 /// </param>
+/// <param name="Illustration">
+/// The images of the question, or <see langword="null"/> when it has none, or once the TV screen no longer shows them.
+/// </param>
 public sealed record TopGameMasterView(
     int QuestionNumber,
     int QuestionCount,
@@ -25,4 +28,5 @@ public sealed record TopGameMasterView(
     string Text,
     ImmutableArray<TopAnswerView> Answers,
     string? Winner,
-    ImmutableArray<string> Queue) : GameMasterRoundView;
+    ImmutableArray<string> Queue,
+    QuestionIllustration? Illustration) : GameMasterRoundView;

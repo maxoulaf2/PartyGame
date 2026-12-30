@@ -3,6 +3,7 @@
 // change the C# types, then run `npm run generate:contracts` from client/.
 // </auto-generated>
 
+import type { QuestionIllustration } from './QuestionIllustration';
 import type { TopAnswerView } from './TopAnswerView';
 import type { TopQuestionPhase } from './TopQuestionPhase';
 
@@ -16,4 +17,5 @@ export interface TopGameMasterView {
     readonly answers: readonly TopAnswerView[];
     readonly winner: string | null;
     readonly queue: readonly string[];
+    readonly illustration: QuestionIllustration | null;
 }

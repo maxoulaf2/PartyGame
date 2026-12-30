@@ -1,10 +1,12 @@
 <script lang="ts">
+    import IllustrationControl from '../../shared/components/IllustrationControl.svelte';
     import type {
         BuzzerAskQuestion,
         BuzzerGameMasterView,
         BuzzerJudge,
         BuzzerNextQuestion,
         BuzzerRevealAnswer,
+        BuzzerShowImage,
         BuzzerShowQuestion,
     } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
@@ -15,6 +17,7 @@
     type Intent =
         | BuzzerAskQuestion
         | BuzzerShowQuestion
+        | BuzzerShowImage
         | BuzzerJudge
         | BuzzerRevealAnswer
         | BuzzerNextQuestion;
@@ -37,7 +40,9 @@
         sending = false;
     }
 
-    function step(type: Exclude<Intent['type'], 'buzzer.judge' | 'buzzer.askQuestion'>) {
+    function step(
+        type: Exclude<Intent['type'], 'buzzer.judge' | 'buzzer.askQuestion' | 'buzzer.showImage'>,
+    ) {
         void act({ type, roundId: round.roundId, questionNumber: view.questionNumber });
     }
 
@@ -48,6 +53,16 @@
             roundId: round.roundId,
             questionNumber: view.questionNumber,
             showQuestion,
+        });
+    }
+
+    // Names the image rather than a direction: sent twice, it skips none.
+    function showImage(imageNumber: number) {
+        void act({
+            type: 'buzzer.showImage',
+            roundId: round.roundId,
+            questionNumber: view.questionNumber,
+            imageNumber,
         });
     }
 
@@ -73,6 +88,11 @@
             <span class="hidden-label">{fr.modes.buzzer.gm.hiddenOnDisplay}</span>
         {/if}
     </div>
+    <IllustrationControl
+        illustration={view.illustration}
+        disabled={!interactive || sending}
+        onshow={showImage}
+    />
     <p class="answer">{fill(fr.modes.buzzer.gm.answer, { answer: view.answer })}</p>
     {#if view.phase === 'Answering' && view.winner !== null}
         <p class="winner" role="status">

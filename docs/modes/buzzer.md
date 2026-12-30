@@ -15,6 +15,7 @@ Le game master pose une question, qui s'affiche sur l'écran TV pendant que le b
 - **Bonne réponse.** Elle rapporte les points de la manche (`points`, 1 000 par défaut) et révèle aussitôt la réponse.
 - **Révélation sans points.** À tout moment une fois la question posée, le GM peut révéler la réponse : personne ne marque.
 - **Images.** Une question peut avoir une image, affichée sur l'écran TV avec la question. Les téléphones n'affichent aucun média.
+- **Plusieurs images.** Une question peut avoir plusieurs images (`images`). La TV en montre une à la fois : la première avec la question, puis celle que le GM choisit avec « Image précédente » et « Image suivante » (`buzzer.showImage`), y compris après la révélation. Changer d'image n'a aucun effet sur le reste de la partie : buzzer, réponses, points. La console montre en miniature l'image en cours et la suivante ; la TV, elle, ne reçoit l'adresse d'une image qu'au moment de l'afficher, pour que personne ne la voie à l'avance.
 
 ## Phases d'une question
 
@@ -53,6 +54,7 @@ Une manche de questions buzzer est une activité de `rounds` dont le `type` vaut
 | `text` | Oui | Texte de la question, de 1 à 200 caractères. |
 | `answer` | Oui | Réponse attendue, de 1 à 100 caractères : affichée au GM, qui juge les réponses données à voix haute, puis à tous à la révélation. |
 | `image` | Non | Chemin d'une image du pack, relatif au dossier du pack, avec `/` pour séparateur : `.jpg`, `.jpeg`, `.png`, `.webp` ou `.gif`. La casse doit être exactement celle du fichier. |
+| `images` | Non | Plusieurs images à la place de `image`, 10 au plus, affichées une à la fois : la première avec la question, puis celle que choisit le GM. Mêmes règles de chemin que `image`. Donner `image` et `images` à la fois est refusé. |
 
 ### Vérifications au chargement
 
@@ -60,7 +62,7 @@ La structure, les bornes et l'existence des images sont vérifiées comme pour t
 
 ### Exemple complet
 
-Le pack [sample-packs/buzzer-exemple](../../sample-packs/buzzer-exemple/pack.json) suit le même modèle, avec dix questions.
+Le pack [sample-packs/buzzer-exemple](../../sample-packs/buzzer-exemple/pack.json) suit le même modèle, avec dix questions, dont la dernière montre trois images : un détail, puis des plans de plus en plus larges.
 
 ```json
 {

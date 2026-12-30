@@ -351,6 +351,8 @@ export const fr = {
                     'Un dossier et un zip, ou deux zips, s’appellent tous deux « {id} » : renommez ou retirez l’un d’eux.',
                 SlideEmpty: 'Slide vide : donnez-lui une image, une vidéo ou un texte',
                 SlideImageAndVideo: 'Slide avec une image et une vidéo : gardez l’une ou l’autre',
+                QuestionImageAndImages:
+                    'Question avec « image » et « images » : gardez l’un ou l’autre',
                 QuizCorrectChoiceMissing:
                     'Question sans bonne réponse : marquez une proposition avec "correct": true',
                 QuizCorrectChoiceDuplicated:
@@ -484,6 +486,17 @@ export const fr = {
             failed: 'La manche n’a pas pu être passée : réessayez.',
             // Between two rounds or once the game is finished, on the console alone.
             skipped: 'Manche passée : les points de la question en cours n’ont pas été attribués.',
+        },
+        // The images of the question in progress, shown one at a time on the TV screen.
+        illustration: {
+            label: 'Images de la question',
+            position: 'Image {number}/{count}',
+            // Marks the image the TV screen does not show yet.
+            hiddenOnDisplay: 'Pas encore affichée sur la TV',
+            current: 'Image en cours',
+            next: 'Image suivante',
+            showPrevious: 'Image précédente',
+            showNext: 'Image suivante',
         },
         // The preview of a pack on the TV screen, from the lobby, answers included.
         preview: {

@@ -139,6 +139,15 @@
                         "null"
                       ]
                     },
+                    "images": {
+                      "description": "Plusieurs images à la place de « image », 10 au plus, affichées une à la fois sur l'écran TV : la première avec la question, puis celle que choisit le game master. Chemins de fichiers .jpg, .jpeg, .png, .webp ou .gif du pack.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 10
+                    },
                     "answerSeconds": {
                       "description": "Durée de réponse de cette question, en secondes, de 5 à 120. Remplace celle de la manche. Si absente, celle de la manche s'applique.",
                       "type": [
@@ -254,6 +263,15 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "images": {
+                      "description": "Plusieurs images à la place de « image », 10 au plus, affichées une à la fois sur l'écran TV : la première avec la question, puis celle que choisit le game master. Chemins de fichiers .jpg, .jpeg, .png, .webp ou .gif du pack.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 10
                     }
                   },
                   "required": [
@@ -465,6 +483,15 @@
                         "null"
                       ]
                     },
+                    "images": {
+                      "description": "Plusieurs images à la place de « image », 10 au plus, affichées une à la fois sur l'écran TV : la première avec la question, puis celle que choisit le game master. Chemins de fichiers .jpg, .jpeg, .png, .webp ou .gif du pack.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 10
+                    },
                     "answerSeconds": {
                       "description": "Durée de réponse de cette question, en secondes, de 5 à 120. Remplace celle de la manche. Si absente, celle de la manche s'applique.",
                       "type": [
@@ -591,6 +618,15 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "images": {
+                      "description": "Plusieurs images à la place de « image », 10 au plus, affichées une à la fois sur l'écran TV : la première avec la question, puis celle que choisit le game master. Chemins de fichiers .jpg, .jpeg, .png, .webp ou .gif du pack.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 0,
+                      "maxItems": 10
                     }
                   },
                   "required": [

@@ -31,6 +31,12 @@ public sealed record QuizRound(QuizRoundDescriptor Descriptor, int QuestionIndex
     public int QuestionNumber => QuestionIndex + 1;
 
     /// <summary>
+    /// The position of the image of the question in progress the TV screen shows with it, from 0: the game master changes
+    /// it. Meaningless when the question has none.
+    /// </summary>
+    public int ImageIndex { get; init; }
+
+    /// <summary>
     /// Whether the TV screen shows the text of the question in progress, and its image: the game master shows it once they
     /// have read it out.
     /// </summary>
