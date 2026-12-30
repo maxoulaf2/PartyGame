@@ -187,6 +187,9 @@ public enum RejectionReason
     /// <summary>The answer typed is longer than the round allows: the server never truncates it.</summary>
     AnswerTooLong,
 
+    /// <summary>The marker is put out of the image.</summary>
+    MarkerOutsideImage,
+
     /// <summary>The judgment accepts the answer of a player who gave none.</summary>
     PlayerWithoutAnswer,
 

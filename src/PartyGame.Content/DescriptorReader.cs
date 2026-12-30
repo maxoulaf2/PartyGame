@@ -206,6 +206,7 @@ internal sealed class DescriptorReader
     private static MediaKind KindOf(JsonPropertyInfo property) =>
         property.AttributeProvider?.IsDefined(typeof(AudioFileAttribute), inherit: true) == true ? MediaKind.Audio
         : property.AttributeProvider?.IsDefined(typeof(VideoFileAttribute), inherit: true) == true ? MediaKind.Video
+        : property.AttributeProvider?.IsDefined(typeof(MeasuredImageAttribute), inherit: true) == true ? MediaKind.MeasuredImage
         : MediaKind.Image;
 
     private bool ReadValue(JsonElement element, Type type, string path, MediaKind kind)

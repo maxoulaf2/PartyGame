@@ -335,6 +335,7 @@ export const fr = {
                 PackMediaCaseMismatch:
                     'Majuscules et minuscules différentes du fichier : {media} au lieu de {actual}',
                 PackMediaUnreadable: 'Fichier MP3 illisible : {media}',
+                PackImageUnreadable: 'Image illisible : {media}',
                 PackAudioExcerptStartBeyondEnd:
                     'L’extrait commence à {start} s, après la fin du morceau ({duration} s)',
                 PackLoadFailed:
@@ -1122,6 +1123,90 @@ export const fr = {
                     // When the question skipped is the last one of the round.
                     lastMessage:
                         'Les réponses cachées ne seront pas révélées, et les points déjà gagnés sont conservés. C’est la dernière question : la manche se terminera.',
+                    confirm: 'Passer',
+                    cancel: 'Annuler',
+                },
+            },
+        },
+        pinpoint: {
+            name: 'Pointage',
+            rule: 'Une image s’affiche sur votre téléphone. Touchez l’endroit décrit sur la TV, ajustez votre repère, puis validez. Le plus proche marque le plus de points.',
+            question: 'Question {number}/{count}',
+            // Shown once the countdown locked the markers.
+            timeUp: 'Temps écoulé',
+            // Shown instead of « Temps écoulé » once everybody confirmed, which locks the markers early.
+            allConfirmed: 'Tous les joueurs ont validé',
+            // Read by screen readers before the seconds left to put a marker.
+            timeLeft: 'Temps restant',
+            // How many of the players taking part confirmed their marker, never where.
+            confirmed: 'Repères validés : {confirmed} / {participants}',
+            // The points a player earned with the question revealed, 0 included, written by formatNumber.
+            pointsEarned: '+{points}',
+            // While the image is on its way, asked for again when it fails.
+            loading: 'Chargement de l’image…',
+            // Read by screen readers: the packs describe no image.
+            imageLabel: 'Image de la question',
+            targetLabel: 'L’endroit à trouver',
+            display: {
+                // Shown large before the game master shows the image.
+                upcoming: 'Question {number}',
+                // In place of the clue, until the game master shows it.
+                observe: 'Observez bien l’image…',
+                // Read by screen readers: the players, the closest first.
+                resultsLabel: 'Du plus proche au plus loin',
+                // Heads the players taking part who put no marker, once revealed.
+                withoutMarker: 'Sans repère :',
+            },
+            player: {
+                // Before the image shows.
+                lookAtDisplay: 'Regarde la TV',
+                // While the image shows without its clue.
+                observe: 'Observe l’image, l’indication arrive sur la TV',
+                // Read by screen readers: the image, which a finger puts the marker on.
+                surfaceLabel: 'Image où poser ton repère',
+                // On the button, until a marker is put.
+                touchImage: 'Touche l’image',
+                confirm: 'Valider',
+                // Shows the whole image again, once zoomed.
+                wholeImage: 'Image entière',
+                // The marker is confirmed, and the server does not know it yet.
+                pending: 'Envoi de ton repère…',
+                recorded: 'Repère validé',
+                // The countdown ended before the player confirmed their marker: it counts all the same.
+                kept: 'Temps écoulé : ton repère compte',
+                // For a player who joined once the clue was shown.
+                nextQuestion: 'Tu joueras à la question suivante',
+                // The points of the player since the start of the game, beside those of the question.
+                score: {
+                    zero: 'Total : 0 point',
+                    one: 'Total : {count} point',
+                    other: 'Total : {count} points',
+                },
+            },
+            gm: {
+                showImage: 'Afficher l’image',
+                // Shows the clue on the TV screen, which starts the countdown.
+                showClue: 'Afficher l’indication',
+                reveal: 'Révéler',
+                nextQuestion: 'Question suivante',
+                // Replaces « Question suivante » once the last question of the round is revealed.
+                endRound: 'Terminer la manche',
+                // What the players do not see yet.
+                nothingShown: 'Ni l’image ni l’indication ne sont affichées',
+                clueHidden: 'L’image est affichée, pas encore l’indication',
+                markersLabel: 'Repères des joueurs',
+                // Where each player stands.
+                noMarker: 'Pas de repère',
+                markerPlaced: 'Repère posé',
+                markerConfirmed: 'Validé',
+                skipQuestion: 'Passer la question',
+                skipConfirm: {
+                    title: 'Passer la question {number} ?',
+                    message:
+                        'Les repères posés seront ignorés et personne ne marquera de point sur cette question. La question suivante sera annoncée sur tous les écrans.',
+                    // When the question skipped is the last one of the round.
+                    lastMessage:
+                        'Les repères posés seront ignorés et personne ne marquera de point sur cette question. C’est la dernière question : la manche se terminera.',
                     confirm: 'Passer',
                     cancel: 'Annuler',
                 },

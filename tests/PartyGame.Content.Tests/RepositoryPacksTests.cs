@@ -4,6 +4,7 @@ using PartyGame.Contracts.Packs;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.BlindTest;
 using PartyGame.Engine.Modes.OpenQuestion;
+using PartyGame.Engine.Modes.Pinpoint;
 using PartyGame.Engine.Modes.Quiz;
 using PartyGame.Engine.Modes.QuizBuzzer;
 using PartyGame.Engine.Modes.Top;
@@ -20,7 +21,7 @@ public sealed partial class RepositoryPacksTests
     // The repository holds no zip pack: nothing is ever extracted there.
     private static readonly string _noCache = Path.Combine(Path.GetTempPath(), "partygame-tests", "no-cache");
 
-    private static readonly GameModes _modes = new([new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode(), new TopMode()]);
+    private static readonly GameModes _modes = new([new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode(), new TopMode(), new PinpointMode()]);
 
     private static readonly PackLibrary _library = new PackLoader(_modes.Validate).LoadAll(Path.Combine(RepositoryRoot.Find(), "sample-packs"), _noCache);
 
@@ -106,13 +107,26 @@ public sealed partial class RepositoryPacksTests
     }
 
     [Fact]
+    public void SamplePinpointPack_Content_CoversWhatTheDemonstrationShows()
+    {
+        var pack = Assert.Single(_library.Packs, pack => pack.Id == "pinpoint-exemple");
+        Assert.True(pack.IsValid);
+        var round = Assert.IsType<PinpointRoundDescriptor>(Assert.Single(pack.Descriptor.Rounds));
+
+        Assert.Contains(round.Questions, question => question.Target.Radius > 0);
+        Assert.Contains(round.Questions, question => question.Target.Radius == 0);
+        Assert.Contains(round.Questions, question => question.AnswerSeconds is not null);
+        Assert.True(File.Exists(Path.Combine(pack.Folder, "LICENCE.md")));
+    }
+
+    [Fact]
     public void SampleEveningPack_Content_PlaysOneRoundOfEachMode()
     {
         var pack = Assert.Single(_library.Packs, pack => pack.Id == "soiree-exemple");
         Assert.True(pack.IsValid);
 
         Assert.Equal(
-            [typeof(QuizRoundDescriptor), typeof(OpenQuestionRoundDescriptor), typeof(BuzzerRoundDescriptor), typeof(TopRoundDescriptor), typeof(BlindTestRoundDescriptor)],
+            [typeof(QuizRoundDescriptor), typeof(OpenQuestionRoundDescriptor), typeof(BuzzerRoundDescriptor), typeof(TopRoundDescriptor), typeof(PinpointRoundDescriptor), typeof(BlindTestRoundDescriptor)],
             pack.Descriptor.Rounds.Select(round => round.GetType()));
         Assert.True(File.Exists(Path.Combine(pack.Folder, "LICENCE.md")));
     }
@@ -123,6 +137,7 @@ public sealed partial class RepositoryPacksTests
     [InlineData("blindtest")]
     [InlineData("openquestion")]
     [InlineData("top")]
+    [InlineData("pinpoint")]
     public void ModeDocumentation_Example_IsAValidPack(string mode)
     {
         // Given: the complete example of docs/modes/<mode>.md, in a copy of the sample pack of the mode, whose media it uses.

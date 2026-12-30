@@ -40,4 +40,10 @@ public sealed record LoadedPack(
     /// when the pack is invalid.
     /// </summary>
     public ImmutableArray<MediaPath> Media { get; init; } = [];
+
+    /// <summary>
+    /// The proportions of the images the game measures distances on, their width divided by their height, by path. Empty
+    /// when the pack is invalid.
+    /// </summary>
+    public ImmutableDictionary<MediaPath, double> ImageRatios { get; init; } = ImmutableDictionary<MediaPath, double>.Empty;
 }

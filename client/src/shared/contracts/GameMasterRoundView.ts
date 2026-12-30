@@ -6,7 +6,8 @@
 import type { BlindTestGameMasterView } from './BlindTestGameMasterView';
 import type { BuzzerGameMasterView } from './BuzzerGameMasterView';
 import type { OpenQuestionGameMasterView } from './OpenQuestionGameMasterView';
+import type { PinpointGameMasterView } from './PinpointGameMasterView';
 import type { QuizGameMasterView } from './QuizGameMasterView';
 import type { TopGameMasterView } from './TopGameMasterView';
 
-export type GameMasterRoundView = BlindTestGameMasterView | BuzzerGameMasterView | OpenQuestionGameMasterView | QuizGameMasterView | TopGameMasterView;
+export type GameMasterRoundView = BlindTestGameMasterView | BuzzerGameMasterView | OpenQuestionGameMasterView | PinpointGameMasterView | QuizGameMasterView | TopGameMasterView;

@@ -7,6 +7,7 @@ using PartyGame.Contracts;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Serialization;
 using PartyGame.Contracts.Top;
@@ -237,6 +238,15 @@ internal sealed class BotPlayer : IAsyncDisposable
 
                 var guess = OpenQuestionBot.Answer(round.RoundId, view, _random);
                 (intent, reflects) = (guess, s => OpenQuestionBot.Reflects(s, guess));
+                break;
+            case PinpointPlayerView view when PinpointBot.CanAnswer(view):
+                if (!IsDue((round.RoundId, view.QuestionNumber, 0), now => QuizBot.AnswerAt(view.AnswersCloseAt, _behavior, now, _random)))
+                {
+                    return;
+                }
+
+                var marker = PinpointBot.Answer(round.RoundId, view, _random);
+                (intent, reflects) = (marker, s => PinpointBot.Reflects(s, marker));
                 break;
 
             // Each opening of a buzzer draws its own time: a reopened one is pressed again by those not blocked.

@@ -35,6 +35,7 @@ internal static partial class PackProblemMessages
         [PackProblemCode.PackMediaMissing] = "Média introuvable : {media}",
         [PackProblemCode.PackMediaCaseMismatch] = "Majuscules et minuscules différentes du fichier : {media} au lieu de {actual}",
         [PackProblemCode.PackMediaUnreadable] = "Fichier MP3 illisible : {media}",
+        [PackProblemCode.PackImageUnreadable] = "Image illisible : {media}",
         [PackProblemCode.PackAudioExcerptStartBeyondEnd] = "L'extrait commence à {start} s, après la fin du morceau ({duration} s)",
         [PackProblemCode.PackLoadFailed] = "Le pack n'a pas pu être chargé à cause d'une erreur inattendue, détaillée dans le journal du serveur.",
         [PackProblemCode.PackArchiveInvalid] = "Fichier zip illisible ou endommagé : recréez le zip du pack.",

@@ -94,6 +94,12 @@ public enum PackProblemCode
     PackMediaUnreadable,
 
     /// <summary>
+    /// An image the game measures distances on has the right extension, but its proportions cannot be read. The <c>media</c>
+    /// parameter is the path.
+    /// </summary>
+    PackImageUnreadable,
+
+    /// <summary>
     /// An audio excerpt starts at or past the end of its track. The path is the one of its <c>start</c> property, the
     /// <c>start</c> parameter its value and the <c>duration</c> parameter the duration of the track, both in seconds.
     /// </summary>

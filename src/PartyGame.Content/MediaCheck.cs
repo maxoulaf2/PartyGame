@@ -8,7 +8,7 @@ namespace PartyGame.Content;
 
 /// <summary>
 /// Checks that each media file referenced by a descriptor is one the server can serve: inside the pack, of the type its
-/// property expects, present with the exact case of its path and, for an audio file, readable. Then checks that each audio
+/// property expects, present with the exact case of its path and, for an audio file or a measured image, readable. Then checks that each audio
 /// excerpt starts before the end of its track.
 /// </summary>
 /// <remarks>
@@ -36,13 +36,16 @@ internal static class MediaCheck
     // Refused in file names by Windows, so a pack that uses them on Linux could not be copied to a PC.
     private static readonly SearchValues<char> _forbiddenCharacters = SearchValues.Create("<>:\"|?*");
 
-    public static IEnumerable<PackProblem> Check(string folder, DescriptorReading reading)
+    /// <param name="folder">The folder the paths are relative to.</param>
+    /// <param name="reading">What was found in the descriptor.</param>
+    /// <param name="ratios">Filled with the proportions of each measured image, its width divided by its height.</param>
+    public static IEnumerable<PackProblem> Check(string folder, DescriptorReading reading, Dictionary<MediaPath, double> ratios)
     {
         // The audio files without problem, with their duration: each one is read once, however many excerpts use it.
         var durations = new Dictionary<MediaPath, TimeSpan>();
         foreach (var reference in reading.Media)
         {
-            foreach (var problem in Check(folder, reference, durations))
+            foreach (var problem in Check(folder, reference, durations, ratios))
             {
                 yield return problem;
             }
@@ -61,7 +64,7 @@ internal static class MediaCheck
         }
     }
 
-    private static IEnumerable<PackProblem> Check(string folder, MediaReference reference, Dictionary<MediaPath, TimeSpan> durations)
+    private static IEnumerable<PackProblem> Check(string folder, MediaReference reference, Dictionary<MediaPath, TimeSpan> durations, Dictionary<MediaPath, double> ratios)
     {
         var media = reference.Media.Value;
         if (IsOutsidePack(media))
@@ -106,6 +109,17 @@ internal static class MediaCheck
             else
             {
                 yield return Problem(PackProblemCode.PackMediaUnreadable, reference);
+            }
+        }
+        else if (reference.Kind == MediaKind.MeasuredImage && supported && !ratios.ContainsKey(reference.Media))
+        {
+            if (ImageFile.ReadRatio(Path.Combine([folder, .. segments])) is { } ratio)
+            {
+                ratios[reference.Media] = ratio;
+            }
+            else
+            {
+                yield return Problem(PackProblemCode.PackImageUnreadable, reference);
             }
         }
     }

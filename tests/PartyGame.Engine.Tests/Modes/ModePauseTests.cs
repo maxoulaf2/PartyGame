@@ -12,6 +12,7 @@ using PartyGame.Engine.Projections;
 using PartyGame.Engine.State;
 using PartyGame.Engine.Tests.Modes.BlindTest;
 using PartyGame.Engine.Tests.Modes.OpenQuestion;
+using PartyGame.Engine.Tests.Modes.Pinpoint;
 using PartyGame.Engine.Tests.Modes.Quiz;
 using PartyGame.Engine.Tests.Modes.QuizBuzzer;
 using PartyGame.Engine.Tests.Modes.Top;
@@ -27,7 +28,7 @@ public sealed class ModePauseTests
 {
     private static readonly string[] _players = ["Zoé", "Max", "Léa"];
 
-    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, OpenQuestionGames.Mode, BlindTestGames.Mode, TopGames.Mode]);
+    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, OpenQuestionGames.Mode, BlindTestGames.Mode, TopGames.Mode, PinpointGames.Mode]);
 
     private static readonly GameEngine _engine = new(_modes);
 
@@ -89,6 +90,19 @@ public sealed class ModePauseTests
             TopGames.Buzzed(started, (2, 1000)),
             TopGames.Answering(TopGames.Played(started, (1, 2)), (2, 1000)),
             TopGames.Played(started, (1, 2), (2, 1)));
+    }
+
+    [Fact]
+    public void PauseThenResume_EveryPinpointPhase_ResumesAsAfterARestart()
+    {
+        var started = PinpointGames.Started(PinpointGames.Round(PinpointGames.MapQuestion, PinpointGames.PortraitQuestion), _players);
+        AssertEveryPhase(
+            state => PinpointGames.RoundOf(state).Phase,
+            started,
+            PinpointGames.Observing(started),
+            PinpointGames.Answering(started, (1, 10, 10)),
+            PinpointGames.Locked(started, (1, 10, 10)),
+            PinpointGames.Revealed(started, (1, 10, 10)));
     }
 
     [Fact]

@@ -54,6 +54,7 @@ Chaque mode a sa page, avec ses règles, chacune de ses propriétés et un exemp
 | `buzzer` | Questions buzzer : réponse orale du plus rapide, jugée par le GM | Image facultative par question | [buzzer.md](modes/buzzer.md) |
 | `blindtest` | Blind test : extrait joué sur la TV, titre et artiste donnés à voix haute | Un MP3 par morceau, visuel facultatif | [blindtest.md](modes/blindtest.md) |
 | `top` | Top : réponses classées et cachées, proposées à voix haute par le plus rapide au buzzer | Image facultative par question | [top.md](modes/top.md) |
+| `pinpoint` | Pointage : un repère à poser sur une image, au plus près de l'endroit décrit | Une image par question, montrée aussi sur les téléphones | [pinpoint.md](modes/pinpoint.md) |
 
 Un pack peut mélanger les modes et répéter un même mode dans plusieurs manches.
 
@@ -119,7 +120,7 @@ Le schéma ne voit pas tout : l'existence des médias et la cohérence des donn�
 
 - **Chemins relatifs au dossier du pack,** avec `/` pour séparer les dossiers, même sous Windows : `"images/tour-eiffel.jpg"`. Un média hors du dossier du pack est refusé.
 - **Casse exacte.** Majuscules et minuscules doivent être exactement celles du fichier : `images/Drapeau.png` et `images/drapeau.png` sont deux fichiers différents. Windows ne fait pas la différence, mais le Raspberry Pi si : le serveur la vérifie partout, pour qu'un pack préparé sur un PC marche aussi sur le Pi. Le plus sûr est de nommer ses fichiers en minuscules, sans espace ni accent.
-- **Images, sons et vidéos ne passent que sur la TV.** Les téléphones n'en reçoivent aucun.
+- **Images, sons et vidéos ne passent que sur la TV.** Seule exception : l'image d'une question de pointage s'affiche aussi sur les téléphones. Préférez-la de moins de 1 Mo, car tous la téléchargent en même temps par le Wi-Fi. La page [`tools/pointage.html`](../tools/pointage.html), à ouvrir d'un double-clic, donne la position de sa cible.
 - **Vidéos en MP4 H.264 et AAC, 1080p au plus.** C'est le format le plus largement lu par les navigateurs, et 1080p suffit pour une TV sans trop charger un Raspberry Pi. Le WebM (VP9) est accepté aussi. Ni `validate` ni le serveur ne vérifient le codec : une vidéo en H.265 (HEVC), courante sur les téléphones récents, passe la validation mais ne se lit pas sur la TV. Convertissez-la avec HandBrake (préréglage « Fast 1080p30 ») ou VLC, et vérifiez-la dans l'aperçu sur la TV qui servira le soir même.
 - **Droits.** Pour un pack partagé, indiquez l'origine et la licence de chaque média dans un `LICENCE.md`, comme dans les packs d'exemple.
 
@@ -231,7 +232,8 @@ Pack « Soirée d'exemple » (C:\…\packs\soiree-exemple)
   Manche 2 : Réponses libres (openquestion)
   Manche 3 : Le plus rapide (buzzer)
   Manche 4 : Le grand classement (top)
-  Manche 5 : Airs connus (blindtest)
+  Manche 5 : Où est-ce ? (pinpoint)
+  Manche 6 : Airs connus (blindtest)
   Pack valide
 ```
 
@@ -266,7 +268,7 @@ Corrigez le nom (`answer`). Les noms sont en anglais, sensibles à la casse, et 
 pack.json, $.rounds[0].type : Type d'activité inconnu : « quizz » [PackRoundTypeUnknown]
 ```
 
-Le `type` vaut exactement `quiz`, `openquestion`, `buzzer`, `blindtest` ou `top`.
+Le `type` vaut exactement `quiz`, `openquestion`, `buzzer`, `blindtest`, `top` ou `pinpoint`.
 
 **Valeur du mauvais type**
 

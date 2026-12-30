@@ -6,7 +6,8 @@
 import type { BlindTestDisplayView } from './BlindTestDisplayView';
 import type { BuzzerDisplayView } from './BuzzerDisplayView';
 import type { OpenQuestionDisplayView } from './OpenQuestionDisplayView';
+import type { PinpointDisplayView } from './PinpointDisplayView';
 import type { QuizDisplayView } from './QuizDisplayView';
 import type { TopDisplayView } from './TopDisplayView';
 
-export type DisplayRoundView = BlindTestDisplayView | BuzzerDisplayView | OpenQuestionDisplayView | QuizDisplayView | TopDisplayView;
+export type DisplayRoundView = BlindTestDisplayView | BuzzerDisplayView | OpenQuestionDisplayView | PinpointDisplayView | QuizDisplayView | TopDisplayView;

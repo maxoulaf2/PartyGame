@@ -125,3 +125,20 @@ test.describe('the open question', () => {
         await expectTouchTargets(phones);
     });
 });
+
+test.describe('the pinpoint', () => {
+    test.use({ serverPacks: packs('pinpoint-packs') });
+
+    test('its confirmation', async ({ table }) => {
+        const { gm } = table;
+        await startGame(gm);
+        await gm.getByRole('button', { name: fr.modes.pinpoint.gm.showImage }).click();
+        await gm.getByRole('button', { name: fr.modes.pinpoint.gm.showClue }).click();
+        const phones = table.players.map((player) => player.page);
+        for (const phone of phones) {
+            const { touchImage } = fr.modes.pinpoint.player;
+            await expect(phone.getByRole('button', { name: touchImage })).toBeVisible();
+        }
+        await expectTouchTargets(phones);
+    });
+});

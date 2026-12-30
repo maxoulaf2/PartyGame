@@ -6,6 +6,7 @@ using PartyGame.Contracts;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Serialization;
 using PartyGame.Contracts.Top;
@@ -193,6 +194,7 @@ internal sealed class BotGameMaster : IAsyncDisposable
         BuzzerGameMasterView buzzer => BuzzerBot.NextStep(roundId, buzzer, Stalled(buzzer), _random),
         BlindTestGameMasterView blindTest => BlindTestBot.NextStep(roundId, blindTest, Stalled(blindTest), _random),
         TopGameMasterView top => TopBot.NextStep(roundId, top, Stalled(top), _random),
+        PinpointGameMasterView pinpoint => PinpointBot.NextStep(roundId, pinpoint),
         _ => null,
     };
 

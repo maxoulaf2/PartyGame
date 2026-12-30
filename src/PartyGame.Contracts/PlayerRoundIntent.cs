@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Top;
 
@@ -25,4 +26,5 @@ namespace PartyGame.Contracts;
 [JsonDerivedType(typeof(BlindTestBuzz), "blindtest.buzz")]
 [JsonDerivedType(typeof(OpenQuestionSubmitAnswer), "openquestion.submitAnswer")]
 [JsonDerivedType(typeof(TopBuzz), "top.buzz")]
+[JsonDerivedType(typeof(PinpointPlaceMarker), "pinpoint.placeMarker")]
 public abstract record PlayerRoundIntent(RoundId RoundId);

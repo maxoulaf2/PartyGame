@@ -2,7 +2,7 @@
   "$schema": "../../schemas/pack.schema.json",
   "formatVersion": 1,
   "title": "Soirée d'exemple",
-  "description": "Une manche de chaque mode, à jouer ou à copier pour écrire son propre pack : quiz, question ouverte, questions buzzer et blind test.",
+  "description": "Une manche de chaque mode, à jouer ou à copier pour écrire son propre pack : quiz, question ouverte, questions buzzer, top, pointage et blind test.",
   "rounds": [
     {
       "type": "quiz",
@@ -65,6 +65,13 @@
       "title": "Le grand classement",
       "questions": [
         { "text": "Les océans, du plus grand au plus petit", "answers": ["Pacifique", "Atlantique", "Indien", "Austral", "Arctique"] }
+      ]
+    },
+    {
+      "type": "pinpoint",
+      "title": "Où est-ce ?",
+      "questions": [
+        { "text": "Où est le bonhomme de neige ?", "image": "images/village.png", "target": { "x": 27.5, "y": 86, "radius": 4 } }
       ]
     },
     {

@@ -644,6 +644,129 @@
               "questions"
             ],
             "additionalProperties": false
+          },
+          {
+            "description": "Manche de pointage : chaque joueur pose un repère sur une image, sur son téléphone, à l'endroit décrit par le game master. Le plus proche marque le plus de points.",
+            "properties": {
+              "type": {
+                "description": "Manche de pointage : chaque joueur pose un repère sur une image, sur son téléphone, à l'endroit décrit par le game master. Le plus proche marque le plus de points.",
+                "const": "pinpoint"
+              },
+              "title": {
+                "description": "Titre de la manche, affiché à tous.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "description": {
+                "description": "Présentation facultative de la manche, affichée avec la règle du mode quand la manche est annoncée.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "slides": {
+                "description": "Slides facultatives, de 0 à 20, affichées en plein écran sur la TV avant l'annonce de la manche, dans cet ordre : le game master passe de l'une à l'autre. Aucune si absent.",
+                "type": "array",
+                "items": {
+                  "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+                  "$ref": "#/properties/rounds/items/anyOf/0/properties/slides/items"
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "answerSeconds": {
+                "description": "Durée de réponse par défaut des questions, en secondes, de 5 à 120. 30 si absente.",
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 120
+              },
+              "points": {
+                "description": "Points du joueur le plus proche de la cible, de 0 à 10 000. 1 000 si absent.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "falloff": {
+                "description": "Portée : écart avec le joueur le plus proche à partir duquel on ne marque plus rien, en pourcentage du plus grand côté de l'image, de 1 à 100. Les points baissent régulièrement jusque-là. 25 si absente.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "questions": {
+                "description": "Questions de la manche, de 1 à 50, posées dans cet ordre.",
+                "type": "array",
+                "items": {
+                  "description": "Question de pointage : une image et l'endroit que les joueurs doivent y trouver.",
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "description": "Indication : ce qu'il faut trouver sur l'image, de 1 à 200 caractères. Affichée sur la TV seulement.",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "image": {
+                      "description": "Image du pack, affichée sur la TV et sur les téléphones : .jpg, .jpeg, .png, .webp ou .gif, de préférence de moins de 1 Mo.",
+                      "type": "string"
+                    },
+                    "target": {
+                      "description": "Endroit à trouver sur l'image.",
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "description": "Position horizontale, en pourcentage de la largeur de l'image, de 0 (bord gauche) à 100 (bord droit), décimales permises.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "y": {
+                          "description": "Position verticale, en pourcentage de la hauteur de l'image, de 0 (bord haut) à 100 (bord bas), décimales permises.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "radius": {
+                          "description": "Rayon de tolérance, en pourcentage du plus grand côté de l'image, de 0 à 50 : un repère dans ce cercle compte comme posé sur la cible. 0 si absent.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "answerSeconds": {
+                      "description": "Durée de réponse de cette question, en secondes, de 5 à 120. Remplace celle de la manche.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 5,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "image",
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 50
+              }
+            },
+            "required": [
+              "title",
+              "questions"
+            ],
+            "additionalProperties": false
           }
         ]
       },

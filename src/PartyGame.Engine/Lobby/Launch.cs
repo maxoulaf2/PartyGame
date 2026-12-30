@@ -47,7 +47,7 @@ internal static class Launch
         var started = state with
         {
             Pack = pack.Descriptor,
-            Media = PackMedia.Draw(pack.Media, context.Random),
+            Media = PackMedia.Draw(pack.Media, context.Random) with { ImageRatios = pack.ImageRatios },
             Preview = null,
             Schedule = RoundSchedule.Empty with { Upcoming = [.. Enumerable.Range(0, pack.Descriptor.Rounds.Length)] },
         };

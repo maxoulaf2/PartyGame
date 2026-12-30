@@ -1,0 +1,33 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "formatVersion": 1,
+  "title": "Soirée pointage",
+  "description": "Une manche de pointage : posez votre repère au plus près de l'endroit décrit.",
+  "rounds": [
+    {
+      "type": "pinpoint",
+      "title": "Où est-ce ?",
+      "answerSeconds": 30,
+      "points": 1000,
+      "falloff": 25,
+      "questions": [
+        {
+          "text": "Où est le bonhomme de neige ?",
+          "image": "images/village.png",
+          "target": { "x": 27.5, "y": 86, "radius": 4 }
+        },
+        {
+          "text": "Où est le centre exact de cette image ?",
+          "image": "images/village.png",
+          "target": { "x": 50, "y": 50 },
+          "answerSeconds": 15
+        },
+        {
+          "text": "Il est 4 heures pile : où pointe la petite aiguille, au bord du cadran ?",
+          "image": "images/cadran.png",
+          "target": { "x": 87.2, "y": 71.5, "radius": 1 }
+        }
+      ]
+    }
+  ]
+}

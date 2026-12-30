@@ -26,6 +26,11 @@ public sealed record PackMedia(ImmutableDictionary<MediaId, MediaPath> Files)
     public static PackMedia Empty { get; } = new(ImmutableDictionary<MediaId, MediaPath>.Empty);
 
     /// <summary>
+    /// The proportions of the images the game measures distances on, their width divided by their height, by path.
+    /// </summary>
+    public ImmutableDictionary<MediaPath, double> ImageRatios { get; init; } = ImmutableDictionary<MediaPath, double>.Empty;
+
+    /// <summary>
     /// Draws an identifier for each media file of a pack.
     /// </summary>
     /// <param name="media">The media files of the pack, each path once.</param>
