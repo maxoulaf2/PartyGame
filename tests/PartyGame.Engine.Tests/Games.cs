@@ -335,6 +335,19 @@ internal static class Games
         state with { Players = [.. state.Players.Zip(scores, (player, score) => player with { Score = score })] };
 
     /// <summary>
+    /// The images of a question of a pack, whether it gives one or several.
+    /// </summary>
+    public static ImmutableArray<MediaPath> ImagesOf(IIllustratedQuestion question) =>
+        question.Image is { } image ? [image] : question.Images;
+
+    /// <summary>
+    /// The URLs of the images of the question in progress the TV screen does not show: all of them until the question
+    /// shows, then all but the current one.
+    /// </summary>
+    public static IEnumerable<string> HiddenImageUrls(GameState state, IIllustratedQuestion question, int imageIndex, bool shown) =>
+        ImagesOf(question).Where((_, index) => !shown || index != imageIndex).Select(state.Media.UrlOf);
+
+    /// <summary>
     /// The state after an input the test expects to be accepted.
     /// </summary>
     /// <param name="state">The state to handle the input in.</param>

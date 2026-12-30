@@ -1,0 +1,28 @@
+{
+  "formatVersion": 1,
+  "title": "Soirée images",
+  "rounds": [
+    {
+      "type": "buzzer",
+      "title": "Indices",
+      "questions": [
+        {
+          "text": "Que montrent ces images ?",
+          "answer": "Des formes",
+          "images": ["images/un.png", "images/deux.png", "images/trois.png"]
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "title": "Quiz illustré",
+      "questions": [
+        {
+          "text": "Combien d'images ?",
+          "images": ["images/un.png", "images/deux.png"],
+          "choices": [{ "text": "Deux", "correct": true }, { "text": "Trois" }]
+        }
+      ]
+    }
+  ]
+}

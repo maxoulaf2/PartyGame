@@ -1,6 +1,7 @@
 <script lang="ts">
     import ConfirmDialog from '../../shared/components/ConfirmDialog.svelte';
     import Countdown from '../../shared/components/Countdown.svelte';
+    import IllustrationControl from '../../shared/components/IllustrationControl.svelte';
     import type {
         QuizChoiceLetter,
         QuizGameMasterView,
@@ -8,6 +9,7 @@
         QuizRevealAnswer,
         QuizShowAllChoices,
         QuizShowChoice,
+        QuizShowImage,
         QuizShowQuestion,
         QuizSkipQuestion,
     } from '../../shared/contracts';
@@ -27,6 +29,7 @@
         | QuizShowQuestion
         | QuizShowChoice
         | QuizShowAllChoices
+        | QuizShowImage
         | QuizRevealAnswer
         | QuizNextQuestion
         | QuizSkipQuestion;
@@ -78,7 +81,7 @@
     }
 
     function step(
-        type: Exclude<Intent['type'], 'quiz.showChoice'>,
+        type: Exclude<Intent['type'], 'quiz.showChoice' | 'quiz.showImage'>,
         questionNumber = view.questionNumber,
     ) {
         return act({ type, roundId: round.roundId, questionNumber });
@@ -90,6 +93,16 @@
             roundId: round.roundId,
             questionNumber: view.questionNumber,
             choice,
+        });
+    }
+
+    // Names the image rather than a direction: sent twice, it skips none.
+    function showImage(imageNumber: number) {
+        void act({
+            type: 'quiz.showImage',
+            roundId: round.roundId,
+            questionNumber: view.questionNumber,
+            imageNumber,
         });
     }
 
@@ -124,6 +137,11 @@
             <span class="hidden-label">{fr.modes.quiz.gm.hiddenOnDisplay}</span>
         {/if}
     </div>
+    <IllustrationControl
+        illustration={view.illustration}
+        disabled={!interactive || sending}
+        onshow={showImage}
+    />
     <ol class="choices" aria-label={fr.modes.quiz.choicesLabel}>
         {#each view.choices as choice (choice.letter)}
             <li

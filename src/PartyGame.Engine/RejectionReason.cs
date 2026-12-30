@@ -119,6 +119,9 @@ public enum RejectionReason
     /// <summary>The intent names a choice the question does not have.</summary>
     ChoiceUnknown,
 
+    /// <summary>The intent names an image the question does not have.</summary>
+    ImageUnknown,
+
     /// <summary>
     /// The player chose a choice the TV screen does not show yet: their phone unlocks it only once the game master shows it.
     /// </summary>

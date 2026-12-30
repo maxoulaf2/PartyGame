@@ -39,6 +39,8 @@ public sealed class ModePreviewTests
         BlindTestGames.Round(BlindTestGames.Ode, BlindTestGames.Moon),
         OpenQuestionGames.Round(OpenQuestionGames.FlagQuestion),
         TopGames.Round(TopGames.FilmQuestion, TopGames.IllustratedQuestion),
+        QuizGames.Round(QuizGames.ManyImagesQuestion, QuizGames.CapitalQuestion),
+        BuzzerGames.Round(BuzzerGames.ManyImagesQuestion, BuzzerGames.PaintingQuestion),
     ];
 
     private static readonly CatalogPack _pack = Games.ValidPack("tous-les-modes", "Tous les modes", _rounds) with
@@ -51,6 +53,7 @@ public sealed class ModePreviewTests
             BlindTestGames.Moon.Image!.Value,
             OpenQuestionGames.Flag,
             TopGames.Poster,
+            .. BuzzerGames.ManyImagesQuestion.Images,
         ],
     };
 
@@ -58,11 +61,11 @@ public sealed class ModePreviewTests
     public void Preview_QuizQuestion_ShowsItRevealedWithEveryChoice()
     {
         // When
-        var (state, preview) = Previewed(round: 1, step: 2);
+        var (state, preview) = Previewed(round: 1, step: 3);
 
         // Then
         var view = Assert.IsType<QuizDisplayView>(preview.View);
-        Assert.Equal(new RoundStep(2, 2), preview.Step);
+        Assert.Equal(new RoundStep(3, 3), preview.Step);
         Assert.Equal(QuizQuestionPhase.Revealed, view.Phase);
         Assert.Equal(QuizGames.IllustratedQuestion.Text, view.Text);
         Assert.Equal(state.Preview!.Media.UrlOf(QuizGames.Flag), view.ImageUrl);
@@ -119,7 +122,7 @@ public sealed class ModePreviewTests
     public void Preview_OpenQuestion_ShowsItWithItsAnswer()
     {
         // When
-        var (state, preview) = Previewed(round: 4, step: 1);
+        var (state, preview) = Previewed(round: 4, step: 2);
 
         // Then
         var view = Assert.IsType<OpenQuestionDisplayView>(preview.View);
@@ -148,11 +151,60 @@ public sealed class ModePreviewTests
     }
 
     [Theory]
-    [InlineData(1, 3)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Preview_ImageAQuizHidesAtTheReveal_ShowsWithTheQuestionBeforeIt(int step)
+    {
+        // When
+        var (state, preview) = Previewed(round: 6, step);
+
+        // Then
+        var view = Assert.IsType<QuizDisplayView>(preview.View);
+        Assert.Equal(new RoundStep(step, 5), preview.Step);
+        Assert.Equal(QuizQuestionPhase.Answering, view.Phase);
+        Assert.Null(view.AnswersCloseAt);
+        Assert.Null(view.Reveal);
+        Assert.Equal(state.Preview!.Media.UrlOf(QuizGames.ManyImagesQuestion.Images[step - 1]), view.ImageUrl);
+    }
+
+    [Fact]
+    public void Preview_ImageOfAnOpenQuestion_ShowsWithTheQuestionBeforeItsReveal()
+    {
+        // When
+        var (state, preview) = Previewed(round: 4, step: 1);
+
+        // Then
+        var view = Assert.IsType<OpenQuestionDisplayView>(preview.View);
+        Assert.Equal(OpenQuestionQuestionPhase.Answering, view.Phase);
+        Assert.Equal(state.Preview!.Media.UrlOf(OpenQuestionGames.Flag), view.ImageUrl);
+        Assert.Null(view.Reveal);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Preview_ImageABuzzerQuestionKeepsAtTheReveal_ShowsWithItsAnswer(int step)
+    {
+        // When
+        var (state, preview) = Previewed(round: 7, step);
+
+        // Then
+        var view = Assert.IsType<BuzzerDisplayView>(preview.View);
+        Assert.Equal(new RoundStep(step, 4), preview.Step);
+        Assert.Equal(BuzzerGames.ManyImagesQuestion.Answer, view.Answer);
+        Assert.Equal(state.Preview!.Media.UrlOf(BuzzerGames.ManyImagesQuestion.Images[step - 1]), view.ImageUrl);
+    }
+
+    [Theory]
+    [InlineData(1, 4)]
     [InlineData(2, 2)]
     [InlineData(3, 3)]
-    [InlineData(4, 2)]
+    [InlineData(4, 3)]
     [InlineData(5, 3)]
+    [InlineData(6, 6)]
+    [InlineData(7, 5)]
     public void Handle_StepPastTheLastOfTheRound_IsRejected(int round, int step)
     {
         // Given

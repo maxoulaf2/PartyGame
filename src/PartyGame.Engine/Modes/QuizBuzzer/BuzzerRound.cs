@@ -24,6 +24,12 @@ public sealed record BuzzerRound(BuzzerRoundDescriptor Descriptor, int QuestionI
     public int QuestionNumber => QuestionIndex + 1;
 
     /// <summary>
+    /// The position of the image of the question in progress the TV screen shows with it, from 0: the game master changes
+    /// it. Meaningless when the question has none.
+    /// </summary>
+    public int ImageIndex { get; init; }
+
+    /// <summary>
     /// The buzzer of the question in progress: closed until the game master asks it, a fresh one for each question.
     /// </summary>
     public Common.Buzzer Buzzer { get; init; } = new();

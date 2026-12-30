@@ -45,6 +45,7 @@ internal static partial class PackProblemMessages
         [PackProblemCode.PackIdConflict] = "Un dossier et un zip, ou deux zips, s'appellent tous deux « {id} » : renommez ou retirez l'un d'eux.",
         [PackProblemCode.SlideEmpty] = "Slide vide : donnez-lui une image, une vidéo ou un texte",
         [PackProblemCode.SlideImageAndVideo] = "Slide avec une image et une vidéo : gardez l'une ou l'autre",
+        [PackProblemCode.QuestionImageAndImages] = "Question avec « image » et « images » : gardez l'un ou l'autre",
         [PackProblemCode.QuizCorrectChoiceMissing] = "Question sans bonne réponse : marquez une proposition avec \"correct\": true",
         [PackProblemCode.QuizCorrectChoiceDuplicated] = "Question avec plusieurs bonnes réponses : une seule proposition doit avoir \"correct\": true",
         [PackProblemCode.QuizChoiceDuplicated] = "Proposition en double : « {choice} »",

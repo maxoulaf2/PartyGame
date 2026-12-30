@@ -5,6 +5,7 @@ using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Packs;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
+using PartyGame.Engine.Modes.Common;
 using PartyGame.Engine.State;
 
 namespace PartyGame.Engine.Modes.OpenQuestion;
@@ -101,6 +102,7 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
             GameMasterRoundInput { RoundIntent: OpenQuestionJudge judge } => Judge(round, judge),
             GameMasterRoundInput { RoundIntent: OpenQuestionRevealAnswer reveal } => RevealAnswer(round, reveal),
             GameMasterRoundInput { RoundIntent: OpenQuestionNextQuestion next } => NextQuestion(round, next),
+            GameMasterRoundInput { RoundIntent: OpenQuestionShowImage show } => ShowImage(round, show),
             PlayerRoundInput { RoundIntent: OpenQuestionSubmitAnswer answer } submitted =>
                 SubmitAnswer(round, game, submitted.PlayerId, answer, submitted.ReceivedAt),
             TimerElapsed timer => CloseAnswers(round, timer),
@@ -161,7 +163,7 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
 
             // Nothing the TV screen does not show yet is sent: anyone may read its snapshots.
             shown ? round.Question.Text : null,
-            shown && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
+            shown ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
             CloseTimeOf(round),
 
             // How many answered, never what, once the question shows.
@@ -202,7 +204,8 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
                     group.Category,
                     group.Players,
                     round.Phase is OpenQuestionPhase.Judged or OpenQuestionPhase.Revealed ? group.Players.All(round.AcceptedPlayers.Contains) : null)),
-            ]);
+            ],
+            round.Phase == OpenQuestionPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
     }
 
     /// <summary>
@@ -216,45 +219,35 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
     }
 
     /// <summary>
-    /// One step per question.
+    /// One step per image of each question, then its reveal.
     /// </summary>
     /// <inheritdoc />
     public override int CountPreviewSteps(OpenQuestionRoundDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
-        return descriptor.Questions.Length;
+        return Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: true).Length;
     }
 
     /// <summary>
-    /// The question revealed with its answer, without any answer of a player.
+    /// The question with one of its images, then revealed with its answer, without any answer of a player.
     /// </summary>
     /// <inheritdoc />
-    public override RoundPreview Preview(OpenQuestionRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt) =>
-        new(new OpenQuestionRound(descriptor, stepIndex, OpenQuestionPhase.Revealed), HasExcerpt: false);
+    public override RoundPreview Preview(OpenQuestionRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        var step = Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: true)[stepIndex];
+        var phase = step.Revealed ? OpenQuestionPhase.Revealed : OpenQuestionPhase.Answering;
+        return new(new OpenQuestionRound(descriptor, step.QuestionIndex, phase) { ImageIndex = step.ImageIndex }, HasExcerpt: false);
+    }
 
     /// <summary>
-    /// The number of the question the image illustrates: the question in progress when it does, since the TV screen shows
-    /// only its image, or else the first one of the round.
+    /// The number of the question the image illustrates.
     /// </summary>
     /// <inheritdoc />
     public override int? LocateMedia(OpenQuestionRound round, MediaPath media)
     {
         ArgumentNullException.ThrowIfNull(round);
-        if (round.Question.Image == media)
-        {
-            return round.QuestionNumber;
-        }
-
-        var questions = round.Descriptor.Questions;
-        for (var index = 0; index < questions.Length; index++)
-        {
-            if (questions[index].Image == media)
-            {
-                return index + 1;
-            }
-        }
-
-        return null;
+        return Illustrations.Locate(round.Descriptor.Questions, round.QuestionIndex, media);
     }
 
     /// <summary>
@@ -298,6 +291,24 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
         var skipped = round with { SkippedQuestions = round.SkippedQuestions.Add(round.QuestionIndex) };
         return MoveOn(skipped, round.Phase == OpenQuestionPhase.Answering ? [new CancelTimer(AnswersTimer)] : []);
     }
+
+    /// <summary>
+    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// </summary>
+    private static RoundTransition ShowImage(OpenQuestionRound round, OpenQuestionShowImage show)
+    {
+        var rejection = show.QuestionNumber != round.QuestionNumber
+            ? RejectionReason.QuestionMismatch
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+        return rejection is { } reason
+            ? RoundTransition.Rejected(round, reason)
+            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+    }
+
+    /// <summary>
+    /// Whether the TV screen shows the image of the question in progress, which gives way to the answers at the reveal.
+    /// </summary>
+    private static bool ImageShown(OpenQuestionRound round) => round.Phase is not (OpenQuestionPhase.Presentation or OpenQuestionPhase.Revealed);
 
     /// <summary>
     /// Reveals the question judged: the expected answer and every answer received. The points of the question are awarded
@@ -485,8 +496,13 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
     /// </summary>
     private static ImmutableArray<OpenQuestionDisplayParticipant> ParticipantsOf(OpenQuestionRound round, GameState game)
     {
-        // Set when the question showed, as the countdown started.
-        var shownAt = round.AnswersCloseAt!.Value - AnswerTimeOf(round);
+        if (round.AnswersCloseAt is not { } closeAt)
+        {
+            // The preview of the pack: nobody plays, and no countdown runs.
+            return [];
+        }
+
+        var shownAt = closeAt - AnswerTimeOf(round);
         return
         [
             .. game.Players

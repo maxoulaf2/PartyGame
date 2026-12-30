@@ -1,12 +1,14 @@
 <script lang="ts">
     import ConfirmDialog from '../../shared/components/ConfirmDialog.svelte';
     import Countdown from '../../shared/components/Countdown.svelte';
+    import IllustrationControl from '../../shared/components/IllustrationControl.svelte';
     import type {
         OpenQuestionGameMasterGroup,
         OpenQuestionGameMasterView,
         OpenQuestionJudge,
         OpenQuestionNextQuestion,
         OpenQuestionRevealAnswer,
+        OpenQuestionShowImage,
         OpenQuestionShowQuestion,
         OpenQuestionSkipQuestion,
     } from '../../shared/contracts';
@@ -17,6 +19,7 @@
 
     type Intent =
         | OpenQuestionShowQuestion
+        | OpenQuestionShowImage
         | OpenQuestionSkipQuestion
         | OpenQuestionJudge
         | OpenQuestionRevealAnswer
@@ -83,7 +86,7 @@
     }
 
     async function step(
-        type: Exclude<Intent['type'], 'openquestion.judge'>,
+        type: Exclude<Intent['type'], 'openquestion.judge' | 'openquestion.showImage'>,
         questionNumber = view.questionNumber,
     ) {
         if (!interactive || sending) {
@@ -92,6 +95,21 @@
         sending = true;
         // Each intent names its question: sent again, or by a second console, it changes nothing.
         await send({ type, roundId: round.roundId, questionNumber });
+        sending = false;
+    }
+
+    async function showImage(imageNumber: number) {
+        if (!interactive || sending) {
+            return;
+        }
+        sending = true;
+        // Names the image rather than a direction: sent twice, it skips none.
+        await send({
+            type: 'openquestion.showImage',
+            roundId: round.roundId,
+            questionNumber: view.questionNumber,
+            imageNumber,
+        });
         sending = false;
     }
 
@@ -129,6 +147,11 @@
             <span class="hidden-label">{fr.modes.openquestion.gm.hiddenOnDisplay}</span>
         {/if}
     </div>
+    <IllustrationControl
+        illustration={view.illustration}
+        disabled={!interactive || sending}
+        onshow={showImage}
+    />
     <p class="expected">
         {fill(fr.modes.openquestion.gm.expectedAnswer, { answer: view.expectedAnswer })}
     </p>

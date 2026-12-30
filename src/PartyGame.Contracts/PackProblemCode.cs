@@ -149,6 +149,12 @@ public enum PackProblemCode
     /// </summary>
     SlideImageAndVideo,
 
+    /// <summary>
+    /// A question has both an <c>image</c> and <c>images</c>: which one to show first is unknown. The path is the one of the
+    /// question.
+    /// </summary>
+    QuestionImageAndImages,
+
     /// <summary>A question of a quiz round has no correct choice. The path is the one of the question.</summary>
     QuizCorrectChoiceMissing,
 

@@ -302,6 +302,7 @@ test('/gm/ presents the question of the round in progress, its correct answer ma
         ],
         answersCloseAt: null,
         answers: [],
+        illustration: null,
     };
     await serveGameMasterSnapshot(page, fakeRound(view));
 
@@ -364,6 +365,7 @@ function presentationView(
         })),
         answersCloseAt: null,
         answers,
+        illustration: null,
     };
 }
 
@@ -454,6 +456,7 @@ function answeringView(answers: QuizGameMasterView['answers']): QuizGameMasterVi
         ],
         answersCloseAt: Date.now() + 20_000,
         answers,
+        illustration: null,
     };
 }
 

@@ -75,6 +75,7 @@ public sealed class PackSchemaGeneratorTests
     {
         Assert.Equal("""{"type":"string"}""", Properties["cover"]!.ToJsonString());
         Assert.Equal("""{"description":"Une image.","type":["string","null"]}""", Properties["picture"]!.ToJsonString());
+        Assert.Equal("""{"type":"array","items":{"type":"string"}}""", Properties["pictures"]!.ToJsonString());
     }
 
     [Fact]

@@ -45,6 +45,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             GameMasterRoundInput { RoundIntent: BuzzerJudge judge } => Judge(round, judge, game, context),
             GameMasterRoundInput { RoundIntent: BuzzerRevealAnswer reveal } => RevealAnswer(round, reveal),
             GameMasterRoundInput { RoundIntent: BuzzerNextQuestion next } => NextQuestion(round, next),
+            GameMasterRoundInput { RoundIntent: BuzzerShowImage show } => ShowImage(round, show),
             PlayerRoundInput { RoundIntent: BuzzerBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, context),
             TimerElapsed timer => Apply(round, round.Buzzer.Arbitrate(timer)),
             _ => RoundTransition.Rejected(round, RejectionReason.IntentUnsupported),
@@ -103,7 +104,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             round.Descriptor.Questions.Length,
             PhaseOf(round),
             asked ? round.Question.Text : null,
-            asked && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
+            asked ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
             WinnerOf(round, game),
             QueueOf(round, game),
             round.Revealed ? round.Question.Answer : null,
@@ -124,7 +125,8 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             round.Question.Answer,
             WinnerOf(round, game),
             QueueOf(round, game),
-            FoundByOf(round, game));
+            FoundByOf(round, game),
+            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
     }
 
     /// <summary>
@@ -138,45 +140,34 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
     }
 
     /// <summary>
-    /// One step per question.
+    /// One step per image of each question, or a single one without image.
     /// </summary>
     /// <inheritdoc />
     public override int CountPreviewSteps(BuzzerRoundDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
-        return descriptor.Questions.Length;
+        return Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: false).Length;
     }
 
     /// <summary>
     /// The question revealed with its answer, found by nobody.
     /// </summary>
     /// <inheritdoc />
-    public override RoundPreview Preview(BuzzerRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt) =>
-        new(new BuzzerRound(descriptor, stepIndex) { Shown = true, Revealed = true }, HasExcerpt: false);
+    public override RoundPreview Preview(BuzzerRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        var step = Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: false)[stepIndex];
+        return new(new BuzzerRound(descriptor, step.QuestionIndex) { ImageIndex = step.ImageIndex, Shown = true, Revealed = true }, HasExcerpt: false);
+    }
 
     /// <summary>
-    /// The number of the question the image illustrates: the question in progress when it does, since the TV screen shows
-    /// only its image, or else the first one of the round.
+    /// The number of the question the image illustrates.
     /// </summary>
     /// <inheritdoc />
     public override int? LocateMedia(BuzzerRound round, MediaPath media)
     {
         ArgumentNullException.ThrowIfNull(round);
-        if (round.Question.Image == media)
-        {
-            return round.QuestionNumber;
-        }
-
-        var questions = round.Descriptor.Questions;
-        for (var index = 0; index < questions.Length; index++)
-        {
-            if (questions[index].Image == media)
-            {
-                return index + 1;
-            }
-        }
-
-        return null;
+        return Illustrations.Locate(round.Descriptor.Questions, round.QuestionIndex, media);
     }
 
     /// <summary>
@@ -238,6 +229,24 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
         var next = blocked.PassHand(game.IsConnected) ?? (anybodyLeft ? blocked.Reopen(context.Now) : blocked.Close());
         return new(round with { Buzzer = next }, []);
     }
+
+    /// <summary>
+    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// </summary>
+    private static RoundTransition ShowImage(BuzzerRound round, BuzzerShowImage show)
+    {
+        var rejection = show.QuestionNumber != round.QuestionNumber
+            ? RejectionReason.QuestionMismatch
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+        return rejection is { } reason
+            ? RoundTransition.Rejected(round, reason)
+            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+    }
+
+    /// <summary>
+    /// Whether the TV screen shows the image of the question in progress.
+    /// </summary>
+    private static bool ImageShown(BuzzerRound round) => round.Shown || round.Revealed;
 
     /// <summary>
     /// Reveals the expected answer of the question asked, without points, whoever has the hand: the buzzer closes, and an

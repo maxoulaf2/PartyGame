@@ -173,6 +173,7 @@ function gameMasterSnapshot(
             ],
             answersCloseAt: null,
             answers: [],
+            illustration: null,
             ...view,
         },
         slide: null,

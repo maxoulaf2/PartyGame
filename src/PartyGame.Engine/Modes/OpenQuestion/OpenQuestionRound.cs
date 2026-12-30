@@ -26,6 +26,12 @@ public sealed record OpenQuestionRound(OpenQuestionRoundDescriptor Descriptor, i
     public int QuestionNumber => QuestionIndex + 1;
 
     /// <summary>
+    /// The position of the image of the question in progress the TV screen shows with it, from 0: the game master changes
+    /// it. Meaningless when the question has none.
+    /// </summary>
+    public int ImageIndex { get; init; }
+
+    /// <summary>
     /// When the answers of the question in progress close, set when the question shows, or <see langword="null"/> before.
     /// Kept once they are locked, even early once everybody answered, for the speed bonus.
     /// </summary>

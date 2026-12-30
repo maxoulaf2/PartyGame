@@ -21,6 +21,9 @@ namespace PartyGame.Contracts.Quiz;
 /// <param name="Answers">
 /// The players taking part in the question, in order of arrival, each with their choice: empty until the answers open.
 /// </param>
+/// <param name="Illustration">
+/// The images of the question, or <see langword="null"/> when it has none, or once the TV screen no longer shows them.
+/// </param>
 public sealed record QuizGameMasterView(
     int QuestionNumber,
     int QuestionCount,
@@ -29,4 +32,5 @@ public sealed record QuizGameMasterView(
     bool QuestionShown,
     ImmutableArray<QuizGameMasterChoice> Choices,
     long? AnswersCloseAt,
-    ImmutableArray<QuizGameMasterAnswer> Answers) : GameMasterRoundView;
+    ImmutableArray<QuizGameMasterAnswer> Answers,
+    QuestionIllustration? Illustration) : GameMasterRoundView;

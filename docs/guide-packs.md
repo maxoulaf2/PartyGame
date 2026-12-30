@@ -57,6 +57,14 @@ Chaque mode a sa page, avec ses règles, chacune de ses propriétés et un exemp
 
 Un pack peut mélanger les modes et répéter un même mode dans plusieurs manches.
 
+Une question de `quiz`, `openquestion`, `buzzer` ou `top` accepte aussi plusieurs images, 10 au plus, avec `images` à la place de `image` :
+
+```json
+{ "text": "Quel est ce monument ?", "answer": "La tour Eiffel", "images": ["images/indice-1.jpg", "images/indice-2.jpg", "images/indice-3.jpg"] }
+```
+
+La TV montre la première avec la question, et le GM passe de l'une à l'autre depuis sa console, dans les deux sens. Il voit d'avance l'image suivante ; la TV et les téléphones ne la reçoivent pas.
+
 Chaque manche s'ouvre sur un écran d'introduction : la TV affiche son numéro (« Manche 2/4 »), son titre, le nom du mode et sa règle en deux ou trois lignes, et le GM la démarre quand il a fini de l'expliquer. Trois propriétés valent pour toutes les manches, quel que soit leur mode :
 
 | Propriété | Obligatoire | Description |
@@ -313,7 +321,7 @@ pack.json, $.rounds[3].tracks[0].excerpt.start : L'extrait commence à 600 s, ap
 
 ## Aperçu sur la TV
 
-Avant la soirée, faites défiler le pack sur l'écran TV pour relire chaque question telle que le public la verra, réponse comprise, et écouter chaque extrait : dans le lobby de la console GM, « Aperçu » à côté du pack. La console avance et recule d'une étape, choisit une manche et joue l'extrait d'un blind test sur la TV. Les slides d'une manche en sont les premières étapes : c'est le moment de vérifier qu'une vidéo se lit bien sur la TV, en particulier sur le Raspberry Pi. Les téléphones restent sur le lobby et ne voient rien. Une image ou un extrait que la TV n'arrive pas à charger apparaît dans les incidents de la console. Le détail est dans [l'installation](installation.md#aperçu-dun-pack-sur-la-tv).
+Avant la soirée, faites défiler le pack sur l'écran TV pour relire chaque question telle que le public la verra, réponse comprise, et écouter chaque extrait : dans le lobby de la console GM, « Aperçu » à côté du pack. Chaque image d'une question a son étape ; en `quiz` et `openquestion`, où la révélation retire l'image, la réponse vient dans une étape de plus. La console avance et recule d'une étape, choisit une manche et joue l'extrait d'un blind test sur la TV. Les slides d'une manche en sont les premières étapes : c'est le moment de vérifier qu'une vidéo se lit bien sur la TV, en particulier sur le Raspberry Pi. Les téléphones restent sur le lobby et ne voient rien. Une image ou un extrait que la TV n'arrive pas à charger apparaît dans les incidents de la console. Le détail est dans [l'installation](installation.md#aperçu-dun-pack-sur-la-tv).
 
 Après une modification du pack : « Actualiser les packs », puis relancer l'aperçu.
 

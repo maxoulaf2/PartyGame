@@ -6,6 +6,7 @@
 import type { OpenQuestionGameMasterAnswer } from './OpenQuestionGameMasterAnswer';
 import type { OpenQuestionGameMasterGroup } from './OpenQuestionGameMasterGroup';
 import type { OpenQuestionQuestionPhase } from './OpenQuestionQuestionPhase';
+import type { QuestionIllustration } from './QuestionIllustration';
 
 export interface OpenQuestionGameMasterView {
     readonly type: 'openquestion';
@@ -19,4 +20,5 @@ export interface OpenQuestionGameMasterView {
     readonly answersCloseAt: number | null;
     readonly answers: readonly OpenQuestionGameMasterAnswer[];
     readonly groups: readonly OpenQuestionGameMasterGroup[];
+    readonly illustration: QuestionIllustration | null;
 }

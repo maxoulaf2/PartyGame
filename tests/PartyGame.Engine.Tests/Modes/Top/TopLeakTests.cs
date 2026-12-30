@@ -38,6 +38,10 @@ public sealed class TopLeakTests
             ("every answer found", TopGames.Played(TopGames.AtQuestion(Started(), 1), (1, 2), (2, 1))),
             ("rest revealed during the arbitration", Revealed(TopGames.Buzzed(TopGames.Played(Started(), (2, 3)), (3, 0)))),
             ("last question revealed", Revealed(TopGames.Asked(TopGames.AtQuestion(Started(), 2)))),
+            ("several images, question hidden", ManyImages()),
+            ("several images, first one shown", TopGames.Asked(ManyImages())),
+            ("several images, second one shown", SecondImage(TopGames.Asked(ManyImages()))),
+            ("several images, revealed", Revealed(TopGames.Asked(ManyImages()))),
         ],
         SecretsOf = SecretsOf,
         Pairs =
@@ -113,6 +117,13 @@ public sealed class TopLeakTests
             play(TopGames.Started(WithFirstQuestion(TopGames.FilmQuestion with { Answers = TopGames.FilmQuestion.Answers.SetItem(0, "Astérix") }), _players)),
             Audience.AllButGameMaster);
 
+    /// <summary>
+    /// A game whose only question has several images.
+    /// </summary>
+    private static GameState ManyImages() => TopGames.Started(TopGames.Round(TopGames.ManyImagesQuestion), _players);
+
+    private static GameState SecondImage(GameState state) => TopGames.Accepted(state, TopGames.ShowImage(state, 2));
+
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {
         var round = TopGames.RoundOf(state);
@@ -130,10 +141,12 @@ public sealed class TopLeakTests
         if (round.Phase == TopPhase.Ready)
         {
             yield return new Secret(round.Question.Text, Audience.AllButGameMaster);
-            if (round.Question.Image is { } image)
-            {
-                yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
-            }
+        }
+
+        // The images show one at a time: those the TV screen does not show are for the game master only.
+        foreach (var url in Games.HiddenImageUrls(state, round.Question, round.ImageIndex, round.Phase != TopPhase.Ready))
+        {
+            yield return new Secret(url, Audience.AllButGameMaster);
         }
 
         // The questions to come, and their images, are discovered as they are played.
@@ -145,7 +158,7 @@ public sealed class TopLeakTests
                 yield return new Secret(answer, Audience.AllButGameMaster);
             }
 
-            if (question.Image is { } image)
+            foreach (var image in Games.ImagesOf(question))
             {
                 yield return new Secret(state.Media.UrlOf(image), Audience.AllButGameMaster);
             }

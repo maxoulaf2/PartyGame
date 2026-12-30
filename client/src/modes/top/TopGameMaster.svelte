@@ -1,11 +1,13 @@
 <script lang="ts">
     import ConfirmDialog from '../../shared/components/ConfirmDialog.svelte';
+    import IllustrationControl from '../../shared/components/IllustrationControl.svelte';
     import type {
         TopAskQuestion,
         TopGameMasterView,
         TopJudge,
         TopNextQuestion,
         TopRevealAnswers,
+        TopShowImage,
         TopSkipQuestion,
     } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
@@ -14,7 +16,13 @@
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { GameMasterViewProps } from '../../shared/modeViews';
 
-    type Intent = TopAskQuestion | TopJudge | TopRevealAnswers | TopNextQuestion | TopSkipQuestion;
+    type Intent =
+        | TopAskQuestion
+        | TopJudge
+        | TopRevealAnswers
+        | TopNextQuestion
+        | TopSkipQuestion
+        | TopShowImage;
 
     let { view, round, interactive, send }: GameMasterViewProps<TopGameMasterView, Intent> =
         $props();
@@ -40,7 +48,7 @@
         sending = false;
     }
 
-    function step(type: Exclude<Intent['type'], 'top.judge'>) {
+    function step(type: Exclude<Intent['type'], 'top.judge' | 'top.showImage'>) {
         void act({ type, roundId: round.roundId, questionNumber: view.questionNumber });
     }
 
@@ -51,6 +59,16 @@
             questionNumber: view.questionNumber,
         });
         skipping = null;
+    }
+
+    // Names the image rather than a direction: sent twice, it skips none.
+    function showImage(imageNumber: number) {
+        void act({
+            type: 'top.showImage',
+            roundId: round.roundId,
+            questionNumber: view.questionNumber,
+            imageNumber,
+        });
     }
 
     function judge(rank: number | null) {
@@ -69,6 +87,11 @@
         {fill(fr.modes.top.question, { number: view.questionNumber, count: view.questionCount })}
     </p>
     <h3>{view.text}</h3>
+    <IllustrationControl
+        illustration={view.illustration}
+        disabled={!interactive || sending}
+        onshow={showImage}
+    />
     {#if judging && view.winner !== null}
         <p class="winner" role="status">{fill(fr.modes.top.hasHand, { nickname: view.winner })}</p>
         {#if view.queue.length > 0}

@@ -73,6 +73,13 @@ internal sealed class DescriptorReader
             _rounds.Add(new RoundReference(path, (RoundDescriptor)Deserialize(element, type)!));
         }
 
+        if (readable && type.IsAssignableTo(typeof(IIllustratedQuestion))
+            && (IIllustratedQuestion)Deserialize(element, type)! is { Image: not null, Images.IsEmpty: false })
+        {
+            // The question is still read: its images are checked as usual.
+            _problems.Add(Problems.InDescriptor(PackProblemCode.QuestionImageAndImages, path));
+        }
+
         if (readable && type == typeof(AudioExcerpt))
         {
             _excerpts.Add(new ExcerptReference(path, (AudioExcerpt)Deserialize(element, type)!));

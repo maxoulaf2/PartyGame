@@ -5,6 +5,7 @@ using PartyGame.Contracts.Packs;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
+using PartyGame.Engine.Modes.Common;
 using PartyGame.Engine.State;
 using PartyGame.Engine.Text;
 
@@ -93,6 +94,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             GameMasterRoundInput { RoundIntent: QuizRevealAnswer reveal } => RevealAnswer(round, reveal, game),
             GameMasterRoundInput { RoundIntent: QuizNextQuestion next } => NextQuestion(round, next, context),
             GameMasterRoundInput { RoundIntent: QuizSkipQuestion skip } => SkipQuestion(round, skip, context),
+            GameMasterRoundInput { RoundIntent: QuizShowImage show } => ShowImage(round, show),
             PlayerRoundInput { RoundIntent: QuizSubmitAnswer answer } submitted =>
                 SubmitAnswer(round, submitted.PlayerId, answer, submitted.ReceivedAt),
             TimerElapsed timer => CloseAnswers(round, timer),
@@ -153,7 +155,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
 
             // The question is not sent before the TV screen shows it: anyone may read its snapshots.
             round.QuestionShown ? round.Question.Text : null,
-            round.QuestionShown && round.Question.Image is { } image ? game.Media.UrlOf(image) : null,
+            round.QuestionShown ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
 
             // Every choice from the start, so that the screen lays them out once: nothing moves as they show.
             PublicChoicesOf(round),
@@ -194,7 +196,8 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             [
                 .. ParticipantsOf(round, game).Select(p =>
                     new QuizGameMasterAnswer(p.Player.Id, p.Player.Nickname, p.Choice, PointsOf(round, p.Player.Id))),
-            ]);
+            ],
+            round.Phase == QuizPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
     }
 
     /// <summary>
@@ -208,50 +211,38 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
     }
 
     /// <summary>
-    /// The number of the question the image illustrates: the question in progress when it does, since the TV screen shows
-    /// only its image, or else the first one of the round.
+    /// The number of the question the image illustrates.
     /// </summary>
     /// <inheritdoc />
     public override int? LocateMedia(QuizRound round, MediaPath media)
     {
         ArgumentNullException.ThrowIfNull(round);
-        if (round.Question.Image == media)
-        {
-            return round.QuestionNumber;
-        }
-
-        var questions = round.Descriptor.Questions;
-        for (var index = 0; index < questions.Length; index++)
-        {
-            if (questions[index].Image == media)
-            {
-                return index + 1;
-            }
-        }
-
-        return null;
+        return Illustrations.Locate(round.Descriptor.Questions, round.QuestionIndex, media);
     }
 
     /// <summary>
-    /// One step per question.
+    /// One step per image of each question, then its reveal.
     /// </summary>
     /// <inheritdoc />
     public override int CountPreviewSteps(QuizRoundDescriptor descriptor)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
-        return descriptor.Questions.Length;
+        return Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: true).Length;
     }
 
     /// <summary>
-    /// The question revealed, its choices all shown in the order of the descriptor.
+    /// The question with one of its images, then revealed, its choices all shown in the order of the descriptor.
     /// </summary>
     /// <inheritdoc />
     public override RoundPreview Preview(QuizRoundDescriptor descriptor, int stepIndex, DateTimeOffset? excerptStartsAt)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
-        var choices = descriptor.Questions[stepIndex].Choices.Length;
-        var round = new QuizRound(descriptor, stepIndex, QuizPhase.Revealed, [.. Enumerable.Range(0, choices)])
+        var step = Illustrations.PreviewSteps(descriptor.Questions, hiddenOnceRevealed: true)[stepIndex];
+        var choices = descriptor.Questions[step.QuestionIndex].Choices.Length;
+        var phase = step.Revealed ? QuizPhase.Revealed : QuizPhase.Answering;
+        var round = new QuizRound(descriptor, step.QuestionIndex, phase, [.. Enumerable.Range(0, choices)])
         {
+            ImageIndex = step.ImageIndex,
             QuestionShown = true,
             ShownChoiceCount = choices,
         };
@@ -350,6 +341,24 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
         var closeAt = context.Now.AddSeconds(round.Question.AnswerSeconds ?? round.Descriptor.AnswerSeconds);
         return new(shown with { Phase = QuizPhase.Answering, AnswersCloseAt = closeAt }, [new ScheduleTimer(AnswersTimer, closeAt)]);
     }
+
+    /// <summary>
+    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// </summary>
+    private static RoundTransition ShowImage(QuizRound round, QuizShowImage show)
+    {
+        var rejection = show.QuestionNumber != round.QuestionNumber
+            ? RejectionReason.QuestionMismatch
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+        return rejection is { } reason
+            ? RoundTransition.Rejected(round, reason)
+            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+    }
+
+    /// <summary>
+    /// Whether the TV screen shows the image of the question in progress, which gives way to the answers at the reveal.
+    /// </summary>
+    private static bool ImageShown(QuizRound round) => round.QuestionShown && round.Phase != QuizPhase.Revealed;
 
     /// <summary>
     /// Reveals the correct answer once the answers are locked. The points of the question are awarded now, never before,

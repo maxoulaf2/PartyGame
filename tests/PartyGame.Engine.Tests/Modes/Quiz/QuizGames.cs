@@ -42,6 +42,10 @@ internal static class QuizGames
     public static QuizQuestion LastQuestion { get; } =
         Question("Combien de joueurs compte une équipe de rugby à XV ?", ("Quinze", true), ("Treize", false), ("Onze", false));
 
+    /// <summary>A question illustrated by three images, which the game master shows one at a time.</summary>
+    public static QuizQuestion ManyImagesQuestion { get; } =
+        IllustratedQuestion with { Text = "Quel est ce monument ?", Image = null, Images = [new("images/indice-loin.png"), new("images/indice-moyen.png"), new("images/indice-proche.png")] };
+
     public static QuizRoundDescriptor Round(params QuizQuestion[] questions) =>
         new() { Title = "Culture générale", Questions = [.. questions] };
 
@@ -68,7 +72,7 @@ internal static class QuizGames
         ImmutableArray<RoundDescriptor> descriptors = [.. rounds];
         var pack = new CatalogPack(PackId, "Soirée quiz", rounds.Length, new PackDescriptor { FormatVersion = 1, Title = "Soirée quiz", Rounds = descriptors }, [])
         {
-            Media = [.. rounds.SelectMany(r => r.Questions).Select(q => q.Image).OfType<MediaPath>().Distinct()],
+            Media = [.. rounds.SelectMany(r => r.Questions).SelectMany(q => Games.ImagesOf(q)).Distinct()],
         };
         var lobby = Games.Accepted(Games.Accepted(Games.LobbyWith(nicknames), Games.Loaded(pack)), Games.Select(PackId));
         var announced = Accepted(lobby, Games.Start(), seed);
@@ -194,6 +198,10 @@ internal static class QuizGames
         state = Locked(state, answers);
         return Accepted(state, RevealAnswer(state));
     }
+
+    /// <summary>The game master shows another image of the question in progress on the TV screen.</summary>
+    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null) =>
+        new(new QuizShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber), Games.Now);
 
     /// <summary>
     /// The round in progress of a game of quiz rounds.

@@ -39,6 +39,10 @@ internal static class BuzzerGames
     /// <summary>A question that comes after the others: no screen but the console may show it before its turn.</summary>
     public static BuzzerQuestion LastQuestion { get; } = new() { Text = "Combien de joueurs compte une équipe de rugby à XV ?", Answer = "Quinze" };
 
+    /// <summary>A question illustrated by three images, which the game master shows one at a time.</summary>
+    public static BuzzerQuestion ManyImagesQuestion { get; } =
+        IllustratedQuestion with { Text = "Quel est ce monument ?", Image = null, Images = [new("images/indice-loin.png"), new("images/indice-moyen.png"), new("images/indice-proche.png")] };
+
     public static BuzzerRoundDescriptor Round(params BuzzerQuestion[] questions) =>
         new() { Title = "Le plus rapide", Questions = [.. questions] };
 
@@ -50,7 +54,7 @@ internal static class BuzzerGames
         ImmutableArray<RoundDescriptor> descriptors = [round];
         var pack = new CatalogPack(PackId, "Soirée buzzer", 1, new PackDescriptor { FormatVersion = 1, Title = "Soirée buzzer", Rounds = descriptors }, [])
         {
-            Media = [.. round.Questions.Select(q => q.Image).OfType<MediaPath>().Distinct()],
+            Media = [.. round.Questions.SelectMany(q => Games.ImagesOf(q)).Distinct()],
         };
         var lobby = Games.Accepted(Games.Accepted(Games.LobbyWith(nicknames), Games.Loaded(pack)), Games.Select(PackId));
         var announced = Accepted(lobby, Games.Start());
@@ -186,6 +190,10 @@ internal static class BuzzerGames
     /// </summary>
     public static GameState Hidden(GameState state) =>
         state with { CurrentRound = state.CurrentRound! with { State = RoundOf(state) with { Shown = false } } };
+
+    /// <summary>The game master shows another image of the question in progress on the TV screen.</summary>
+    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null) =>
+        new(new BuzzerShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber), Games.Now);
 
     /// <summary>
     /// The round in progress of a game of buzzer questions.
