@@ -74,6 +74,11 @@ namespace PartyGame.Contracts;
 /// test play either way.
 /// </param>
 /// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
+/// <param name="Teams">The teams in the order they were created, or none when everybody plays alone.</param>
+/// <param name="TeamRanking">
+/// The teams by rank, then in alphabetical order within a rank, between two rounds and once the game is finished; empty
+/// otherwise, and when everybody plays alone.
+/// </param>
 public sealed record GameMasterSnapshot(
     GameId GameId,
     long Version,
@@ -97,4 +102,6 @@ public sealed record GameMasterSnapshot(
     long? PausedAt,
     ImmutableArray<GameMasterScheduledRound> Schedule,
     bool AmbientSound,
-    string? GameTitle);
+    string? GameTitle,
+    ImmutableArray<TeamInfo> Teams,
+    ImmutableArray<RankedTeam> TeamRanking);

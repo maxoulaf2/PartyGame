@@ -77,7 +77,7 @@ function displaySnapshot(version: number, view: Partial<DisplaySnapshot> = {}): 
         version,
         phase: 'Round',
         joinAddress: '192.168.1.42',
-        players: [{ id: playerId, nickname: 'Zoé', isConnected: true }],
+        players: [{ id: playerId, nickname: 'Zoé', isConnected: true, teamId: null }],
         packTitle: 'Grande soirée',
         round,
         roundView: displayView(),
@@ -88,6 +88,9 @@ function displaySnapshot(version: number, view: Partial<DisplaySnapshot> = {}): 
         finishedAt: null,
         pausedAt: null,
         gameTitle: null,
+        teams: [],
+        teamRanking: [],
+        bestPlayers: [],
         sounds: {
             enabled: true,
             lobby: null,
@@ -134,6 +137,11 @@ function playerSnapshot(version: number, view: Partial<QuizPlayerView> = {}): Pl
         finishedAt: null,
         pausedAt: null,
         gameTitle: null,
+        teamId: null,
+        teamName: null,
+        canChooseTeam: false,
+        teams: [],
+        teamStanding: null,
     };
 }
 
@@ -152,6 +160,7 @@ function gameMasterSnapshot(
                 isConnected: true,
                 score: 0,
                 reconnectionCode: 'ABC234',
+                teamId: null,
             },
         ],
         minimumPlayerCount: 1,
@@ -188,6 +197,8 @@ function gameMasterSnapshot(
         schedule: [],
         ambientSound: true,
         gameTitle: null,
+        teams: [],
+        teamRanking: [],
     };
 }
 

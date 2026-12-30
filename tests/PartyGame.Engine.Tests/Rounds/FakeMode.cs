@@ -21,6 +21,8 @@ internal sealed class FakeMode : GameMode<FakeRoundDescriptor, FakeRoundState>
 
     public const int PreviewStepCount = 3;
 
+    public override bool CompensatesTeamSize => true;
+
     public override ImmutableArray<PackProblem> Validate(FakeRoundDescriptor descriptor, string path) => [];
 
     public override RoundTransition Start(FakeRoundDescriptor descriptor, GameState game, GameContext context)

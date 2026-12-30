@@ -3,6 +3,7 @@
     import type { GameMasterSnapshot } from '../shared/contracts';
     import type { GameMasterSession } from '../shared/connection/gameMasterSession.svelte';
     import { countText } from '../shared/i18n/countText';
+    import { fill } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
 
     interface Props {
@@ -23,13 +24,36 @@
     const packChosen = $derived(snapshot.selectedPackId !== null);
     // In the lobby, a slide is one of the introduction, which plays to its end first.
     const introOver = $derived(snapshot.slide === null);
-    const canStart = $derived(interactive && !sending && enoughPlayers && packChosen && introOver);
+    // Without any team, everyone plays alone.
+    const playersWithoutTeam = $derived(
+        snapshot.teams.length === 0 ? [] : snapshot.players.filter((p) => p.teamId === null),
+    );
+    const emptyTeams = $derived(snapshot.teams.filter((team) => team.members.length === 0));
+    const teamHint = $derived(
+        snapshot.teams.length === 1
+            ? fr.gm.start.secondTeamRequired
+            : playersWithoutTeam.length > 0
+              ? fill(fr.gm.start.playersWithoutTeam, {
+                    nicknames: playersWithoutTeam
+                        .map((player) => player.nickname)
+                        .join(fr.teams.separator),
+                })
+              : emptyTeams.length > 0
+                ? fill(fr.gm.start.emptyTeams, {
+                      teams: emptyTeams.map((team) => team.name).join(fr.teams.separator),
+                  })
+                : null,
+    );
+    const canStart = $derived(
+        interactive && !sending && enoughPlayers && packChosen && introOver && teamHint === null,
+    );
     // Every reason why the game cannot start yet, read with the button.
     const hints = $derived(
         [
             introOver ? null : 'start-intro-hint',
             packChosen ? null : 'start-pack-hint',
             enoughPlayers ? null : 'start-players-hint',
+            teamHint === null ? null : 'start-teams-hint',
         ].filter((id) => id !== null),
     );
 
@@ -69,6 +93,9 @@
         <p id="start-players-hint" class="hint">
             {countText(fr.gm.start.minimumPlayers, snapshot.minimumPlayerCount)}
         </p>
+    {/if}
+    {#if teamHint !== null}
+        <p id="start-teams-hint" class="hint">{teamHint}</p>
     {/if}
     {#if failed && hints.length === 0}
         <p class="problem" role="alert">{fr.gm.start.failed}</p>

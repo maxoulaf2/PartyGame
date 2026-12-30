@@ -9,6 +9,9 @@ import type { PlayerId } from './PlayerId';
 import type { PlayerRoundView } from './PlayerRoundView';
 import type { PlayerStanding } from './PlayerStanding';
 import type { RoundInfo } from './RoundInfo';
+import type { TeamId } from './TeamId';
+import type { TeamInfo } from './TeamInfo';
+import type { TeamStanding } from './TeamStanding';
 
 export interface PlayerSnapshot {
     readonly gameId: GameId;
@@ -24,4 +27,9 @@ export interface PlayerSnapshot {
     readonly finishedAt: number | null;
     readonly pausedAt: number | null;
     readonly gameTitle: string | null;
+    readonly teamId: TeamId | null;
+    readonly teamName: string | null;
+    readonly canChooseTeam: boolean;
+    readonly teams: readonly TeamInfo[];
+    readonly teamStanding: TeamStanding | null;
 }

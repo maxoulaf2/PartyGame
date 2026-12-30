@@ -198,6 +198,13 @@ internal sealed class BotPlayer : IAsyncDisposable
             await SendAsync(intent, cancellationToken).ConfigureAwait(false);
         }
 
+        if (Snapshot is { CanChooseTeam: true, TeamId: null } choosing)
+        {
+            // Any team: the server ignores the choice if the game master placed the bot meanwhile.
+            var team = choosing.Teams[_random.Next(choosing.Teams.Length)];
+            await _connection.InvokeAsync("ChooseTeam", new ChooseTeamRequest(null, team.Id), cancellationToken).ConfigureAwait(false);
+        }
+
         await PlayAsync(cancellationToken).ConfigureAwait(false);
     }
 

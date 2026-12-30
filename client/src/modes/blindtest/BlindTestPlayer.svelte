@@ -18,6 +18,7 @@
         view,
         round,
         score,
+        inTeam,
         clock,
         interactive,
         send,
@@ -89,7 +90,7 @@
         {clock}
         {interactive}
         onbuzz={buzz}
-        labels={fr.modes.blindtest.buzzer}
+        labels={inTeam ? fr.modes.blindtest.teamBuzzer : fr.modes.blindtest.buzzer}
     />
     <p class="status" role="status">
         {view.buzzer === 'Queued' && view.winner !== null && view.queueRank !== null

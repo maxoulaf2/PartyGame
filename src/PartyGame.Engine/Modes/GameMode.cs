@@ -22,6 +22,9 @@ public abstract class GameMode<TDescriptor, TState> : IGameMode
     /// <inheritdoc />
     public Type StateType => typeof(TState);
 
+    /// <inheritdoc />
+    public virtual bool CompensatesTeamSize => false;
+
     /// <inheritdoc cref="IGameMode.Validate" />
     public abstract ImmutableArray<PackProblem> Validate(TDescriptor descriptor, string path);
 

@@ -16,6 +16,9 @@ namespace PartyGame.Engine.Modes.Quiz;
 /// </summary>
 public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
 {
+    /// <inheritdoc />
+    public override bool CompensatesTeamSize => true;
+
     /// <summary>
     /// The timer that locks the answers at the end of the countdown, unless every participant answered before: it starts
     /// once the last choice shows.

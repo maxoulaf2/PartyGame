@@ -88,7 +88,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             GameMasterRoundInput { RoundIntent: TopNextQuestion next } => NextQuestion(round, next),
             GameMasterRoundInput { RoundIntent: TopSkipQuestion skip } => SkipQuestion(round, skip),
             GameMasterRoundInput { RoundIntent: TopShowImage show } => ShowImage(round, show),
-            PlayerRoundInput { RoundIntent: TopBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, context),
+            PlayerRoundInput { RoundIntent: TopBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, game, context),
             TimerElapsed timer => Apply(round, round.Buzzer.Arbitrate(timer)),
             _ => RoundTransition.Rejected(round, RejectionReason.IntentUnsupported),
         };
@@ -128,7 +128,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             state,
             WinnerOf(round, game),
             buzzer.QueueRankOf(player.Id),
-            round.BlockedUntil.TryGetValue(player.Id, out var until) ? until.ToUnixTimeMilliseconds() : null);
+            round.PenaltyOf(player.Id, player.TeamId)?.ToUnixTimeMilliseconds());
     }
 
     /// <inheritdoc />
@@ -224,7 +224,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
 
     /// <summary>
     /// Judges the answer of the player who has the hand. One of the ranking is revealed and wins its points, awarded now; a
-    /// wrong one blocks the player for the penalty of the round. The next player of the queue then has the hand; once it
+    /// wrong one blocks the player, with their team, for the penalty of the round. The next player of the queue then has the hand; once it
     /// is empty, the buzzer opens anew to everybody else. It closes once every answer is found.
     /// </summary>
     private static RoundTransition Judge(TopRound round, TopJudge judge, GameState game, GameContext context)
@@ -246,8 +246,18 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
         var winner = round.Buzzer.Winner!.Value;
         if (judge.Rank is not { } rank)
         {
-            var blocked = round.BlockedUntil.SetItem(winner, context.Now.AddSeconds(round.Descriptor.PenaltySeconds));
-            return new(round with { Buzzer = round.Buzzer.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now), BlockedUntil = blocked }, []);
+            // The teammates of the player leave the queue: the penalty is theirs as well.
+            var until = context.Now.AddSeconds(round.Descriptor.PenaltySeconds);
+            var team = game.TeamOf(winner);
+            var waiting = round.Buzzer with { Queue = [.. round.Buzzer.Queue.Where(player => team is null || game.TeamOf(player) != team)] };
+            return new(
+                round with
+                {
+                    Buzzer = waiting.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now),
+                    BlockedUntil = team is null ? round.BlockedUntil.SetItem(winner, until) : round.BlockedUntil,
+                    TeamsBlockedUntil = team is { } blocked ? round.TeamsBlockedUntil.SetItem(blocked, until) : round.TeamsBlockedUntil,
+                },
+                []);
         }
 
         // The room sees the answer show in the ranking: the image no longer hides it.
@@ -333,9 +343,9 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
     /// <summary>
     /// Hands a buzz on the question in progress to its buzzer, which judges it, unless the player is still blocked.
     /// </summary>
-    private static RoundTransition Buzz(TopRound round, PlayerId player, TopBuzz buzz, DateTimeOffset receivedAt, GameContext context) =>
+    private static RoundTransition Buzz(TopRound round, PlayerId player, TopBuzz buzz, DateTimeOffset receivedAt, GameState game, GameContext context) =>
         buzz.QuestionNumber != round.QuestionNumber ? RoundTransition.Rejected(round, RejectionReason.QuestionMismatch)
-        : round.BlockedUntil.TryGetValue(player, out var until) && receivedAt < until ? RoundTransition.Rejected(round, RejectionReason.PlayerBlocked)
+        : receivedAt < round.PenaltyOf(player, game.TeamOf(player)) ? RoundTransition.Rejected(round, RejectionReason.PlayerBlocked)
         : Apply(round, round.Buzzer.Buzz(player, buzz.Opening, buzz.PressedAt, receivedAt, context));
 
     /// <summary>

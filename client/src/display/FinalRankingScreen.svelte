@@ -1,8 +1,9 @@
 <script lang="ts">
     import Glitter from '../shared/components/Glitter.svelte';
     import ConnectionIcon from '../shared/components/ConnectionIcon.svelte';
+    import TeamTag from '../shared/components/TeamTag.svelte';
     import type { ServerClock } from '../shared/connection/clockSync.svelte';
-    import type { RankedPlayer } from '../shared/contracts';
+    import type { DisplaySnapshot } from '../shared/contracts';
     import { countText } from '../shared/i18n/countText';
     import { fill } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
@@ -13,17 +14,20 @@
         splitFinalRanking,
         untilNextReveal,
     } from '../shared/podium';
-    import { playerListLayout } from './playerListLayout';
+    import { playerListLayout, teamListLayout } from './playerListLayout';
+    import { rankingEntries } from './rankingEntries';
 
     interface Props {
-        /** Ranked by the server, ties in alphabetical order: shown as received, never sorted here. */
-        ranking: readonly RankedPlayer[];
-        /** When the game finished, on the clock of the server: the podium is revealed from then on. */
-        finishedAt: number | null;
+        snapshot: DisplaySnapshot;
         clock: Pick<ServerClock, 'serverNow'>;
     }
 
-    let { ranking, finishedAt, clock }: Props = $props();
+    let { snapshot, clock }: Props = $props();
+
+    // Ranked by the server, ties in alphabetical order: shown as received, never sorted here.
+    const ranking = $derived(rankingEntries(snapshot));
+    // On the clock of the server: the podium is revealed from then on.
+    const finishedAt = $derived(snapshot.finishedAt);
 
     // Read again at each step of the reveal, which the phones follow as well.
     let ticks = $state(0);
@@ -41,12 +45,19 @@
     });
 
     const final = $derived(splitFinalRanking(ranking));
+    const inTeams = $derived(snapshot.teamRanking.length > 0);
     // Sized for every player, so that the podium and the rest read alike.
-    const layout = $derived(playerListLayout(ranking.length));
+    const layout = $derived(
+        inTeams ? teamListLayout(ranking.length) : playerListLayout(ranking.length),
+    );
 </script>
 
-<!-- Beyond 12 players, the cards slim down so that 20 long nicknames still fit. -->
-<main style:--nickname-size={layout.fontSize} class:dense={ranking.length > 12}>
+<!-- Beyond 12 players, or 4 teams with their members, the cards slim down so that all still fit. -->
+<main
+    style:--nickname-size={layout.fontSize}
+    class:dense={ranking.length > 12 || (inTeams && ranking.length > 4)}
+    class:in-teams={inTeams}
+>
     <Glitter tv />
     <header>
         <p class="progress">{fr.game.finished}</p>
@@ -65,11 +76,16 @@
                     style:order={podiumPosition(step.rank)}
                 >
                     <ul aria-label={fill(fr.game.podiumStepLabel, { rank })}>
-                        {#each step.players as player (player.id)}
-                            <li class:disconnected={!player.isConnected}>
+                        {#each step.players as entry (entry.id)}
+                            <li class:disconnected={!entry.isConnected}>
                                 <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-                                <span class="nickname">{player.nickname}</span>
-                                {#if !player.isConnected}
+                                <span class="nickname"
+                                    >{#if entry.team}
+                                        <TeamTag name={entry.name} color={entry.team.color} />
+                                        <span class="detail">{entry.team.detail}</span>
+                                    {:else}{entry.name}{/if}</span
+                                >
+                                {#if !entry.isConnected}
                                     <!-- Muted and marked with an icon: never told apart by colour alone. -->
                                     <ConnectionIcon connected={false} />
                                     <span class="visually-hidden">({fr.display.disconnected})</span>
@@ -96,18 +112,32 @@
             style:--columns={layout.columns}
             style:--rows={Math.ceil(final.rest.length / layout.columns)}
         >
-            {#each final.rest as player (player.id)}
-                <li class:disconnected={!player.isConnected}>
-                    <span class="rank">{rankText(fr.game.rank, player.rank)}</span>
-                    <span class="nickname">{player.nickname}</span>
-                    {#if !player.isConnected}
+            {#each final.rest as entry (entry.id)}
+                <li class:disconnected={!entry.isConnected}>
+                    <span class="rank">{rankText(fr.game.rank, entry.rank)}</span>
+                    <span class="nickname"
+                        >{#if entry.team}
+                            <TeamTag name={entry.name} color={entry.team.color} />
+                            <span class="detail">{entry.team.detail}</span>
+                        {:else}{entry.name}{/if}</span
+                    >
+                    {#if !entry.isConnected}
                         <ConnectionIcon connected={false} />
                         <span class="visually-hidden">({fr.display.disconnected})</span>
                     {/if}
-                    <span class="score">{countText(fr.game.points, player.score)}</span>
+                    <span class="score">{countText(fr.game.points, entry.score)}</span>
                 </li>
             {/each}
         </ol>
+    {/if}
+    {#if snapshot.bestPlayers.length > 0}
+        <!-- Once the podium is revealed, its place kept meanwhile. -->
+        <p class="best" class:hidden={untilNextReveal(finishedAt, now) !== null}>
+            {fill(fr.teams.bestPlayers, {
+                nicknames: snapshot.bestPlayers.map((p) => p.nickname).join(fr.teams.separator),
+                points: countText(fr.game.points, snapshot.bestPlayers[0]?.score ?? 0),
+            })}
+        </p>
     {/if}
 </main>
 
@@ -215,6 +245,37 @@
     .step .nickname {
         /* A nickname stays whole: its step widens to hold it. */
         white-space: nowrap;
+    }
+
+    /* The members of a team, under its name: they wrap, never widening its step. */
+    .detail {
+        display: block;
+        font-size: 0.6em;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .step .detail {
+        max-width: 26vw;
+    }
+
+    .in-teams .step .nickname {
+        text-align: center;
+    }
+
+    .in-teams .rest {
+        max-width: none;
+    }
+
+    .best {
+        align-self: center;
+        font-size: calc(22 * var(--u));
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .best.hidden {
+        visibility: hidden;
     }
 
     .block {

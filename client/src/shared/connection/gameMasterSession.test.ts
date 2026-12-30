@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type {
+    NameTeamResult,
     AnnouncementResult,
     ChooseAdvertisedAddressResult,
     GameId,
@@ -12,6 +13,7 @@ import type {
     RoundId,
     SelectPackResult,
     StartGameResult,
+    TeamId,
 } from '../contracts';
 import type { CodeStorage } from './codeStorage';
 import type { GameConnection } from './gameHub';
@@ -21,6 +23,7 @@ import { SnapshotStore } from './snapshotStore.svelte';
 const gameId = '6f9619ff-8b86-d011-b42d-00cf4fc964ff' as GameId;
 const goodCode = '123456';
 const playerId = '00000001-0000-0000-0000-000000000000' as PlayerId;
+const teamId = '7c9e6679-7425-40de-944b-e07fc1f90ae7' as TeamId;
 const roundId = '0f8fad5b-d9cb-469f-a165-70867728950e' as RoundId;
 
 function memoryStorage(initial: string | null = null): CodeStorage & { value: string | null } {
@@ -68,6 +71,7 @@ function fakeServer(options: { startFails?: boolean } = {}) {
                 | ChooseAdvertisedAddressResult
                 | SelectPackResult
                 | ReloadPacksResult
+                | NameTeamResult
                 | null
             > => {
                 if (!reachable) {
@@ -186,6 +190,8 @@ function snapshot(version: number): GameMasterSnapshot {
         preview: null,
         pausedAt: null,
         gameTitle: null,
+        teams: [],
+        teamRanking: [],
         schedule: [],
         ambientSound: true,
     };
@@ -826,6 +832,42 @@ describe('GameMasterSession', () => {
                 'RemovePlayer',
                 expect.anything(),
             );
+        });
+    });
+
+    describe('teams', () => {
+        it('tells what became of the name of a team', async () => {
+            const { session, server } = await grantedSession();
+            server.connection.invoke.mockResolvedValueOnce({ refusal: null });
+            expect(await session.createTeam('Rennes')).toBe('named');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('CreateTeam', {
+                name: 'Rennes',
+            });
+
+            server.connection.invoke.mockResolvedValueOnce({ refusal: 'NameTaken' });
+            expect(await session.renameTeam(teamId, 'Lutins')).toBe('NameTaken');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('RenameTeam', {
+                teamId,
+                name: 'Lutins',
+            });
+
+            server.drop();
+            expect(await session.createTeam('Ours')).toBe('unreachable');
+        });
+
+        it('names the team and the player it moves', async () => {
+            const { session, server } = await grantedSession();
+
+            expect(await session.assignTeam(playerId, null)).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('AssignTeam', {
+                playerId,
+                teamId: null,
+            });
+            expect(await session.deleteTeam(teamId)).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('DeleteTeam', { teamId });
+            server.connection.invoke.mockResolvedValueOnce(null);
+            expect(await session.distributePlayers()).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('DistributePlayers');
         });
     });
 

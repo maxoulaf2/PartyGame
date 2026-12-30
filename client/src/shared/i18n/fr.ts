@@ -83,6 +83,23 @@ export const fr = {
         // On the phone of a player of the queue, {rank} from 2.
         rank: 'Tu es {rank}e : {nickname} a la main',
     },
+    // The teams, on every page that shows them.
+    teams: {
+        title: 'Équipes',
+        size: {
+            zero: 'Aucun joueur',
+            one: '{count} joueur',
+            other: '{count} joueurs',
+        },
+        // A player named with their team, on the TV screen.
+        player: '{nickname} ({team})',
+        // Read by screen readers: what the players without a team are listed under.
+        without: 'Sans équipe',
+        withoutList: 'Sans équipe : {nicknames}',
+        separator: ', ',
+        // Under the final podium of the teams, once revealed. Ties are all named.
+        bestPlayers: 'Meilleur score individuel : {nicknames}, {points}',
+    },
     player: {
         waiting: 'Bienvenue ! La partie va bientôt commencer.',
         // Shown during the game when the phone has nothing more precise to show.
@@ -93,6 +110,18 @@ export const fr = {
         finished: 'Merci d’avoir joué !',
         // Once the game is finished, under the final rank of a player on the podium.
         podium: 'Bravo, tu es sur le podium !',
+        teamPodium: 'Bravo, ton équipe est sur le podium !',
+        // In teams: the score of the team, then what the player earned.
+        teamScore: '{team} : {points}',
+        ownScore: 'Toi : {points}',
+        team: {
+            choose: 'Choisis ton équipe',
+            // To a player who joined during the game: they play once in a team, for good.
+            chooseLate: 'Choisis ton équipe pour commencer à jouer',
+            change: 'Tu peux encore changer d’équipe.',
+            // Read by screen readers next to the mark of the team of the player.
+            mine: 'Ton équipe',
+        },
         // Once the game is finished, until the TV screen reveals the rank of the player.
         revealing: 'Le classement se dévoile sur l’écran…',
         // Shown to a phone that joined once the game was finished: it has no rank.
@@ -384,6 +413,10 @@ export const fr = {
                 one: 'Il faut au moins {count} joueur inscrit pour lancer la partie.',
                 other: 'Il faut au moins {count} joueurs inscrits pour lancer la partie.',
             },
+            // Shown while the teams are not ready.
+            secondTeamRequired: 'Créez une deuxième équipe, ou supprimez la seule qui existe',
+            playersWithoutTeam: 'Joueurs sans équipe : {nicknames}',
+            emptyTeams: 'Équipes sans joueur : {teams}',
             confirmTitle: 'Lancer la partie ?',
             confirmMessage: {
                 zero: 'La partie commencera sans joueur. Les retardataires pourront encore rejoindre.',
@@ -605,6 +638,34 @@ export const fr = {
                 taken: 'Ce pseudo est déjà pris par un autre joueur.',
                 unknown: 'Ce joueur est introuvable.',
                 failed: 'Le renommage n’a pas abouti : réessayez.',
+            },
+        },
+        teams: {
+            hint: 'Facultatif : sans équipe, chacun joue pour soi.',
+            create: 'Créer une équipe',
+            createLabel: 'Nom de la nouvelle équipe',
+            renameLabel: 'Nouveau nom de l’équipe {team}',
+            // Read by screen readers: the buttons of each team must be told apart.
+            renameFor: 'Renommer l’équipe {team}',
+            delete: 'Supprimer',
+            deleteFor: 'Supprimer l’équipe {team}',
+            distribute: 'Répartir les joueurs restants',
+            // The team of a player, in the list of the players.
+            selectFor: 'Équipe de {nickname}',
+            moveTitle: 'Déplacer {nickname} dans l’équipe {team} ?',
+            moveMessage:
+                'Ses points le suivent : le score des deux équipes va changer sur tous les écrans.',
+            move: 'Déplacer',
+            cancel: 'Annuler',
+            individualRanking: 'Classement individuel',
+            problems: {
+                tooLong: 'Le nom ne peut pas dépasser 16 caractères.',
+                invalidCharacters: 'Le nom contient des caractères non autorisés.',
+                invalid: 'Ce nom n’est pas accepté : de 1 à 16 caractères visibles.',
+                taken: 'Ce nom est déjà pris par une autre équipe.',
+                tooMany: 'Le nombre maximal d’équipes est atteint.',
+                unknown: 'Cette équipe est introuvable.',
+                failed: 'Le nom n’a pas pu être enregistré : réessayez.',
             },
         },
         // Lobby only: once the game is started, rounds and scores refer to every player.
@@ -840,6 +901,8 @@ export const fr = {
             question: 'Question {number}/{count}',
             // The player who has the hand, on every screen but their own phone.
             hasHand: '{nickname} a la main',
+            // On the phones, in teams: a wrong answer blocks every teammate.
+            teamBuzzer: { blocked: 'Ton équipe ne peut plus buzzer sur cette question' },
             // Once revealed, the player whose answer the game master judged correct.
             foundBy: '{nickname} a trouvé !',
             // Once revealed, when nobody found.
@@ -900,6 +963,11 @@ export const fr = {
             buzzer: {
                 closed: 'Attends la musique',
                 blocked: 'Bloqué pour cet extrait',
+            },
+            // In teams, the whole team is blocked.
+            teamBuzzer: {
+                closed: 'Attends la musique',
+                blocked: 'Ton équipe est bloquée pour cet extrait',
             },
             // On the phone of a player once judged, without the points until the reveal.
             found: {
@@ -1093,6 +1161,10 @@ export const fr = {
             // The buzzer of a phone, where it differs from the questions (see fr.buzzer).
             buzzer: {
                 blocked: 'Pas dans la liste : patiente…',
+            },
+            // In teams, the whole team is blocked.
+            teamBuzzer: {
+                blocked: 'Pas dans la liste : ton équipe patiente…',
             },
             player: {
                 // Read by screen readers before the seconds left to the penalty.

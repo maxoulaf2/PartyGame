@@ -21,6 +21,7 @@ Un serveur ASP.NET Core sert à la fois le front (fichiers statiques) et un hub 
 - **Reconnexion transparente.** Un joueur est identifié par un jeton généré par le serveur et stocké dans le `localStorage` de son téléphone. Après une veille ou un rechargement, il rejoint avec ce jeton et reçoit le snapshot courant. Sur un autre téléphone ou navigateur, ou si le `localStorage` a été vidé, il se reconnecte avec son code de reconnexion (6 caractères tirés à l'inscription, visibles dans la seule console GM) : `RecoverSession` échange ce code contre son jeton et son dernier `ClientSeq`. Ne jamais lier l'identité d'un joueur à un `ConnectionId` SignalR.
 - **Interface GM protégée.** Les intentions GM sont refusées sans le code GM : 6 chiffres régénérés à chaque démarrage, affichés dans la bannière de la console et jamais dans les logs ni dans une réponse HTTP, avec une seule exception : l'écran TV du kiosque sur le Pi, connecté en local, le reçoit quand `GameMaster:ShowCodeOnLocalDisplay` est activé ([ADR 0006](docs/adr/0006-code-gm-sur-le-kiosque.md)). `GameMaster:Code` le fixe, pour les soirées comme pour le développement et les tests E2E ([ADR 0007](docs/adr/0007-code-gm-fixe.md)).
 - **Modes de jeu modulaires.** Chaque activité est un module : une machine à états côté serveur (implémente `IGameMode`) et trois vues côté client (`player`, `display`, `gm`) dans `client/src/modes/<mode>/`. Ajouter un mode ne doit nécessiter aucune modification du moteur en dehors de son enregistrement. Un mode fournit aussi les étapes de l'aperçu d'un pack (`CountPreviewSteps`, `Preview`) : des manches révélées, sans joueur, que la TV affiche avec sa vue `display` quand le GM fait défiler un pack depuis le lobby ; seuls la TV et le GM reçoivent cet aperçu. Côté client, ses vues sont déclarées dans `client/src/modes/registry.ts`, dont l'exhaustivité est vérifiée à la compilation, et la règle ESLint `partygame/mode-boundaries` limite les imports d'un mode à `src/shared/` et à son propre dossier.
+- **Équipes facultatives.** La partie se joue en équipes dès que le GM en crée une dans le lobby ; sans équipe, chacun joue pour soi. Le moteur s'en charge (`Players/Teams.cs`, `Scores/Ranking.cs`) : un mode déclare seulement s'il compense les effectifs (`CompensatesTeamSize`), et les modes à buzzer bloquent toute l'équipe ([ADR 0009](docs/adr/0009-jeu-en-equipes.md)).
 - **Le son ne sort que de l'écran TV.** Les téléphones ne jouent jamais d'audio. Ils ne reçoivent aucun média du pack, sauf l'image d'une question du mode pointage, que chaque joueur doit toucher ([ADR 0008](docs/adr/0008-image-sur-les-telephones.md)).
 
 ## Temps et buzzer
@@ -169,6 +170,7 @@ sudo ./install.sh --kiosk    # en plus : écran TV en plein écran sur la sortie
 | Code GM affiché sur l'écran TV du kiosque du Pi (connexion locale, option activée par l'installation) | Retenu ([ADR 0006](docs/adr/0006-code-gm-sur-le-kiosque.md)) |
 | Code GM fixe imposé par `GameMaster:Code`, tiré au hasard à chaque démarrage sinon | Retenu ([ADR 0007](docs/adr/0007-code-gm-fixe.md)) |
 | Image de la question sur les téléphones en mode pointage, proportions lues par le serveur au chargement | Retenu ([ADR 0008](docs/adr/0008-image-sur-les-telephones.md)) |
+| Jeu en équipes, facultatif : somme des points et multiplicateur d'effectif, une équipe bloquée ensemble au buzzer | Retenu ([ADR 0009](docs/adr/0009-jeu-en-equipes.md)) |
 | HTTPS en local | Reporté (piste : domaine réel pointant vers l'IP locale + certificat Let's Encrypt via validation DNS) |
 | Hébergement en ligne | Hors périmètre pour l'instant |
 
@@ -180,6 +182,7 @@ sudo ./install.sh --kiosk    # en plus : écran TV en plein écran sur la sortie
 | Pack de contenu | `Pack` |
 | Mode de jeu (quiz, blind test…) | `GameMode` |
 | Manche : une activité du pack jouée pendant la partie | `Round` |
+| Équipe | `Team` |
 | Message envoyé par un client | `Intent` |
 | État complet filtré pour un rôle | `Snapshot` |
 | Rôle d'un client | `Role` (`Player`, `Display`, `GameMaster`) |

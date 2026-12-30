@@ -22,6 +22,7 @@
     import { SnapshotStore } from '../shared/connection/snapshotStore.svelte';
     import { fill } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
+    import { playerNamer } from '../shared/i18n/teamText';
     import { selectGameScreen, type GameScreen } from '../shared/gameScreen';
     import { pausedClock } from '../shared/pausedClock';
     import { findDisplayView } from '../modes/registry';
@@ -176,6 +177,7 @@
                 view={screen.view}
                 round={screen.round}
                 clock={roundClock}
+                playerName={playerNamer(snapshot?.players ?? [], snapshot?.teams ?? [])}
                 reportMediaFailure={mediaFailed}
             />
         </ViewBoundary>
@@ -194,6 +196,7 @@
                     view={preview.view}
                     round={preview.round}
                     {clock}
+                    playerName={(nickname) => nickname}
                     reportMediaFailure={mediaFailed}
                 />
             {:else}
@@ -223,7 +226,7 @@
     {:else if snapshot && screen?.kind === 'betweenRounds'}
         <RankingScreen {snapshot} round={screen.round} />
     {:else if snapshot && screen?.kind === 'finished'}
-        <FinalRankingScreen ranking={snapshot.ranking} finishedAt={snapshot.finishedAt} {clock} />
+        <FinalRankingScreen {snapshot} {clock} />
     {:else if snapshot?.phase === 'ResumePending'}
         <!-- Restarted, the server waits for the game master: the game comes back as it was. Its
              address, shown nowhere else meanwhile, lets the game master reach the console on a

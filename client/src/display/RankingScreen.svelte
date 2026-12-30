@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import ConnectionIcon from '../shared/components/ConnectionIcon.svelte';
+    import TeamTag from '../shared/components/TeamTag.svelte';
     import QrCode from '../shared/components/QrCode.svelte';
     import type { DisplaySnapshot, RoundInfo } from '../shared/contracts';
     import { composeJoinUrl } from '../shared/connection/joinUrl';
@@ -8,7 +9,8 @@
     import { fill, roundText } from '../shared/i18n/fill';
     import { fr } from '../shared/i18n/fr';
     import { rankText } from '../shared/i18n/rankText';
-    import { playerListLayout } from './playerListLayout';
+    import { playerListLayout, teamListLayout } from './playerListLayout';
+    import { rankingEntries } from './rankingEntries';
     import { placesGained, previousIndexes } from './rankMoves';
 
     interface Props {
@@ -20,8 +22,12 @@
     let { snapshot, round }: Props = $props();
 
     // Ranked by the server, ties in alphabetical order: shown as received, never sorted here.
-    const ranking = $derived(snapshot.ranking);
-    const layout = $derived(playerListLayout(ranking.length));
+    const ranking = $derived(rankingEntries(snapshot));
+    const layout = $derived(
+        snapshot.teamRanking.length > 0
+            ? teamListLayout(ranking.length)
+            : playerListLayout(ranking.length),
+    );
     const joinUrl = $derived(
         snapshot.joinAddress ? composeJoinUrl(snapshot.joinAddress, location) : null,
     );
@@ -62,7 +68,10 @@
 </script>
 
 <!-- Beyond 6 rows, the cards slim down so that 20 long nicknames still fit. -->
-<main class:dense={ranking.length > 6 * layout.columns}>
+<main
+    class:dense={ranking.length > 6 * layout.columns}
+    class:in-teams={snapshot.teamRanking.length > 0}
+>
     <header>
         <div class="titles">
             <p class="progress">{roundText(fr.game.roundEnded, round)}</p>
@@ -84,16 +93,20 @@
         style:--rows={Math.ceil(ranking.length / layout.columns)}
         style:--nickname-size={layout.fontSize}
     >
-        {#each ranking as player, index (player.id)}
-            {@const gained = placesGained(player)}
-            <li class:disconnected={!player.isConnected} bind:this={rows[index]}>
+        {#each ranking as entry, index (entry.id)}
+            {@const gained = placesGained(entry)}
+            <li class:disconnected={!entry.isConnected} bind:this={rows[index]}>
                 <!-- Told by its written rank, never by the color of its badge alone. -->
-                <span class="rank" data-rank={player.rank}
-                    >{rankText(fr.game.rank, player.rank)}</span
+                <span class="rank" data-rank={entry.rank}>{rankText(fr.game.rank, entry.rank)}</span
                 >
                 <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-                <span class="nickname">{player.nickname}</span>
-                {#if !player.isConnected}
+                <span class="nickname"
+                    >{#if entry.team}
+                        <TeamTag name={entry.name} color={entry.team.color} />
+                        <span class="detail">{entry.team.detail}</span>
+                    {:else}{entry.name}{/if}</span
+                >
+                {#if !entry.isConnected}
                     <!-- Muted and marked with an icon: never told apart by colour alone. -->
                     <ConnectionIcon connected={false} />
                     <span class="visually-hidden">({fr.display.disconnected})</span>
@@ -110,7 +123,7 @@
                         </span>
                     </span>
                 {/if}
-                <span class="score">{countText(fr.game.points, player.score)}</span>
+                <span class="score">{countText(fr.game.points, entry.score)}</span>
             </li>
         {/each}
     </ol>
@@ -251,6 +264,18 @@
         min-width: 0;
         /* A nickname too wide for its column wraps rather than being cut. */
         overflow-wrap: anywhere;
+    }
+
+    /* The members of a team, on a line under its name. */
+    .detail {
+        display: block;
+        margin-top: 0.2em;
+        font-size: 0.6em;
+        font-weight: 700;
+    }
+
+    .in-teams ol {
+        max-width: none;
     }
 
     .score {

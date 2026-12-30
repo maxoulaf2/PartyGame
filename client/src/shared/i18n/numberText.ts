@@ -8,6 +8,13 @@ export function formatNumber(value: number): string {
     return french.format(value);
 }
 
+const hundredths = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+
+/** Writes what multiplies the points of a team, the French way (« ×1,25 »). */
+export function formatMultiplier(value: number): string {
+    return `×${hundredths.format(value)}`;
+}
+
 const tenths = new Intl.NumberFormat('fr-FR', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,

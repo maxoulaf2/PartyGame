@@ -23,6 +23,9 @@ function snapshot(version: number, gameId: GameId = gameA, host = 1): DisplaySna
         finishedAt: null,
         pausedAt: null,
         gameTitle: null,
+        teams: [],
+        teamRanking: [],
+        bestPlayers: [],
         sounds: {
             enabled: true,
             lobby: null,

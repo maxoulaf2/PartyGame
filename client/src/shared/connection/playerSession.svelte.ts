@@ -3,9 +3,10 @@ import type {
     PlayerRoundIntent,
     PlayerSnapshot,
     RecoverSessionRefusal,
+    TeamId,
 } from '../contracts';
 import type { CodeStorage } from './codeStorage';
-import type { GameConnection } from './gameHub';
+import type { GameConnection, IntentOutcome } from './gameHub';
 import { IntentQueue } from './intentQueue.svelte';
 import type { SnapshotStore } from './snapshotStore.svelte';
 
@@ -224,6 +225,28 @@ export class PlayerSession {
             return;
         }
         this.#intents.enqueue(intent);
+    }
+
+    /**
+     * Joins a team. The server alone decides whether the player may; the team reaches the phone
+     * through the next snapshot. Naming the current one, the request never undoes a move of the
+     * game master meanwhile. Not kept for a reconnection: the player sees no team changed, and
+     * taps again.
+     */
+    async chooseTeam(teamId: TeamId): Promise<IntentOutcome> {
+        const snapshot = this.#store.current;
+        if (!this.synchronized || this.#status !== 'joined' || snapshot === null) {
+            return 'unreachable';
+        }
+        try {
+            await this.#connection.invoke('ChooseTeam', {
+                currentTeamId: snapshot.teamId,
+                teamId,
+            });
+            return 'sent';
+        } catch {
+            return 'unreachable';
+        }
     }
 
     #onConnected(): void {

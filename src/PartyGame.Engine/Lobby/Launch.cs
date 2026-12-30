@@ -1,6 +1,7 @@
 using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Packs;
+using PartyGame.Engine.Players;
 using PartyGame.Engine.Rounds;
 using PartyGame.Engine.State;
 
@@ -33,6 +34,11 @@ internal static class Launch
         if (state.Players.Length < MinimumPlayerCount)
         {
             return Transition.Rejected(state, RejectionReason.NotEnoughPlayers);
+        }
+
+        if (Teams.CheckStart(state) is { } teamsNotReady)
+        {
+            return Transition.Rejected(state, teamsNotReady);
         }
 
         // Only a valid pack can be selected, and a reload cancels the selection of a pack that is no longer valid.

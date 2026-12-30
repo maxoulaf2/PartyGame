@@ -62,6 +62,22 @@ public sealed record TopRound(TopRoundDescriptor Descriptor, int QuestionIndex) 
     public ImmutableDictionary<PlayerId, DateTimeOffset> BlockedUntil { get; init; } = ImmutableDictionary<PlayerId, DateTimeOffset>.Empty;
 
     /// <summary>
+    /// The same for the teams, blocked as a whole by the wrong answer of one of their players. Absent from a round saved
+    /// before it existed.
+    /// </summary>
+    public ImmutableDictionary<TeamId, DateTimeOffset> TeamsBlockedUntil { get; init; } = ImmutableDictionary<TeamId, DateTimeOffset>.Empty;
+
+    /// <summary>
+    /// Until when a player may not buzz, with the team they play in now, or <see langword="null"/> without any penalty.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="team">Their team, or <see langword="null"/> when they play alone.</param>
+    public DateTimeOffset? PenaltyOf(PlayerId player, TeamId? team) =>
+        team is { } current
+            ? TeamsBlockedUntil.TryGetValue(current, out var teamUntil) ? teamUntil : null
+            : BlockedUntil.TryGetValue(player, out var until) ? until : null;
+
+    /// <summary>
     /// Whether the answer at <paramref name="rank"/>, from 1, is revealed: found, or shown by the game master.
     /// </summary>
     public bool IsRevealed(int rank) => RevealedRest || FoundBy.ContainsKey(rank);

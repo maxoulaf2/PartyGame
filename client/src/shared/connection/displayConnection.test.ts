@@ -77,7 +77,7 @@ describe('connectDisplay', () => {
             version: 2,
             phase: 'Lobby',
             joinAddress: '192.168.1.42',
-            players: [{ id: playerId, nickname: 'Zoé', isConnected: true }],
+            players: [{ id: playerId, nickname: 'Zoé', isConnected: true, teamId: null }],
             packTitle: null,
             round: null,
             roundView: null,
@@ -88,6 +88,9 @@ describe('connectDisplay', () => {
             finishedAt: null,
             pausedAt: null,
             gameTitle: null,
+            teams: [],
+            teamRanking: [],
+            bestPlayers: [],
             sounds: {
                 enabled: true,
                 lobby: null,
@@ -126,6 +129,9 @@ describe('connectDisplay', () => {
             finishedAt: null,
             pausedAt: null,
             gameTitle: null,
+            teams: [],
+            teamRanking: [],
+            bestPlayers: [],
             sounds: {
                 enabled: true,
                 lobby: null,

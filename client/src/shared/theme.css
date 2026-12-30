@@ -52,6 +52,15 @@
     --choice-d-color: #3ccf8e;
     --choice-d-shape: inset(6%);
 
+    /* The teams, in the order they are created: all light enough for ink, and never without the
+       name of the team. */
+    --team-1-color: #ff97a3;
+    --team-2-color: #7cc0ff;
+    --team-3-color: #ffc24d;
+    --team-4-color: #5fdd9f;
+    --team-5-color: #cfb0ff;
+    --team-6-color: #f0e8d8;
+
     color-scheme: dark;
 }
 

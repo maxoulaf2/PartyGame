@@ -55,9 +55,19 @@ type Pair = [text: string, background: string, where: string];
 const plain = tokens(themeSource);
 const gala = tokens(themeSource, galaSource);
 
+const teams: Pair[] = [
+    ['color-ink', 'team-1-color', 'team 1'],
+    ['color-ink', 'team-2-color', 'team 2'],
+    ['color-ink', 'team-3-color', 'team 3'],
+    ['color-ink', 'team-4-color', 'team 4'],
+    ['color-ink', 'team-5-color', 'team 5'],
+    ['color-ink', 'team-6-color', 'team 6'],
+];
+
 // Every couple the components use. A new one goes here. A gold gradient reads at its worst at one of
 // its ends: the deep one under ink, and as the letters of a title.
 const tv: Pair[] = [
+    ...teams,
     ['color-text', 'color-bg', 'questions and answers on the ground'],
     ['color-text-muted', 'color-bg', 'progress, hints, players yet to answer'],
     ['color-gold-deep', 'color-bg', 'gold titles'],
@@ -80,6 +90,7 @@ const tv: Pair[] = [
 ];
 
 const player: Pair[] = [
+    ...teams,
     ['color-text', 'color-bg', 'texts on the ground'],
     ['color-text-muted', 'color-bg', 'progress, labels, score'],
     ['color-accent', 'color-bg', 'countdown, points, correct verdict'],
@@ -103,6 +114,7 @@ const player: Pair[] = [
 
 // The game master console and the diagnostic page.
 const consolePairs: Pair[] = [
+    ...teams,
     ['color-text', 'color-bg', 'texts'],
     ['color-text-muted', 'color-bg', 'hints, labels'],
     ['color-accent', 'color-bg', 'titles, problems, buttons'],

@@ -12,6 +12,7 @@ import type {
     RankedPlayer,
     RoundId,
     RoundInfo,
+    TeamId,
 } from '../src/shared/contracts';
 import { countText } from '../src/shared/i18n/countText.ts';
 import { fill, roundText } from '../src/shared/i18n/fill.ts';
@@ -62,6 +63,9 @@ function fakeSnapshot(
         finishedAt: null,
         pausedAt: null,
         gameTitle: null,
+        teams: [],
+        teamRanking: [],
+        bestPlayers: [],
         sounds: {
             enabled: true,
             lobby: null,
@@ -80,7 +84,7 @@ function fakeSnapshot(
 
 function fakePlayer(index: number, nickname: string, isConnected = true): DisplayPlayer {
     const id = `${index.toString(16).padStart(8, '0')}-0000-0000-0000-000000000000` as PlayerId;
-    return { id, nickname, isConnected };
+    return { id, nickname, isConnected, teamId: null };
 }
 
 /** `count` players with nicknames of 16 wide characters, the longest allowed, the fourth one disconnected. */
@@ -1345,7 +1349,6 @@ test('/display/ fits the reveal of an open question answered by 20 players on a 
     }
     const items = page.getByRole('listitem');
     await expect(items).toHaveCount(18);
-    await page.screenshot({});
     for (const item of await items.all()) {
         await expect(item).toBeVisible();
         expectWithinSafeArea(await item.boundingBox(), viewport);
@@ -1414,3 +1417,79 @@ test('/display/ keeps the caption of a slide whose image cannot load', async ({ 
     await expect(page.getByText('Le félin manque sa cible', { exact: true })).toBeVisible();
     await expect(page.locator('img')).toHaveCount(0);
 });
+
+/** 20 players with the longest nicknames, in six teams with the longest names. */
+function sixTeams(): DisplaySnapshot {
+    const teamIds = Array.from(
+        { length: 6 },
+        (_, index) => `${index + 1}0000000-0000-0000-0000-000000000000` as TeamId,
+    );
+    const players = longNicknames(20).map((player, index) => ({
+        ...player,
+        teamId: teamIds[index % 6] ?? null,
+    }));
+    const teams = teamIds.map((id, index) => {
+        const members = players.filter((p) => p.teamId === id).map((p) => p.nickname);
+        return {
+            id,
+            name: `Équipe n°${index + 1} WMWM`,
+            color: index,
+            members,
+            multiplier: members.length === 4 ? 1 : 1.33,
+        };
+    });
+    return {
+        ...fakeSnapshot(players),
+        teams,
+        teamRanking: teams.map((team, index) => ({
+            ...team,
+            rank: index + 1,
+            isTied: false,
+            score: 12_000 - 1_000 * index,
+            previousRank: 6 - index,
+        })),
+        bestPlayers: [
+            { nickname: 'Joueur n°01 WMWM', score: 4000 },
+            { nickname: 'Joueur n°02 WMWM', score: 4000 },
+        ],
+    };
+}
+
+for (const phase of ['Lobby', 'BetweenRounds', 'Finished'] as const) {
+    test(`/display/ keeps six teams and their 20 players within a 1080p screen (${phase})`, async ({
+        page,
+    }) => {
+        // Otherwise the rows still slide to their place when measured.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await serveDisplaySnapshot(page, {
+            ...sixTeams(),
+            phase,
+            round: phase === 'Lobby' ? null : fakeRound,
+        });
+
+        await page.goto('/display/');
+
+        const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+        // Each team with its name and its members, the individual ranking nowhere.
+        for (let team = 1; team <= 6; team++) {
+            const name = page.getByText(`Équipe n°${team} WMWM`, { exact: true });
+            await expect(name).toBeVisible();
+            expectWithinSafeArea(await name.boundingBox(), viewport);
+        }
+        for (const text of ['Joueur n°18 WMWM', '×1,33']) {
+            const last = page.getByText(text).last();
+            await expect(last).toBeVisible();
+            expectWithinSafeArea(await last.boundingBox(), viewport);
+        }
+        if (phase === 'Finished') {
+            const best = page.getByText(
+                fill(fr.teams.bestPlayers, {
+                    nicknames: 'Joueur n°01 WMWM, Joueur n°02 WMWM',
+                    points: countText(fr.game.points, 4000),
+                }),
+            );
+            await expect(best).toBeVisible();
+            expectWithinSafeArea(await best.boundingBox(), viewport);
+        }
+    });
+}

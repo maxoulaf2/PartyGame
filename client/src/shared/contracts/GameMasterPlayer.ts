@@ -4,6 +4,7 @@
 // </auto-generated>
 
 import type { PlayerId } from './PlayerId';
+import type { TeamId } from './TeamId';
 
 export interface GameMasterPlayer {
     readonly id: PlayerId;
@@ -11,4 +12,5 @@ export interface GameMasterPlayer {
     readonly isConnected: boolean;
     readonly score: number;
     readonly reconnectionCode: string | null;
+    readonly teamId: TeamId | null;
 }

@@ -34,4 +34,17 @@ public sealed record Player(
     long LastClientSeq = 0,
     int Score = 0,
     bool JoinedAfterEnd = false,
-    int? PreviousRank = null);
+    int? PreviousRank = null)
+{
+    /// <summary>
+    /// The team of the player, or <see langword="null"/> while they have none. Absent from a game saved before it existed,
+    /// which then goes on without teams.
+    /// </summary>
+    public TeamId? TeamId { get; init; }
+
+    /// <summary>
+    /// What the multipliers of the player's teams added to their points for the team alone: the score of the player stays
+    /// their own. It follows them from one team to another, as their points do.
+    /// </summary>
+    public int TeamBonus { get; init; }
+}

@@ -1,14 +1,29 @@
 <script lang="ts">
     import Glitter from '../shared/components/Glitter.svelte';
-    import type { PlayerSnapshot } from '../shared/contracts';
+    import type { PlayerSnapshot, TeamId } from '../shared/contracts';
     import { gameTitle } from '../shared/connection/gameTitle.svelte';
     import { fr } from '../shared/i18n/fr';
+    import TeamChoice from './TeamChoice.svelte';
 
     interface Props {
         snapshot: PlayerSnapshot;
+        /** Whether the page shows the state of the server. */
+        interactive: boolean;
+        onchooseteam: (teamId: TeamId) => void;
     }
 
-    let { snapshot }: Props = $props();
+    let { snapshot, interactive, onchooseteam }: Props = $props();
+
+    // Also shown to a player who joined during the game, until they choose their team.
+    const status = $derived(
+        !snapshot.canChooseTeam
+            ? fr.player.waiting
+            : snapshot.phase !== 'Lobby'
+              ? fr.player.team.chooseLate
+              : snapshot.teamId === null
+                ? fr.player.team.choose
+                : fr.player.waiting,
+    );
 </script>
 
 <main>
@@ -19,7 +34,18 @@
         <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
         <p class="nickname">{snapshot.nickname}</p>
     </div>
-    <p class="status">{fr.player.waiting}</p>
+    <p class="status" role="status">{status}</p>
+    {#if snapshot.canChooseTeam}
+        <TeamChoice
+            teams={snapshot.teams}
+            teamId={snapshot.teamId}
+            {interactive}
+            onchoose={onchooseteam}
+        />
+        {#if snapshot.teamId !== null}
+            <p>{fr.player.team.change}</p>
+        {/if}
+    {/if}
     <div class="dots" aria-hidden="true">
         <span></span>
         <span></span>

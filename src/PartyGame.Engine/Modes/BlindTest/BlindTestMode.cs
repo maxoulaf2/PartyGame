@@ -56,7 +56,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
             GameMasterRoundInput { RoundIntent: BlindTestRevealAnswer reveal } => RevealAnswer(round, reveal, context),
             GameMasterRoundInput { RoundIntent: BlindTestNextTrack next } => NextTrack(round, next),
             GameMasterRoundInput { RoundIntent: BlindTestSkipTrack skip } => SkipTrack(round, skip),
-            PlayerRoundInput { RoundIntent: BlindTestBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, context),
+            PlayerRoundInput { RoundIntent: BlindTestBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, game, context),
             TimerElapsed timer => Arbitrate(round, timer, context),
             _ => RoundTransition.Rejected(round, RejectionReason.IntentUnsupported),
         };
@@ -87,7 +87,7 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
         var buzzer = round.Buzzer;
         var state =
             round.Phase is BlindTestPhase.Ready or BlindTestPhase.Revealed ? BuzzerButtonState.Closed
-            : buzzer.Blocked.Contains(player.Id) ? BuzzerButtonState.Blocked
+            : buzzer.IsBlocked(player.Id, player.TeamId) ? BuzzerButtonState.Blocked
             : buzzer.Winner == player.Id ? BuzzerButtonState.Won
             : buzzer.Queue.Contains(player.Id) ? BuzzerButtonState.Queued
             : buzzer.Winner is not null ? BuzzerButtonState.Lost
@@ -237,8 +237,8 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
     }
 
     /// <summary>
-    /// Judges the answer of the player who has the hand: each element they found is theirs, and they may not buzz again on
-    /// the track, whatever they found. While something is left to find, the next player of the queue has the hand, the
+    /// Judges the answer of the player who has the hand: each element they found is theirs, and neither they nor their team
+    /// may buzz again on the track, whatever they found. While something is left to find, the next player of the queue has the hand, the
     /// music still paused; once the queue is empty and while a connected player may buzz, the music resumes where it
     /// paused, <see cref="ExcerptPlayback.Lead"/> from now, and the buzzer opens anew at the same instant; otherwise the
     /// track is revealed.
@@ -265,15 +265,14 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
         {
             TitleFoundBy = judge.TitleFound ? winner : round.TitleFoundBy,
             ArtistFoundBy = judge.ArtistFound ? winner : round.ArtistFoundBy,
-            Buzzer = round.Buzzer.Block(winner),
+            Buzzer = round.Buzzer.Block(winner, game.TeamOf(winner)),
         };
-        if (judged.IsSomethingLeft && judged.Buzzer.PassHand(game.IsConnected) is { } next)
+        if (judged.IsSomethingLeft && judged.Buzzer.PassHand(game) is { } next)
         {
             return new(judged with { Buzzer = next }, []);
         }
 
-        var anybodyLeft = game.Players.Any(player => player.IsConnected && !judged.Buzzer.Blocked.Contains(player.Id));
-        if (!judged.IsSomethingLeft || !anybodyLeft)
+        if (!judged.IsSomethingLeft || !judged.Buzzer.IsAnybodyLeft(game))
         {
             return Reveal(judged, context);
         }
@@ -358,10 +357,10 @@ public sealed class BlindTestMode : GameMode<BlindTestRoundDescriptor, BlindTest
     /// <summary>
     /// Hands a buzz on the track in progress to its buzzer, which judges it.
     /// </summary>
-    private static RoundTransition Buzz(BlindTestRound round, PlayerId player, BlindTestBuzz buzz, DateTimeOffset receivedAt, GameContext context) =>
+    private static RoundTransition Buzz(BlindTestRound round, PlayerId player, BlindTestBuzz buzz, DateTimeOffset receivedAt, GameState game, GameContext context) =>
         buzz.TrackNumber != round.TrackNumber
             ? RoundTransition.Rejected(round, RejectionReason.QuestionMismatch)
-            : Apply(round, round.Buzzer.Buzz(player, buzz.Opening, buzz.PressedAt, receivedAt, context));
+            : Apply(round, round.Buzzer.Buzz(player, buzz.Opening, buzz.PressedAt, receivedAt, context, game.TeamOf(player)));
 
     /// <summary>
     /// Designates the winner at the end of the arbitration window, and pauses the music where it is while they answer.

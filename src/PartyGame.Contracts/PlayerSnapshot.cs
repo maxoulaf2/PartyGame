@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace PartyGame.Contracts;
 
 /// <summary>
@@ -23,7 +25,7 @@ namespace PartyGame.Contracts;
 /// </param>
 /// <param name="Standing">
 /// Where this player stands in the ranking, between two rounds and once the game is finished; <see langword="null"/>
-/// otherwise, and for a player who joined once the game was finished, who played no round.
+/// otherwise, for a player who joined once the game was finished, who played no round, and in a game played in teams.
 /// </param>
 /// <param name="FinishedAt">
 /// When the game finished, in milliseconds since the Unix epoch on the clock of the server, once it is; <see langword="null"/>
@@ -36,6 +38,17 @@ namespace PartyGame.Contracts;
 /// show the pause instead of anything interactive.
 /// </param>
 /// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
+/// <param name="TeamId">The team of this player, or <see langword="null"/> while they have none.</param>
+/// <param name="TeamName">The name of that team, to show as plain text, or <see langword="null"/>.</param>
+/// <param name="CanChooseTeam">
+/// Whether this player may choose a team now: at any time in the lobby, and during the game as long as they have none,
+/// which keeps them out of the rounds.
+/// </param>
+/// <param name="Teams">The teams to choose from while <paramref name="CanChooseTeam"/>; empty otherwise.</param>
+/// <param name="TeamStanding">
+/// Where the team of this player stands, between two rounds and once a game played in teams is finished;
+/// <see langword="null"/> otherwise.
+/// </param>
 public sealed record PlayerSnapshot(
     GameId GameId,
     long Version,
@@ -49,4 +62,9 @@ public sealed record PlayerSnapshot(
     PlayerStanding? Standing,
     long? FinishedAt,
     long? PausedAt,
-    string? GameTitle);
+    string? GameTitle,
+    TeamId? TeamId,
+    string? TeamName,
+    bool CanChooseTeam,
+    ImmutableArray<TeamInfo> Teams,
+    TeamStanding? TeamStanding);

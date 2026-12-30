@@ -4,6 +4,7 @@ using PartyGame.Contracts.Packs;
 using PartyGame.Engine.Lobby;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Packs;
+using PartyGame.Engine.Players;
 using PartyGame.Engine.Scores;
 using PartyGame.Engine.State;
 
@@ -29,12 +30,12 @@ public sealed class Snapshots(GameModes modes)
             state.Version,
             PhaseOf(state),
             state.JoinAddress,
-            [.. state.Players.Select(p => new DisplayPlayer(p.Id, p.Nickname, p.IsConnected))],
+            [.. state.Players.Select(p => new DisplayPlayer(p.Id, p.Nickname, p.IsConnected, p.TeamId))],
             PackTitleOf(state),
             RoundInfoOf(state),
             RoundInProgress(state) is var (mode, round) ? mode.ProjectForDisplay(round.State!, state) : null,
             SlideOf(state),
-            RankingOf(state),
+            state.Teams.IsEmpty ? RankingOf(state) : [],
             state.JoinCodeShown,
             PreviewOf(state) is var (previewMode, preview, step, shown, slide)
                 ? new DisplayPreview(
@@ -48,7 +49,10 @@ public sealed class Snapshots(GameModes modes)
             FinishedAtOf(state),
             PausedAtOf(state),
             SoundsOf(state),
-            GameTitleOf(state));
+            GameTitleOf(state),
+            TeamsOf(state),
+            TeamRankingOf(state),
+            BestPlayersOf(state));
     }
 
     /// <summary>
@@ -62,7 +66,7 @@ public sealed class Snapshots(GameModes modes)
             state.GameId,
             state.Version,
             PhaseOf(state),
-            [.. state.Players.Select(p => new GameMasterPlayer(p.Id, p.Nickname, p.IsConnected, p.Score, state.ReconnectionCodes.GetValueOrDefault(p.Id)))],
+            [.. state.Players.Select(p => new GameMasterPlayer(p.Id, p.Nickname, p.IsConnected, p.Score, state.ReconnectionCodes.GetValueOrDefault(p.Id), p.TeamId))],
             Launch.MinimumPlayerCount,
             state.JoinAddress,
             [.. state.JoinAddressCandidates.Select(c => new GameMasterJoinAddress(c.Address, c.InterfaceName))],
@@ -83,7 +87,9 @@ public sealed class Snapshots(GameModes modes)
             PausedAtOf(state),
             ScheduleOf(state),
             state.AmbientSound,
-            GameTitleOf(state));
+            GameTitleOf(state),
+            TeamsOf(state),
+            TeamRankingOf(state));
     }
 
     /// <summary>
@@ -95,6 +101,7 @@ public sealed class Snapshots(GameModes modes)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(player);
+        var canChooseTeam = Teams.CanChoose(state, player);
         return new PlayerSnapshot(
             state.GameId,
             state.Version,
@@ -104,11 +111,16 @@ public sealed class Snapshots(GameModes modes)
             player.Score,
             state.Players.Length,
             RoundInfoOf(state),
-            RoundInProgress(state) is var (mode, round) ? mode.ProjectForPlayer(round.State!, state, player) : null,
-            StandingOf(state, player),
+            state.TakesPart(player) && RoundInProgress(state) is var (mode, round) ? mode.ProjectForPlayer(round.State!, state, player) : null,
+            state.Teams.IsEmpty ? StandingOf(state, player) : null,
             FinishedAtOf(state),
             PausedAtOf(state),
-            GameTitleOf(state));
+            GameTitleOf(state),
+            player.TeamId,
+            state.Teams.FirstOrDefault(team => team.Id == player.TeamId)?.Name,
+            canChooseTeam,
+            canChooseTeam ? TeamsOf(state) : [],
+            TeamStandingOf(state, player));
     }
 
     /// <summary>
@@ -285,7 +297,49 @@ public sealed class Snapshots(GameModes modes)
     /// </summary>
     private static ImmutableArray<Standing> StandingsOf(GameState state) =>
         state.Phase is GamePhase.BetweenRounds or GamePhase.Finished
-            ? Ranking.Of([.. state.Players.Where(p => !p.JoinedAfterEnd)])
+            ? Ranking.Of([.. state.Players.Where(p => !p.JoinedAfterEnd && state.TakesPart(p))])
+            : [];
+
+    private static ImmutableArray<TeamInfo> TeamsOf(GameState state) =>
+        [.. state.Teams.Select(team => new TeamInfo(team.Id, team.Name, team.Color, MembersOf(state, team), Teams.MultiplierOf(state, team.Id)))];
+
+    private static ImmutableArray<string> MembersOf(GameState state, Team team) =>
+        [.. state.Players.Where(p => p.TeamId == team.Id).Select(p => p.Nickname)];
+
+    /// <summary>
+    /// The teams by rank, when the players would be; none when everybody plays alone.
+    /// </summary>
+    private static ImmutableArray<TeamRank> TeamRanksOf(GameState state) =>
+        state.Phase is GamePhase.BetweenRounds or GamePhase.Finished ? Ranking.OfTeams(state.Teams, state.Players) : [];
+
+    private static ImmutableArray<RankedTeam> TeamRankingOf(GameState state) =>
+        [
+            .. TeamRanksOf(state).Select(t => new RankedTeam(
+                t.Team.Id,
+                t.Team.Name,
+                t.Team.Color,
+                MembersOf(state, t.Team),
+                Teams.MultiplierOf(state, t.Team.Id),
+                t.Rank,
+                t.IsTied,
+                t.Score,
+                t.Team.PreviousRank)),
+        ];
+
+    private static TeamStanding? TeamStandingOf(GameState state, Player player)
+    {
+        var ranks = TeamRanksOf(state);
+        return ranks.FirstOrDefault(t => t.Team.Id == player.TeamId) is { } team
+            ? new TeamStanding(team.Rank, team.IsTied, ranks.Length, team.Score)
+            : null;
+    }
+
+    /// <summary>
+    /// The players with the most points of their own once a game played in teams is finished, whose ranking shows no player.
+    /// </summary>
+    private static ImmutableArray<BestPlayer> BestPlayersOf(GameState state) =>
+        state.Phase == GamePhase.Finished && !state.Teams.IsEmpty
+            ? [.. StandingsOf(state).Where(s => s is { Rank: 1, Player.Score: > 0 }).Select(s => new BestPlayer(s.Player.Nickname, s.Player.Score))]
             : [];
 
     private static string? NextRoundTitleOf(GameState state) =>

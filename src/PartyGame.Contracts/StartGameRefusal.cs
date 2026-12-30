@@ -17,6 +17,15 @@ public enum StartGameRefusal
     /// <summary>The TV screen still shows the introduction.</summary>
     IntroInProgress,
 
+    /// <summary>The game is played in teams, but there is only one.</summary>
+    NotEnoughTeams,
+
+    /// <summary>The game is played in teams, and some players have none.</summary>
+    PlayersWithoutTeam,
+
+    /// <summary>A team has no player.</summary>
+    TeamEmpty,
+
     /// <summary>The server could not handle the start; the game master may try again.</summary>
     StartFailed,
 }

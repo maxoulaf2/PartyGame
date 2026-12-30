@@ -22,6 +22,8 @@ export interface PlayerViewProps<
     readonly round: RoundInfo;
     /** The points of this player since the start of the game, computed by the server alone. */
     readonly score: number;
+    /** Whether the game is played in teams: a wrong answer then blocks the whole team. */
+    readonly inTeam: boolean;
     /** The clock of the server, to count down to the times of the view. */
     readonly clock: ServerClock;
     /** Whether the page is synchronized with the server: every action is disabled otherwise. */
@@ -44,6 +46,8 @@ export interface DisplayViewProps<V extends DisplayRoundView = DisplayRoundView>
     readonly round: RoundInfo;
     /** The clock of the server, to count down to the times of the view. */
     readonly clock: ServerClock;
+    /** Names a player with their team, « Zoé (Les Rennes) », when the game is played in teams. */
+    readonly playerName: (nickname: string) => string;
     /**
      * Tells the game master that the media file at `url`, as the view received it, could not be
      * loaded. The view goes on without it, never showing a broken media.
