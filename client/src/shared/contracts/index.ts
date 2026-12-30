@@ -72,6 +72,7 @@ export type * from './NetworkCheckResult';
 export type * from './NetworkDiagnostic';
 export type * from './NetworkDiagnosticReport';
 export type * from './NetworkHealth';
+export type * from './NextIntroSlideRequest';
 export type * from './NextRoundRequest';
 export type * from './NextSlideRequest';
 export type * from './OpenQuestionAnswerCategory';

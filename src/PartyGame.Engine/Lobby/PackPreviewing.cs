@@ -21,6 +21,11 @@ internal static class PackPreviewing
             return Transition.Rejected(state, RejectionReason.GameAlreadyStarted);
         }
 
+        if (state.IntroSlideIndex is not null)
+        {
+            return Transition.Rejected(state, RejectionReason.IntroInProgress);
+        }
+
         if (state.Catalog.Find(start.PackId) is not { } pack)
         {
             return Transition.Rejected(state, RejectionReason.PackUnknown);

@@ -199,8 +199,17 @@ public sealed class PackLoader(RoundValidator validateRound)
             {
                 var root = document.RootElement;
                 var reading = DescriptorReader.Read(root, typeof(GlobalDescriptor));
-                ImmutableArray<PackProblem> problems = [.. reading.Problems.Concat(MediaCheck.Check(fullPath, reading)).Select(InGlobal)];
-                var descriptor = problems.IsEmpty ? root.Deserialize<GlobalDescriptor>(PackJsonOptions.Default) : null;
+
+                // Well-formed, the file can be read: how the properties of a slide go together is checked on the result.
+                var descriptor = reading.Problems.IsEmpty ? root.Deserialize<GlobalDescriptor>(PackJsonOptions.Default) : null;
+                ImmutableArray<PackProblem> problems =
+                [
+                    .. reading.Problems
+                        .Concat(descriptor is null ? [] : SlideCheck.Check(descriptor))
+                        .Concat(MediaCheck.Check(fullPath, reading))
+                        .Select(InGlobal),
+                ];
+                descriptor = problems.IsEmpty ? descriptor : null;
                 return new LoadedGlobal(descriptor, problems)
                 {
                     Media = descriptor is null ? [] : [.. reading.Media.Select(reference => reference.Media).Distinct()],

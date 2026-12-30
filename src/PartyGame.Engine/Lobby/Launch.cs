@@ -25,6 +25,11 @@ internal static class Launch
             return Transition.Rejected(state, RejectionReason.GameAlreadyStarted);
         }
 
+        if (state.IntroSlideIndex is not null)
+        {
+            return Transition.Rejected(state, RejectionReason.IntroInProgress);
+        }
+
         if (state.Players.Length < MinimumPlayerCount)
         {
             return Transition.Rejected(state, RejectionReason.NotEnoughPlayers);

@@ -103,6 +103,42 @@
         }
       },
       "additionalProperties": false
+    },
+    "intro": {
+      "description": "Slides d'introduction facultatives, de 0 à 20, affichées en plein écran sur la TV dès le démarrage du serveur, avant le lobby, dans cet ordre : le game master passe de l'une à l'autre. Chemins relatifs au dossier des packs. Aucune si absent.",
+      "type": "array",
+      "items": {
+        "description": "Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.",
+        "type": "object",
+        "properties": {
+          "image": {
+            "description": "Image facultative, animée ou non, affichée en plein écran : chemin d'un fichier .jpg, .jpeg, .png, .webp ou .gif du pack.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "video": {
+            "description": "Vidéo facultative, affichée en plein écran, jouée une fois avec son son puis figée sur sa dernière image : chemin d'un fichier .mp4 (H.264 et AAC conseillés, 1080p au plus) ou .webm du pack.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "description": "Texte facultatif, de 1 à 200 caractères, retours à la ligne permis : affiché en grand seul, ou en bandeau sur l'image ou la vidéo.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 20
     }
   },
   "required": [

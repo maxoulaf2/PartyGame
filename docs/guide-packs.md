@@ -185,7 +185,12 @@ Un fichier facultatif `global.json`, à la racine du dossier des packs (à côt�
   "sounds": {
     "lobby": "sons-communs/attente.mp3",
     "podium": "sons-communs/podium.mp3"
-  }
+  },
+  "intro": [
+    { "image": "intro/affiche.png" },
+    { "video": "intro/bande-annonce.mp4" },
+    { "text": "Prêts à jouer ?" }
+  ]
 }
 ```
 
@@ -194,11 +199,17 @@ Un fichier facultatif `global.json`, à la racine du dossier des packs (à côt�
 | `formatVersion` | Oui | Toujours `1`. |
 | `title` | Non | Titre affiché à la place de « PartyGame », de 1 à 40 caractères : logo de la TV, inscription et lobby des téléphones, écrans d'attente et onglet du navigateur. |
 | `sounds` | Non | Les mêmes sons que la section `sounds` d'un pack (tableau ci-dessus), avec des chemins **relatifs au dossier des packs**. |
+| `intro` | Non | Slides d'introduction affichées avant le lobby, de 0 à 20, au même format que [celles d'une manche](#slides-entre-les-manches), avec des chemins **relatifs au dossier des packs**. |
 
 - **Priorité des sons :** un son défini par le pack joué l'emporte sur celui de `global.json`, qui l'emporte sur le son embarqué. La musique d'attente de `global.json` joue donc dans le lobby avant même le choix d'un pack.
+- **Introduction :** la TV affiche la première slide dès le démarrage du serveur, sans le QR code. Depuis sa console, le GM passe à la suivante ou passe toute l'introduction ; le lobby et son QR code viennent après la dernière. Il peut déjà choisir le pack et l'adresse, mais ni lancer la partie ni ouvrir un aperçu. Les téléphones qui connaissent l'adresse s'inscrivent normalement et ne voient rien des slides.
+  - Elle ne passe qu'une fois : un retour au lobby après une partie ne la relance pas. « Rejouer l'introduction », dans le lobby de la console, la relance, pour la vérifier avant la soirée par exemple.
+  - Commencez par une image ou un texte, qui servira d'écran d'accueil pendant l'arrivée des invités : une vidéo en première position se lance dès l'ouverture de l'écran TV (après le clic sur « Démarrer » si le navigateur bloque le son).
+  - La musique du lobby se tait pendant l'introduction. Sur le kiosque du Raspberry Pi, l'adresse et le code GM restent affichés en petit en bas de l'écran.
+  - Si une partie enregistrée est trouvée au démarrage, la console propose d'abord de la reprendre ; l'introduction passe si le GM choisit une nouvelle partie.
 - Rangez les MP3 communs dans un sous-dossier sans `pack.json` (par exemple `packs/sons-communs/`) : le serveur ne le prend pas pour un pack.
-- Un `global.json` invalide n'empêche pas de jouer : la console GM affiche ses problèmes au-dessus de la liste des packs, et la partie garde le titre et les sons embarqués. `validate` sur le dossier des packs le vérifie aussi.
-- Comme les packs, il est relu par « Actualiser les packs », dans le lobby.
+- Un `global.json` invalide n'empêche pas de jouer : la console GM affiche ses problèmes au-dessus de la liste des packs, et la partie garde le titre et les sons embarqués, sans introduction. `validate` sur le dossier des packs le vérifie aussi.
+- Comme les packs, il est relu par « Actualiser les packs », dans le lobby. Une introduction en cours reprend alors à sa première slide.
 - VS Code l'associe au schéma [`schemas/global.schema.json`](../schemas/global.schema.json) dans `packs/` et `sample-packs/`.
 
 ## Vérifier le pack avec `validate`

@@ -14,6 +14,9 @@ public enum StartGameRefusal
     /// <summary>The game is already started, for instance by a double tap or by a second game master.</summary>
     AlreadyStarted,
 
+    /// <summary>The TV screen still shows the introduction.</summary>
+    IntroInProgress,
+
     /// <summary>The server could not handle the start; the game master may try again.</summary>
     StartFailed,
 }

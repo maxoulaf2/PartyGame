@@ -4,13 +4,13 @@ using System.ComponentModel.DataAnnotations;
 namespace PartyGame.Contracts.Packs;
 
 /// <summary>
-/// A slide shown full screen on the TV screen before a round is announced, such as a visual joke: an image or a video,
-/// a text, or both. The game master moves from one slide to the next.
+/// A slide shown full screen on the TV screen before a round is announced, such as a visual joke, or before the lobby, as
+/// an introduction: an image or a video, a text, or both. The game master moves from one slide to the next.
 /// </summary>
 /// <remarks>
 /// The loading of the pack refuses a slide with nothing to show, and one with both an image and a video.
 /// </remarks>
-[Description("Slide affichée en plein écran sur la TV avant l'annonce de la manche, comme une blague visuelle : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.")]
+[Description("Slide affichée en plein écran sur la TV avant l'annonce d'une manche, comme une blague visuelle, ou avant le lobby, en introduction : une image ou une vidéo, un texte, ou les deux. Au moins l'un des trois, et jamais une image et une vidéo ensemble.")]
 public sealed record Slide
 {
     /// <summary>

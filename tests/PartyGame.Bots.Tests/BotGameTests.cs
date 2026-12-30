@@ -29,7 +29,7 @@ public sealed class BotGameTests : IAsyncDisposable
     public BotGameTests()
     {
         // Two quiz rounds of a single question, "Oui" (A) being the correct answer: the fast bots always choose it. Then one
-        // round of every other mode, which the game master judges at random, the first one after a slide it skips.
+        // round of every other mode, which the game master judges at random, the first one after a slide it skips. An introduction, skipped as well, comes before the lobby.
         var packs = Directory.CreateDirectory(Path.Combine(_scratch.Path, "packs"));
         var pack = packs.CreateSubdirectory("bots");
         var quizzes = Enumerable.Range(1, 2).Select(number => $"Manche {number}").Select(title => (object)new
@@ -49,6 +49,7 @@ public sealed class BotGameTests : IAsyncDisposable
         ];
         File.WriteAllBytes(Path.Combine(pack.FullName, "extrait.mp3"), Mp3Samples.Constant(383));
         File.WriteAllText(Path.Combine(pack.FullName, "pack.json"), JsonSerializer.Serialize(new { formatVersion = 1, title = "Soirée des bots", rounds }));
+        File.WriteAllText(Path.Combine(packs.FullName, "global.json"), """{ "formatVersion": 1, "intro": [{ "text": "Bienvenue" }, { "text": "Prêts ?" }] }""");
 
         _factory = new WebApplicationFactory<ServerProgram>().WithWebHostBuilder(builder => builder
             .UseSetting("LogFiles:Directory", _scratch.Path)

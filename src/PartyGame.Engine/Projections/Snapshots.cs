@@ -211,7 +211,8 @@ public sealed class Snapshots(GameModes modes)
                     pack.IsValid ? [.. pack.Descriptor.Rounds.Select(r => new GameMasterPackRound(r.Title, GameModes.TypeOf(r)))] : [],
                     pack.Problems)),
             ],
-            catalog.Global.Problems);
+            catalog.Global.Problems,
+            !catalog.Global.Intro.IsEmpty);
 
     /// <summary>
     /// What every role knows of the round announced or in progress, or of the round that just finished between two rounds
@@ -311,12 +312,17 @@ public sealed class Snapshots(GameModes modes)
     }
 
     /// <summary>
-    /// The slide shown before the round announced, if any: public, so the TV screen and the console see the same.
+    /// The slide shown before the round announced, or before the lobby, if any: public, so the TV screen and the console see
+    /// the same. The phones never do.
     /// </summary>
-    private static SlideView? SlideOf(GameState state) =>
-        state is { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } index } round }
-            ? SlideViewOf(state.Rounds[round.Index].Slides, index, state.Media)
-            : null;
+    private static SlideView? SlideOf(GameState state) => state switch
+    {
+        { Phase: GamePhase.RoundIntro, CurrentRound: { SlideIndex: { } index } round } =>
+            SlideViewOf(state.Rounds[round.Index].Slides, index, state.Media),
+        { Phase: GamePhase.Lobby, IntroSlideIndex: { } index } =>
+            SlideViewOf(state.Catalog.Global.Intro, index, state.GlobalMedia),
+        _ => null,
+    };
 
     private static SlideView SlideViewOf(ImmutableArray<Slide> slides, int index, PackMedia media)
     {

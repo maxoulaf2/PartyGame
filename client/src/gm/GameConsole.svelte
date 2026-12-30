@@ -11,6 +11,7 @@
     import AddressControl from './AddressControl.svelte';
     import ConnectionQualityLine from './ConnectionQualityLine.svelte';
     import IncidentPanel from './IncidentPanel.svelte';
+    import IntroControl from './IntroControl.svelte';
     import NetworkPanel from './NetworkPanel.svelte';
     import PackControl from './PackControl.svelte';
     import PreviewControl from './PreviewControl.svelte';
@@ -149,6 +150,10 @@
                 {interactive}
             />
         {/key}
+    {/if}
+
+    {#if snapshot.phase === 'Lobby' && snapshot.packCatalog?.hasIntro}
+        <IntroControl slide={snapshot.slide} {session} {interactive} />
     {/if}
 
     <!-- Registration stays open once started: the address of the QR code may still change. -->
