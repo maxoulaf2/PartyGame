@@ -16,6 +16,9 @@ import BuzzerPlayer from './buzzer/BuzzerPlayer.svelte';
 import OpenQuestionDisplay from './openquestion/OpenQuestionDisplay.svelte';
 import OpenQuestionGameMaster from './openquestion/OpenQuestionGameMaster.svelte';
 import OpenQuestionPlayer from './openquestion/OpenQuestionPlayer.svelte';
+import PinpointDisplay from './pinpoint/PinpointDisplay.svelte';
+import PinpointGameMaster from './pinpoint/PinpointGameMaster.svelte';
+import PinpointPlayer from './pinpoint/PinpointPlayer.svelte';
 import QuizDisplay from './quiz/QuizDisplay.svelte';
 import QuizGameMaster from './quiz/QuizGameMaster.svelte';
 import QuizPlayer from './quiz/QuizPlayer.svelte';
@@ -42,6 +45,7 @@ export const modes = {
         gm: OpenQuestionGameMaster,
     },
     top: { player: TopPlayer, display: TopDisplay, gm: TopGameMaster },
+    pinpoint: { player: PinpointPlayer, display: PinpointDisplay, gm: PinpointGameMaster },
 } satisfies { readonly [T in RoundViewType]: ModeViews<T> };
 
 /** What every page tells of a mode when one of its rounds is announced. */

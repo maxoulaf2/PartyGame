@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Top;
 
@@ -52,4 +53,9 @@ namespace PartyGame.Contracts;
 [JsonDerivedType(typeof(TopNextQuestion), "top.nextQuestion")]
 [JsonDerivedType(typeof(TopSkipQuestion), "top.skipQuestion")]
 [JsonDerivedType(typeof(TopShowImage), "top.showImage")]
+[JsonDerivedType(typeof(PinpointShowImage), "pinpoint.showImage")]
+[JsonDerivedType(typeof(PinpointShowClue), "pinpoint.showClue")]
+[JsonDerivedType(typeof(PinpointRevealTarget), "pinpoint.revealTarget")]
+[JsonDerivedType(typeof(PinpointNextQuestion), "pinpoint.nextQuestion")]
+[JsonDerivedType(typeof(PinpointSkipQuestion), "pinpoint.skipQuestion")]
 public abstract record GameMasterRoundIntent(RoundId RoundId);

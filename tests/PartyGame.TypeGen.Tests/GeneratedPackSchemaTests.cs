@@ -41,7 +41,7 @@ public sealed class GeneratedPackSchemaTests
         var types = schema["properties"]!["rounds"]!["items"]!["anyOf"]!.AsArray()
             .Select(variant => (string?)variant!["properties"]!["type"]!["const"]);
 
-        Assert.Equal(["quiz", "buzzer", "blindtest", "openquestion", "top"], types);
+        Assert.Equal(["quiz", "buzzer", "blindtest", "openquestion", "top", "pinpoint"], types);
         Assert.Equal(PackDescriptor.CurrentFormatVersion, (int?)schema["properties"]!["formatVersion"]!["const"]);
     }
 }

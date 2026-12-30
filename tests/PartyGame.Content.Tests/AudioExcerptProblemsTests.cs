@@ -133,6 +133,6 @@ public sealed class AudioExcerptProblemsTests : IDisposable
 
         using var document = JsonDocument.Parse(excerpt);
         var reading = DescriptorReader.Read(document.RootElement, typeof(AudioExcerpt));
-        return [.. reading.Problems.Concat(MediaCheck.Check(folder, reading)).Select(Describe)];
+        return [.. reading.Problems.Concat(MediaCheck.Check(folder, reading, ratios: [])).Select(Describe)];
     }
 }

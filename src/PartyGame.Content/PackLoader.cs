@@ -155,13 +155,15 @@ public sealed class PackLoader(RoundValidator validateRound)
                 problems.AddRange(SlideCheck.Check(round.Round, round.Path));
             }
 
-            problems.AddRange(MediaCheck.Check(fullPath, reading));
+            var ratios = new Dictionary<MediaPath, double>();
+            problems.AddRange(MediaCheck.Check(fullPath, reading, ratios));
 
             // Every check passed, so the deserialization cannot fail but because of a bug.
             var descriptor = problems.Count == 0 ? root.Deserialize<PackDescriptor>(PackJsonOptions.Default) : null;
             return new LoadedPack(id, fullPath, Title(root), RoundCount(root), descriptor, problems.ToImmutable())
             {
                 Media = descriptor is null ? [] : [.. reading.Media.Select(reference => reference.Media).Distinct()],
+                ImageRatios = descriptor is null ? ImmutableDictionary<MediaPath, double>.Empty : ratios.ToImmutableDictionary(),
             };
         }
     }
@@ -206,7 +208,7 @@ public sealed class PackLoader(RoundValidator validateRound)
                 [
                     .. reading.Problems
                         .Concat(descriptor is null ? [] : SlideCheck.Check(descriptor))
-                        .Concat(MediaCheck.Check(fullPath, reading))
+                        .Concat(MediaCheck.Check(fullPath, reading, ratios: []))
                         .Select(InGlobal),
                 ];
                 descriptor = problems.IsEmpty ? descriptor : null;

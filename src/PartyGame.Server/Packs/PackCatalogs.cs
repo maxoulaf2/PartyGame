@@ -17,6 +17,7 @@ internal static class PackCatalogs
             [.. library.Packs.Select(pack => new CatalogPack(pack.Id, pack.Title, pack.RoundCount, pack.Descriptor, pack.Problems)
             {
                 Media = pack.Media,
+                ImageRatios = pack.ImageRatios,
             })])
         {
             Global = new GlobalSettings(library.Global.Descriptor, library.Global.Problems) { Media = library.Global.Media },

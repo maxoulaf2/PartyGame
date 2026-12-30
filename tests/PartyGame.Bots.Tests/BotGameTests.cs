@@ -9,6 +9,7 @@ using PartyGame.Contracts;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Server.Tests;
 using PartyGame.Tests.Shared.Audio;
@@ -46,8 +47,10 @@ public sealed class BotGameTests : IAsyncDisposable
             new { type = "buzzer", title = "Buzzer", questions = new[] { new { text = "Question ?", answer = "Réponse" } } },
             new { type = "top", title = "Top", penaltySeconds = 1, questions = new[] { new { text = "Classement ?", answers = new[] { "Un", "Deux", "Trois" } } } },
             new { type = "blindtest", title = "Blind test", tracks = new[] { new { excerpt = new { file = "extrait.mp3", duration = 5 }, title = "Titre", artist = "Artiste" } } },
+            new { type = "pinpoint", title = "Pointage", answerSeconds = 5, questions = new[] { new { text = "Où ?", image = "image.gif", target = new { x = 50, y = 50 } } } },
         ];
         File.WriteAllBytes(Path.Combine(pack.FullName, "extrait.mp3"), Mp3Samples.Constant(383));
+        File.WriteAllBytes(Path.Combine(pack.FullName, "image.gif"), Convert.FromHexString("4749463839612C01C80000"));
         File.WriteAllText(Path.Combine(pack.FullName, "pack.json"), JsonSerializer.Serialize(new { formatVersion = 1, title = "Soirée des bots", rounds }));
         File.WriteAllText(Path.Combine(packs.FullName, "global.json"), """{ "formatVersion": 1, "intro": [{ "text": "Bienvenue" }, { "text": "Prêts ?" }] }""");
 
@@ -130,6 +133,7 @@ public sealed class BotGameTests : IAsyncDisposable
             Assert.Contains(displayed, s => s.RoundView is OpenQuestionDisplayView { Reveal: not null });
             Assert.Contains(displayed, s => s.RoundView is BuzzerDisplayView { Phase: BuzzerQuestionPhase.Revealed });
             Assert.Contains(displayed, s => s.RoundView is BlindTestDisplayView { Phase: BlindTestTrackPhase.Revealed });
+            Assert.Contains(displayed, s => s.RoundView is PinpointDisplayView { Reveal: not null });
         }
     }
 

@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using PartyGame.Engine.Modes;
 using PartyGame.Engine.Modes.BlindTest;
 using PartyGame.Engine.Modes.OpenQuestion;
+using PartyGame.Engine.Modes.Pinpoint;
 using PartyGame.Engine.Modes.Quiz;
 using PartyGame.Engine.Modes.QuizBuzzer;
 using PartyGame.Engine.Modes.Top;
@@ -17,7 +18,7 @@ namespace PartyGame.Engine.Tests;
 public sealed class GameStateJsonTests
 {
     private static readonly JsonSerializerOptions _options =
-        GameStateJson.CreateOptions(new GameModes([new FakeMode(), new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode(), new TopMode()]), FakeJson.Options);
+        GameStateJson.CreateOptions(new GameModes([new FakeMode(), new QuizMode(), new BuzzerMode(), new BlindTestMode(), new OpenQuestionMode(), new TopMode(), new PinpointMode()]), FakeJson.Options);
 
     [Fact]
     public void RoundTrip_EveryStateOfEveryLeakSuite_IsRestoredUnchanged()

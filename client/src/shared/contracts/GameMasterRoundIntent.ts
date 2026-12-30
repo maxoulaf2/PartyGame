@@ -20,6 +20,11 @@ import type { OpenQuestionRevealAnswer } from './OpenQuestionRevealAnswer';
 import type { OpenQuestionShowImage } from './OpenQuestionShowImage';
 import type { OpenQuestionShowQuestion } from './OpenQuestionShowQuestion';
 import type { OpenQuestionSkipQuestion } from './OpenQuestionSkipQuestion';
+import type { PinpointNextQuestion } from './PinpointNextQuestion';
+import type { PinpointRevealTarget } from './PinpointRevealTarget';
+import type { PinpointShowClue } from './PinpointShowClue';
+import type { PinpointShowImage } from './PinpointShowImage';
+import type { PinpointSkipQuestion } from './PinpointSkipQuestion';
 import type { QuizNextQuestion } from './QuizNextQuestion';
 import type { QuizRevealAnswer } from './QuizRevealAnswer';
 import type { QuizShowAllChoices } from './QuizShowAllChoices';
@@ -34,4 +39,4 @@ import type { TopRevealAnswers } from './TopRevealAnswers';
 import type { TopShowImage } from './TopShowImage';
 import type { TopSkipQuestion } from './TopSkipQuestion';
 
-export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowImage | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowImage | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowAllChoices | QuizShowChoice | QuizShowImage | QuizShowQuestion | QuizSkipQuestion | TopAskQuestion | TopJudge | TopNextQuestion | TopRevealAnswers | TopShowImage | TopSkipQuestion;
+export type GameMasterRoundIntent = BlindTestJudge | BlindTestNextTrack | BlindTestPlay | BlindTestRevealAnswer | BlindTestSkipTrack | BuzzerAskQuestion | BuzzerJudge | BuzzerNextQuestion | BuzzerRevealAnswer | BuzzerShowImage | BuzzerShowQuestion | OpenQuestionJudge | OpenQuestionNextQuestion | OpenQuestionRevealAnswer | OpenQuestionShowImage | OpenQuestionShowQuestion | OpenQuestionSkipQuestion | PinpointNextQuestion | PinpointRevealTarget | PinpointShowClue | PinpointShowImage | PinpointSkipQuestion | QuizNextQuestion | QuizRevealAnswer | QuizShowAllChoices | QuizShowChoice | QuizShowImage | QuizShowQuestion | QuizSkipQuestion | TopAskQuestion | TopJudge | TopNextQuestion | TopRevealAnswers | TopShowImage | TopSkipQuestion;

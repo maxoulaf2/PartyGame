@@ -40,6 +40,7 @@ Rien à corriger : chaque information a déjà un second repère.
 | Bonne réponse (TV, quiz) | Coche et libellé « Bonne réponse », carte dorée |
 | Réponses justes et fausses (TV, question ouverte) | Coche ou croix devant chaque réponse |
 | Joueur qui a répondu (TV, question ouverte) | Coche et temps de réponse ; vignette en pointillés tant qu'il n'a pas répondu |
+| Repères et cible (pointage) | Numéro du rang sur chaque repère ; la cible est une mire, son cercle de tolérance est en pointillés |
 | Évolution des rangs | Flèche et nombre de places |
 | Rang | Texte « 1er », « 2e »… ; hauteur de la marche sur le podium |
 | Connexion d'un joueur | Icône Wi-Fi barrée, texte « déconnecté » côté GM |
@@ -62,7 +63,7 @@ Sur Android, Chrome applique la taille de texte du système comme un zoom de la 
 
 ### Zones tactiles
 
-Toutes les zones mesurées font au moins 48 px de côté : formulaires d'inscription et de reconnexion, pavé du quiz, buzzer du mode buzzer et du blind test, champ et bouton de la question ouverte.
+Toutes les zones mesurées font au moins 48 px de côté : formulaires d'inscription et de reconnexion, pavé du quiz, buzzer du mode buzzer et du blind test, champ et bouton de la question ouverte, image et bouton du pointage.
 
 ## Liste de contrôle pour un nouveau mode
 

@@ -4,6 +4,7 @@ using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
 using PartyGame.Contracts.Packs;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Top;
 using PartyGame.Engine.Inputs;
@@ -14,6 +15,7 @@ using PartyGame.Engine.Projections;
 using PartyGame.Engine.State;
 using PartyGame.Engine.Tests.Modes.BlindTest;
 using PartyGame.Engine.Tests.Modes.OpenQuestion;
+using PartyGame.Engine.Tests.Modes.Pinpoint;
 using PartyGame.Engine.Tests.Modes.Quiz;
 using PartyGame.Engine.Tests.Modes.QuizBuzzer;
 using PartyGame.Engine.Tests.Modes.Top;
@@ -26,7 +28,7 @@ namespace PartyGame.Engine.Tests.Modes;
 /// </summary>
 public sealed class ModePreviewTests
 {
-    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, BlindTestGames.Mode, OpenQuestionGames.Mode, TopGames.Mode]);
+    private static readonly GameModes _modes = new([QuizGames.Mode, BuzzerGames.Mode, BlindTestGames.Mode, OpenQuestionGames.Mode, TopGames.Mode, PinpointGames.Mode]);
 
     private static readonly GameEngine _engine = new(_modes);
 
@@ -41,6 +43,7 @@ public sealed class ModePreviewTests
         TopGames.Round(TopGames.FilmQuestion, TopGames.IllustratedQuestion),
         QuizGames.Round(QuizGames.ManyImagesQuestion, QuizGames.CapitalQuestion),
         BuzzerGames.Round(BuzzerGames.ManyImagesQuestion, BuzzerGames.PaintingQuestion),
+        PinpointGames.Round(PinpointGames.MapQuestion, PinpointGames.PortraitQuestion),
     ];
 
     private static readonly CatalogPack _pack = Games.ValidPack("tous-les-modes", "Tous les modes", _rounds) with
@@ -53,6 +56,8 @@ public sealed class ModePreviewTests
             BlindTestGames.Moon.Image!.Value,
             OpenQuestionGames.Flag,
             TopGames.Poster,
+            PinpointGames.Map,
+            PinpointGames.Portrait,
             .. BuzzerGames.ManyImagesQuestion.Images,
         ],
     };
@@ -116,6 +121,20 @@ public sealed class ModePreviewTests
         var playback = Assert.IsType<BlindTestDisplayView>(preview.View).Playback;
         Assert.Equal(9.5, playback.Position);
         Assert.Equal((Games.Now + ExcerptPlayback.Lead).ToUnixTimeMilliseconds(), playback.StartsAt);
+    }
+
+    [Fact]
+    public void Preview_PinpointQuestion_ShowsItsTarget()
+    {
+        // When
+        var (state, preview) = Previewed(round: 8, step: 2);
+
+        // Then
+        var view = Assert.IsType<PinpointDisplayView>(preview.View);
+        Assert.Equal(new RoundStep(2, 2), preview.Step);
+        Assert.Equal((PinpointGames.PortraitQuestion.Text, state.Preview!.Media.UrlOf(PinpointGames.Portrait)), (view.Text, view.ImageUrl));
+        Assert.Equal(new PinpointArea(40, 80, 5), view.Reveal!.Target);
+        Assert.Empty(view.Reveal.Markers);
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using PartyGame.Contracts.BlindTest;
 using PartyGame.Contracts.Buzzer;
 using PartyGame.Contracts.OpenQuestion;
+using PartyGame.Contracts.Pinpoint;
 using PartyGame.Contracts.Quiz;
 using PartyGame.Contracts.Top;
 
@@ -20,4 +21,5 @@ namespace PartyGame.Contracts;
 [JsonDerivedType(typeof(BlindTestPlayerView), "blindtest")]
 [JsonDerivedType(typeof(OpenQuestionPlayerView), "openquestion")]
 [JsonDerivedType(typeof(TopPlayerView), "top")]
+[JsonDerivedType(typeof(PinpointPlayerView), "pinpoint")]
 public abstract record PlayerRoundView;
