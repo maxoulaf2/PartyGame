@@ -16,6 +16,7 @@ Le game master pose une question, qui s'affiche sur l'écran TV pendant que le b
 - **Révélation sans points.** À tout moment une fois la question posée, le GM peut révéler la réponse : personne ne marque.
 - **Images.** Une question peut avoir une image, affichée sur l'écran TV avec la question. Les téléphones n'affichent aucun média.
 - **Plusieurs images.** Une question peut avoir plusieurs images (`images`). La TV en montre une à la fois : la première avec la question, puis celle que le GM choisit avec « Image précédente » et « Image suivante » (`buzzer.showImage`), y compris après la révélation. Changer d'image n'a aucun effet sur le reste de la partie : buzzer, réponses, points. La console montre en miniature l'image en cours et la suivante ; la TV, elle, ne reçoit l'adresse d'une image qu'au moment de l'afficher, pour que personne ne la voie à l'avance.
+- **Image en plein écran.** Dès que la TV montre l'image d'une question, le GM peut l'agrandir avec « Plein écran sur la TV », puis revenir à la question avec « Réduire l'image » (`buzzer.showImage`, champ `fullScreen`). L'image est entière, sur fond noir, et le nom du joueur qui a la main reste visible en bas à droite. Changer d'image garde le plein écran, et rien d'autre ne change dans la partie. Un buzz ou une mauvaise réponse le laissent en place ; il se réduit de lui-même à la révélation et à la question suivante. Le GM peut le remettre après la révélation.
 
 ## Phases d'une question
 

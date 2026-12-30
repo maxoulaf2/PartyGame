@@ -13,6 +13,7 @@ export interface TopDisplayView {
     readonly phase: TopQuestionPhase;
     readonly text: string | null;
     readonly imageUrl: string | null;
+    readonly imageFullScreen: boolean;
     readonly answers: readonly TopAnswerView[];
     readonly winner: string | null;
     readonly queue: readonly string[];

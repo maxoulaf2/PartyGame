@@ -105,6 +105,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             PhaseOf(round),
             asked ? round.Question.Text : null,
             asked ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
+            round.ImageFullScreen,
             WinnerOf(round, game),
             QueueOf(round, game),
             round.Revealed ? round.Question.Answer : null,
@@ -126,7 +127,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             WinnerOf(round, game),
             QueueOf(round, game),
             FoundByOf(round, game),
-            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
+            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, game.Media));
     }
 
     /// <summary>
@@ -220,7 +221,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
         var winner = round.Buzzer.Winner!.Value;
         if (judge.Correct)
         {
-            var revealed = round with { Buzzer = round.Buzzer.Close(), Revealed = true, FoundBy = winner };
+            var revealed = round with { Buzzer = round.Buzzer.Close(), Revealed = true, FoundBy = winner, ImageFullScreen = false };
             return new(revealed, []) { Points = ImmutableDictionary<PlayerId, int>.Empty.Add(winner, round.Descriptor.Points) };
         }
 
@@ -231,16 +232,17 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
     }
 
     /// <summary>
-    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// Shows another image of the question on the TV screen, which already shows one, or changes whether it fills the
+    /// screen: nothing else changes.
     /// </summary>
     private static RoundTransition ShowImage(BuzzerRound round, BuzzerShowImage show)
     {
         var rejection = show.QuestionNumber != round.QuestionNumber
             ? RejectionReason.QuestionMismatch
-            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, show.ImageNumber, show.FullScreen);
         return rejection is { } reason
             ? RoundTransition.Rejected(round, reason)
-            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+            : new(round with { ImageIndex = show.ImageNumber - 1, ImageFullScreen = show.FullScreen }, []);
     }
 
     /// <summary>
@@ -263,7 +265,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             return RoundTransition.Rejected(round, reason);
         }
 
-        var revealed = round with { Buzzer = round.Buzzer.Close(), Revealed = true };
+        var revealed = round with { Buzzer = round.Buzzer.Close(), Revealed = true, ImageFullScreen = false };
         return new(revealed, round.Phase == BuzzerPhase.Arbitrating ? [new CancelTimer(Common.Buzzer.ArbitrationTimer)] : []);
     }
 

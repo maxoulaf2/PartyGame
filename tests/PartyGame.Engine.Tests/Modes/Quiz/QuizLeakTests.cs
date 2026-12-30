@@ -60,7 +60,7 @@ public sealed class QuizLeakTests
             ("second question answered, after a skipped one", QuizGames.Answering(Skip(QuizGames.Answering(QuizGames.Started(_rounds, _players), (1, QuizChoiceLetter.A))), (2, QuizChoiceLetter.B))),
             ("several images, question hidden", ManyImages()),
             ("several images, first one shown", QuizGames.Shown(ManyImages(), choiceCount: 0)),
-            ("several images, second one shown", SecondImage(QuizGames.Shown(ManyImages(), choiceCount: 0))),
+            ("several images, second one full screen", SecondImage(QuizGames.Shown(ManyImages(), choiceCount: 0))),
             ("several images, revealed", QuizGames.Revealed(ManyImages())),
         ],
         SecretsOf = SecretsOf,
@@ -239,7 +239,7 @@ public sealed class QuizLeakTests
     /// </summary>
     private static GameState ManyImages() => QuizGames.Started([QuizGames.Round(QuizGames.ManyImagesQuestion)], _players);
 
-    private static GameState SecondImage(GameState state) => QuizGames.Accepted(state, QuizGames.ShowImage(state, 2));
+    private static GameState SecondImage(GameState state) => QuizGames.Accepted(state, QuizGames.ShowImage(state, 2, fullScreen: true));
 
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {

@@ -13,6 +13,9 @@ namespace PartyGame.Contracts.OpenQuestion;
 /// <param name="ImageUrl">
 /// The URL of the image of the question, shown with its text; <see langword="null"/> before, or when it has none.
 /// </param>
+/// <param name="ImageFullScreen">
+/// Whether the image fills the screen, over everything else, at the request of the game master.
+/// </param>
 /// <param name="AnswersCloseAt">
 /// When the answers close, in milliseconds since the Unix epoch on the clock of the server, while their countdown runs;
 /// <see langword="null"/> otherwise.
@@ -33,6 +36,7 @@ public sealed record OpenQuestionDisplayView(
     OpenQuestionQuestionPhase Phase,
     string? Text,
     string? ImageUrl,
+    bool ImageFullScreen,
     long? AnswersCloseAt,
     int AnsweredCount,
     int ParticipantCount,

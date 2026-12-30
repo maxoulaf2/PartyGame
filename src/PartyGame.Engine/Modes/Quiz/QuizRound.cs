@@ -37,6 +37,12 @@ public sealed record QuizRound(QuizRoundDescriptor Descriptor, int QuestionIndex
     public int ImageIndex { get; init; }
 
     /// <summary>
+    /// Whether that image fills the TV screen, over the question: the game master asks for it, and it ends by itself once
+    /// the TV screen has something new to show under it.
+    /// </summary>
+    public bool ImageFullScreen { get; init; }
+
+    /// <summary>
     /// Whether the TV screen shows the text of the question in progress, and its image: the game master shows it once they
     /// have read it out.
     /// </summary>

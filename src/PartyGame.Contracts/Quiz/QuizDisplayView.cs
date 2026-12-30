@@ -19,6 +19,9 @@ namespace PartyGame.Contracts.Quiz;
 /// The URL of the image of the question, shown with its text; <see langword="null"/> before, or when it has none. Only
 /// the TV screen shows it.
 /// </param>
+/// <param name="ImageFullScreen">
+/// Whether the image fills the screen, over everything else, at the request of the game master.
+/// </param>
 /// <param name="Choices">
 /// Every choice of the question, shown or not, in the order of their letters, which is the order they show in: they
 /// show one by one during the presentation, the countdown starting with the last one.
@@ -44,6 +47,7 @@ public sealed record QuizDisplayView(
     QuizQuestionPhase Phase,
     string? Text,
     string? ImageUrl,
+    bool ImageFullScreen,
     ImmutableArray<QuizChoiceView> Choices,
     int ShownChoiceCount,
     long? AnswersCloseAt,

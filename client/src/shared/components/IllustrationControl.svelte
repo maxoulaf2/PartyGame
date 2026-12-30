@@ -7,15 +7,15 @@
         /** The images of the question in progress, or `null` when the TV screen has none to show. */
         illustration: QuestionIllustration | null;
         disabled: boolean;
-        /** Asks the TV screen to show the image of this number, from 1. */
-        onshow: (imageNumber: number) => void;
+        /** Asks the TV screen to show the image of this number, from 1, over the whole screen or not. */
+        onshow: (imageNumber: number, fullScreen: boolean) => void;
     }
 
     let { illustration, disabled, onshow }: Props = $props();
 </script>
 
 {#if illustration !== null}
-    {@const { number, count, url, nextUrl, shown } = illustration}
+    {@const { number, count, url, nextUrl, shown, fullScreen } = illustration}
     <section aria-label={fr.gm.illustration.label}>
         <div class="thumbnails">
             <img class="current" class:hidden={!shown} src={url} alt={fr.gm.illustration.current} />
@@ -33,21 +33,26 @@
         {/if}
         {#if !shown}
             <p class="hidden-label">{fr.gm.illustration.hiddenOnDisplay}</p>
-        {:else if count > 1}
+        {:else}
             <div class="actions">
-                <button
-                    type="button"
-                    disabled={disabled || number === 1}
-                    onclick={() => onshow(number - 1)}
-                >
-                    {fr.gm.illustration.showPrevious}
-                </button>
-                <button
-                    type="button"
-                    disabled={disabled || number === count}
-                    onclick={() => onshow(number + 1)}
-                >
-                    {fr.gm.illustration.showNext}
+                {#if count > 1}
+                    <button
+                        type="button"
+                        disabled={disabled || number === 1}
+                        onclick={() => onshow(number - 1, fullScreen)}
+                    >
+                        {fr.gm.illustration.showPrevious}
+                    </button>
+                    <button
+                        type="button"
+                        disabled={disabled || number === count}
+                        onclick={() => onshow(number + 1, fullScreen)}
+                    >
+                        {fr.gm.illustration.showNext}
+                    </button>
+                {/if}
+                <button type="button" {disabled} onclick={() => onshow(number, !fullScreen)}>
+                    {fullScreen ? fr.gm.illustration.reduce : fr.gm.illustration.showFullScreen}
                 </button>
             </div>
         {/if}

@@ -31,6 +31,12 @@ public sealed record TopRound(TopRoundDescriptor Descriptor, int QuestionIndex) 
     public int ImageIndex { get; init; }
 
     /// <summary>
+    /// Whether that image fills the TV screen, over the question: the game master asks for it, and it ends by itself once
+    /// the TV screen has something new to show under it.
+    /// </summary>
+    public bool ImageFullScreen { get; init; }
+
+    /// <summary>
     /// The buzzer of the question in progress: closed until the game master asks it, a fresh one for each question. Its own
     /// blocking stays unused: a wrong answer blocks for a while only (<see cref="BlockedUntil"/>).
     /// </summary>

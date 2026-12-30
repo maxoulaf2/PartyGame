@@ -69,6 +69,7 @@ function quiz(
         phase,
         text: 'Question ?',
         imageUrl: null,
+        imageFullScreen: false,
         choices: [
             { letter: 'A', text: 'Oui' },
             { letter: 'B', text: 'Non' },
@@ -125,6 +126,7 @@ function top(
         phase,
         text: 'Les pays les plus peuplés',
         imageUrl: null,
+        imageFullScreen: false,
         answers: answers.map((text, index) => ({
             rank: index + 1,
             text: phase === 'Revealed' || found.includes(text) ? text : null,
@@ -223,6 +225,7 @@ function buzzer(
         phase,
         text: 'Question ?',
         imageUrl: null,
+        imageFullScreen: false,
         winner,
         queue: [],
         answer: phase === 'Revealed' ? 'Réponse' : null,

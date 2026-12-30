@@ -11,6 +11,9 @@ namespace PartyGame.Contracts.Buzzer;
 /// <param name="Phase">Phase of the question in progress.</param>
 /// <param name="Text">The text of the question, once asked, or <see langword="null"/> before.</param>
 /// <param name="ImageUrl">The URL of the image of the question, once asked, or <see langword="null"/>.</param>
+/// <param name="ImageFullScreen">
+/// Whether the image fills the screen, over everything else, at the request of the game master.
+/// </param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
 /// <param name="Queue">
 /// The nicknames of the players who buzzed in the same arbitration window as the one who has the hand, in their turn to
@@ -26,6 +29,7 @@ public sealed record BuzzerDisplayView(
     BuzzerQuestionPhase Phase,
     string? Text,
     string? ImageUrl,
+    bool ImageFullScreen,
     string? Winner,
     ImmutableArray<string> Queue,
     string? Answer,

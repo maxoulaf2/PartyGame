@@ -25,7 +25,7 @@ internal static class Illustrations
     /// <summary>
     /// What the game master console shows of the images of a question, or <see langword="null"/> when it has none.
     /// </summary>
-    public static QuestionIllustration? Project(IIllustratedQuestion question, int imageIndex, bool shown, PackMedia media)
+    public static QuestionIllustration? Project(IIllustratedQuestion question, int imageIndex, bool shown, bool fullScreen, PackMedia media)
     {
         var images = Of(question);
         return images.IsEmpty
@@ -35,7 +35,8 @@ internal static class Illustrations
                 images.Length,
                 media.UrlOf(images[imageIndex]),
                 imageIndex + 1 < images.Length ? media.UrlOf(images[imageIndex + 1]) : null,
-                shown);
+                shown,
+                fullScreen);
     }
 
     /// <summary>
@@ -44,11 +45,14 @@ internal static class Illustrations
     /// <param name="question">The question in progress.</param>
     /// <param name="imageIndex">The position of the current image.</param>
     /// <param name="shown">Whether the TV screen shows the image of the question.</param>
+    /// <param name="fullScreen">Whether the image fills the TV screen.</param>
     /// <param name="imageNumber">The image asked for, from 1.</param>
-    public static RejectionReason? RejectionOf(IIllustratedQuestion question, int imageIndex, bool shown, int imageNumber) =>
+    /// <param name="fullScreenAsked">Whether it is asked to fill the TV screen.</param>
+    public static RejectionReason? RejectionOf(
+        IIllustratedQuestion question, int imageIndex, bool shown, bool fullScreen, int imageNumber, bool fullScreenAsked) =>
         !shown ? RejectionReason.PhaseMismatch
         : imageNumber < 1 || imageNumber > Of(question).Length ? RejectionReason.ImageUnknown
-        : imageNumber == imageIndex + 1 ? RejectionReason.PresentationStepMismatch
+        : imageNumber == imageIndex + 1 && fullScreenAsked == fullScreen ? RejectionReason.PresentationStepMismatch
         : null;
 
     /// <summary>

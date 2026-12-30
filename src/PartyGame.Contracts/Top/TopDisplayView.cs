@@ -11,6 +11,9 @@ namespace PartyGame.Contracts.Top;
 /// <param name="Phase">Phase of the question in progress.</param>
 /// <param name="Text">The text of the question, once asked, or <see langword="null"/> before.</param>
 /// <param name="ImageUrl">The URL of the image of the question, once asked, or <see langword="null"/>.</param>
+/// <param name="ImageFullScreen">
+/// Whether the image fills the screen, over everything else, at the request of the game master.
+/// </param>
 /// <param name="Answers">The ranking, in order: the text of an answer once revealed only.</param>
 /// <param name="Winner">The nickname of the player who has the hand, or <see langword="null"/>.</param>
 /// <param name="Queue">
@@ -23,6 +26,7 @@ public sealed record TopDisplayView(
     TopQuestionPhase Phase,
     string? Text,
     string? ImageUrl,
+    bool ImageFullScreen,
     ImmutableArray<TopAnswerView> Answers,
     string? Winner,
     ImmutableArray<string> Queue) : DisplayRoundView;

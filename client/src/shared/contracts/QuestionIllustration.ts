@@ -9,4 +9,5 @@ export interface QuestionIllustration {
     readonly url: string;
     readonly nextUrl: string | null;
     readonly shown: boolean;
+    readonly fullScreen: boolean;
 }

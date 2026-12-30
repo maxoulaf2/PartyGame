@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FullScreenImage from '../../shared/components/FullScreenImage.svelte';
     import type { TopDisplayView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
@@ -13,6 +14,8 @@
     let failedImage = $state<string | null>(null);
     const image = $derived(view.imageUrl !== failedImage ? view.imageUrl : null);
 
+    const fullScreen = $derived(view.imageFullScreen && image !== null);
+
     function imageFailed(url: string) {
         failedImage = url;
         reportMediaFailure(url);
@@ -22,7 +25,7 @@
     const columns = $derived(view.answers.length > 5 ? 2 : 1);
 </script>
 
-<main>
+<main inert={fullScreen}>
     <header>
         <p class="round">{round.title}</p>
         <p class="progress">
@@ -38,7 +41,7 @@
                 {fill(fr.modes.top.display.upcoming, { number: view.questionNumber })}
             </p>
         {:else}
-            {#if image}
+            {#if image && !fullScreen}
                 {@const src = image}
                 <img {src} alt={fr.modes.top.display.imageLabel} onerror={() => imageFailed(src)} />
             {/if}
@@ -80,6 +83,22 @@
         {/if}
     {/if}
 </main>
+
+<!-- Over the question, which is out of reach meanwhile. -->
+{#if fullScreen && image}
+    {@const src = image}
+    <FullScreenImage
+        {src}
+        alt={fr.modes.top.display.imageLabel}
+        onerror={() => imageFailed(src)}
+        children={view.winner !== null ? vital : undefined}
+    />
+{/if}
+
+{#snippet vital()}
+    <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
+    {#if view.winner !== null}{fill(fr.modes.top.hasHand, { nickname: view.winner })}{/if}
+{/snippet}
 
 <style>
     /* Read from 3 m on a 1080p TV. TVs may crop their edges (overscan): nothing essential within

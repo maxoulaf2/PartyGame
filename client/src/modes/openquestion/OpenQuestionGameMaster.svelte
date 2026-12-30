@@ -98,7 +98,7 @@
         sending = false;
     }
 
-    async function showImage(imageNumber: number) {
+    async function showImage(imageNumber: number, fullScreen: boolean) {
         if (!interactive || sending) {
             return;
         }
@@ -109,6 +109,7 @@
             roundId: round.roundId,
             questionNumber: view.questionNumber,
             imageNumber,
+            fullScreen,
         });
         sending = false;
     }

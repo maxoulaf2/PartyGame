@@ -1,4 +1,5 @@
 <script lang="ts">
+    import FullScreenImage from '../../shared/components/FullScreenImage.svelte';
     import type { BuzzerDisplayView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
@@ -12,13 +13,15 @@
     let failedImage = $state<string | null>(null);
     const image = $derived(view.imageUrl !== failedImage ? view.imageUrl : null);
 
+    const fullScreen = $derived(view.imageFullScreen && image !== null);
+
     function imageFailed(url: string) {
         failedImage = url;
         reportMediaFailure(url);
     }
 </script>
 
-<main>
+<main inert={fullScreen}>
     <header>
         <p class="round">{round.title}</p>
         <p class="progress">
@@ -38,7 +41,7 @@
                 {/if}
             </div>
         {:else}
-            {#if image}
+            {#if image && !fullScreen}
                 {@const src = image}
                 <img
                     {src}
@@ -68,6 +71,22 @@
         {/if}
     {/if}
 </main>
+
+<!-- Over the question, which is out of reach meanwhile. -->
+{#if fullScreen && image}
+    {@const src = image}
+    <FullScreenImage
+        {src}
+        alt={fr.modes.buzzer.display.imageLabel}
+        onerror={() => imageFailed(src)}
+        children={view.winner !== null ? vital : undefined}
+    />
+{/if}
+
+{#snippet vital()}
+    <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
+    {#if view.winner !== null}{fill(fr.modes.buzzer.hasHand, { nickname: view.winner })}{/if}
+{/snippet}
 
 <style>
     /* Read from 3 m on a 1080p TV. TVs may crop their edges (overscan): nothing essential within

@@ -81,6 +81,46 @@ test('the game master changes the image of the question on the TV screen', async
     await expect(next).toBeDisabled();
 });
 
+test('the game master fills the TV screen with the image until the answer is revealed', async ({
+    table,
+}) => {
+    const { display, gm } = table;
+    const images = gm.getByRole('region', { name: fr.gm.illustration.label });
+    const fullScreen = images.getByRole('button', { name: fr.gm.illustration.showFullScreen });
+    const reduce = images.getByRole('button', { name: fr.gm.illustration.reduce });
+    const viewport = display.viewportSize()!;
+    const width = async () => (await illustration(display).boundingBox())?.width;
+
+    await gm.getByRole('button', { name: fr.gm.start.action, exact: true }).click();
+    await gm
+        .getByRole('dialog', { name: fr.gm.start.confirmTitle })
+        .getByRole('button', { name: fr.gm.start.confirm, exact: true })
+        .click();
+    await gm.getByRole('button', { name: fr.gm.startRound.action }).click();
+    await expect(images).toBeVisible();
+    await expect(fullScreen).toHaveCount(0);
+    await gm.getByRole('button', { name: fr.modes.buzzer.gm.askQuestion }).click();
+
+    // The whole screen, still so once another image shows and the TV screen reloads.
+    await fullScreen.click();
+    await expect.poll(width).toBe(viewport.width);
+    await images.getByRole('button', { name: fr.gm.illustration.showNext }).click();
+    await expect(images.getByText(position(2))).toBeVisible();
+    await display.reload();
+    await expect.poll(width).toBe(viewport.width);
+
+    // Beside the question again, then full screen until the reveal, which must be seen.
+    await reduce.click();
+    await expect.poll(width).toBeLessThan(viewport.width / 2);
+    await fullScreen.click();
+    await expect.poll(width).toBe(viewport.width);
+    await gm.getByRole('button', { name: fr.modes.buzzer.gm.revealAnswer }).click();
+    await expect.poll(width).toBeLessThan(viewport.width / 2);
+    await expect(
+        display.getByText(fill(fr.modes.buzzer.display.answer, { answer: 'Des formes' })),
+    ).toBeVisible();
+});
+
 test('the preview shows each image of a quiz question, then its reveal', async ({ table }) => {
     const { display, gm } = table;
     await gm.getByRole('button', { name: fr.gm.preview.action, exact: true }).click();

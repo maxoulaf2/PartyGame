@@ -10,4 +10,5 @@ export interface TopShowImage {
     readonly roundId: RoundId;
     readonly questionNumber: number;
     readonly imageNumber: number;
+    readonly fullScreen: boolean;
 }

@@ -32,6 +32,12 @@ public sealed record OpenQuestionRound(OpenQuestionRoundDescriptor Descriptor, i
     public int ImageIndex { get; init; }
 
     /// <summary>
+    /// Whether that image fills the TV screen, over the question: the game master asks for it, and it ends by itself once
+    /// the TV screen has something new to show under it.
+    /// </summary>
+    public bool ImageFullScreen { get; init; }
+
+    /// <summary>
     /// When the answers of the question in progress close, set when the question shows, or <see langword="null"/> before.
     /// Kept once they are locked, even early once everybody answered, for the speed bonus.
     /// </summary>

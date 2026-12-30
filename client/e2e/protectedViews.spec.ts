@@ -57,6 +57,7 @@ function displayView(view: Partial<QuizDisplayView> = {}): QuizDisplayView {
         phase: 'Presentation',
         text: question,
         imageUrl: null,
+        imageFullScreen: false,
         choices: [
             { letter: 'A', text: 'Sydney' },
             { letter: 'B', text: 'Canberra' },
