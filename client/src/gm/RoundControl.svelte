@@ -122,7 +122,7 @@
         </p>
         <!-- After the action: with many players, a long ranking would push it out of sight. -->
         <h3>{fill(fr.game.rankingAfter, { number: round.number })}</h3>
-        <RankingList ranking={snapshot.ranking} />
+        {@render rankings()}
     {:else if screen.kind === 'finished'}
         <!-- Nothing left to start here: a new game starts from the lobby. -->
         <h2>{fr.game.finished}</h2>
@@ -130,11 +130,19 @@
             <p class="skipped">{fr.gm.skipRound.skipped}</p>
         {/if}
         <h3>{fr.game.finalRanking}</h3>
-        <RankingList ranking={snapshot.ranking} />
+        {@render rankings()}
     {:else}
         <p class="progress" role="status">{fr.gm.inProgress}</p>
     {/if}
 </section>
+
+{#snippet rankings()}
+    {#if snapshot.teamRanking.length > 0}
+        <RankingList ranking={snapshot.teamRanking} />
+        <h3>{fr.gm.teams.individualRanking}</h3>
+    {/if}
+    <RankingList ranking={snapshot.ranking.map((p) => ({ ...p, name: p.nickname }))} />
+{/snippet}
 
 <style>
     .round {

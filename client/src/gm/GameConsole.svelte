@@ -1,7 +1,12 @@
 <script lang="ts">
     import ConfirmDialog from '../shared/components/ConfirmDialog.svelte';
     import ConnectionIcon from '../shared/components/ConnectionIcon.svelte';
-    import type { GameMasterSnapshot, PlayerId } from '../shared/contracts';
+    import type {
+        GameMasterPlayer,
+        GameMasterSnapshot,
+        PlayerId,
+        TeamInfo,
+    } from '../shared/contracts';
     import type { ServerClock } from '../shared/connection/clockSync.svelte';
     import type { GameMasterSession } from '../shared/connection/gameMasterSession.svelte';
     import { countText } from '../shared/i18n/countText';
@@ -15,7 +20,7 @@
     import NetworkPanel from './NetworkPanel.svelte';
     import PackControl from './PackControl.svelte';
     import PreviewControl from './PreviewControl.svelte';
-    import RenameForm from './RenameForm.svelte';
+    import NameForm from './NameForm.svelte';
     import ResumeOffer from './ResumeOffer.svelte';
     import ReturnToLobbyControl from './ReturnToLobbyControl.svelte';
     import RoundControl from './RoundControl.svelte';
@@ -23,6 +28,7 @@
     import ScoreForm from './ScoreForm.svelte';
     import SkipRoundBanner from './SkipRoundBanner.svelte';
     import StartControl from './StartControl.svelte';
+    import TeamPanel from './TeamPanel.svelte';
 
     interface Props {
         snapshot: GameMasterSnapshot;
@@ -48,6 +54,39 @@
         const outcome = await session.removePlayer(playerId);
         removing = null;
         removalFailed = outcome === 'unreachable';
+    }
+
+    async function rename(playerId: PlayerId, nickname: string): Promise<string | null> {
+        const problems = fr.gm.rename.problems;
+        const outcome = await session.rename(playerId, nickname);
+        switch (outcome) {
+            case 'renamed':
+                return null;
+            case 'unreachable':
+                return '';
+            case 'NicknameInvalid':
+                return problems.invalid;
+            case 'NicknameTaken':
+                return problems.taken;
+            case 'PlayerUnknown':
+                return problems.unknown;
+            default:
+                return problems.failed;
+        }
+    }
+
+    // The move of a player that waits for confirmation: once started, it changes two scores.
+    let moving = $state<{ player: GameMasterPlayer; team: TeamInfo } | null>(null);
+
+    function chooseTeam(player: GameMasterPlayer, select: HTMLSelectElement) {
+        const team = snapshot.teams.find((t) => t.id === select.value) ?? null;
+        // The snapshot tells the team of the player, never the choice before the server took it.
+        select.value = player.teamId ?? '';
+        if (team !== null && player.teamId !== null && snapshot.phase !== 'Lobby') {
+            moving = { player, team };
+        } else {
+            void session.assignTeam(player.id, team?.id ?? null);
+        }
     }
 
     const connectedCount = $derived(snapshot.players.filter((p) => p.isConnected).length);
@@ -202,6 +241,8 @@
 
     <PackControl {snapshot} {session} {interactive} />
 
+    <TeamPanel {snapshot} {session} {interactive} />
+
     {#if snapshot.phase === 'Lobby'}
         <StartControl {snapshot} {session} {interactive} />
     {/if}
@@ -240,6 +281,23 @@
                         </span>
                         {#if quality !== undefined}
                             <ConnectionQualityLine {quality} />
+                        {/if}
+                        {#if snapshot.teams.length > 0}
+                            <select
+                                aria-label={fill(fr.gm.teams.selectFor, {
+                                    nickname: player.nickname,
+                                })}
+                                value={player.teamId ?? ''}
+                                disabled={!interactive}
+                                onchange={(event) => chooseTeam(player, event.currentTarget)}
+                            >
+                                {#if snapshot.phase === 'Lobby' || player.teamId === null}
+                                    <option value="">{fr.teams.without}</option>
+                                {/if}
+                                {#each snapshot.teams as team (team.id)}
+                                    <option value={team.id}>{team.name}</option>
+                                {/each}
+                            </select>
                         {/if}
                         {#if renaming !== player.id}
                             <button
@@ -283,9 +341,12 @@
                         {/if}
                     </div>
                     {#if renaming === player.id}
-                        <RenameForm
-                            {player}
-                            {session}
+                        <NameForm
+                            id="rename-{player.id}"
+                            label={fill(fr.gm.rename.label, { nickname: player.nickname })}
+                            name={player.nickname}
+                            problems={fr.gm.rename.problems}
+                            send={(nickname) => rename(player.id, nickname)}
                             {interactive}
                             onclose={() => (renaming = null)}
                         />
@@ -302,6 +363,21 @@
                 </li>
             {/each}
         </ul>
+    {/if}
+    {#if moving !== null}
+        {@const { player, team } = moving}
+        <ConfirmDialog
+            title={fill(fr.gm.teams.moveTitle, { nickname: player.nickname, team: team.name })}
+            message={fr.gm.teams.moveMessage}
+            confirmLabel={fr.gm.teams.move}
+            cancelLabel={fr.gm.teams.cancel}
+            confirmDisabled={!interactive}
+            onconfirm={() => {
+                void session.assignTeam(player.id, team.id);
+                moving = null;
+            }}
+            oncancel={() => (moving = null)}
+        />
     {/if}
     {#if removalFailed}
         <p class="failed">{fr.gm.removePlayer.failed}</p>
@@ -405,6 +481,19 @@
 
     .score {
         font-weight: 700;
+    }
+
+    select {
+        min-height: var(--touch-target-min);
+        max-width: 100%;
+        padding: 0 var(--space-s);
+        border: 2px solid var(--color-text-muted);
+        border-radius: var(--radius);
+        background: var(--color-bg);
+        color: var(--color-text);
+        font: inherit;
+        /* At least 16 px: Safari on iOS zooms into a smaller field when it gets the focus. */
+        font-size: 1rem;
     }
 
     .code {

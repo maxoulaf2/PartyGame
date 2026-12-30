@@ -6,7 +6,8 @@
     import { queueText } from '../../shared/i18n/queueText';
     import type { DisplayViewProps } from '../../shared/modeViews';
 
-    let { view, round, reportMediaFailure }: DisplayViewProps<BuzzerDisplayView> = $props();
+    let { view, round, playerName, reportMediaFailure }: DisplayViewProps<BuzzerDisplayView> =
+        $props();
 
     // An image that cannot be loaded leaves the question on screen without it: never a broken
     // image on the TV, and the game master hears of it.
@@ -64,10 +65,10 @@
     {:else if view.winner !== null}
         <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
         <p class="winner" role="status">
-            {fill(fr.modes.buzzer.hasHand, { nickname: view.winner })}
+            {fill(fr.modes.buzzer.hasHand, { nickname: playerName(view.winner) })}
         </p>
         {#if view.queue.length > 0}
-            <p class="queue">{queueText(view.queue)}</p>
+            <p class="queue">{queueText(view.queue.map(playerName))}</p>
         {/if}
     {/if}
 </main>
@@ -85,7 +86,9 @@
 
 {#snippet vital()}
     <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-    {#if view.winner !== null}{fill(fr.modes.buzzer.hasHand, { nickname: view.winner })}{/if}
+    {#if view.winner !== null}{fill(fr.modes.buzzer.hasHand, {
+            nickname: playerName(view.winner),
+        })}{/if}
 {/snippet}
 
 <style>

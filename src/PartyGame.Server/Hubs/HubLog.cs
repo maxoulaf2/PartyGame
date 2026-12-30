@@ -62,6 +62,15 @@ internal static partial class HubLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Score of player {PlayerId} adjusted by the game master from {OldScore} to {NewScore}")]
     public static partial void ScoreAdjusted(this ILogger logger, Guid playerId, int oldScore, int newScore);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Team {TeamId} deleted by the game master")]
+    public static partial void TeamDeleted(this ILogger logger, Guid teamId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Player {PlayerId} placed in team {TeamId} by the game master")]
+    public static partial void TeamAssigned(this ILogger logger, Guid playerId, Guid? teamId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Team choice from connection {ConnectionId} ignored: it identified no player")]
+    public static partial void TeamChoiceWithoutPlayer(this ILogger logger, string connectionId);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Programme of game {GameId} changed by the game master")]
     public static partial void RoundsReordered(this ILogger logger, Guid gameId);
 

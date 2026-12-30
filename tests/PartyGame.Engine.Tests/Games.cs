@@ -334,6 +334,22 @@ internal static class Games
     public static GameState WithScores(GameState state, params int[] scores) =>
         state with { Players = [.. state.Players.Zip(scores, (player, score) => player with { Score = score })] };
 
+    /// <summary>The name of the team at a position, from 1, among those of <see cref="InTeams"/>.</summary>
+    public static string TeamNameOf(int team) => $"Équipe {(char)('A' + team - 1)}";
+
+    public static TeamId TeamIdOf(int team) => new(new Guid(team, 1, 0, new byte[8]));
+
+    /// <summary>
+    /// The state with the teams needed to place each player, in order of arrival, in the one at the given position, from 1;
+    /// 0 leaves the player without a team.
+    /// </summary>
+    public static GameState InTeams(GameState state, params int[] teams) =>
+        state with
+        {
+            Teams = [.. Enumerable.Range(1, teams.Max()).Select(team => new Team(TeamIdOf(team), TeamNameOf(team), team - 1))],
+            Players = [.. state.Players.Zip(teams, (player, team) => player with { TeamId = team == 0 ? null : TeamIdOf(team) })],
+        };
+
     /// <summary>
     /// The images of a question of a pack, whether it gives one or several.
     /// </summary>

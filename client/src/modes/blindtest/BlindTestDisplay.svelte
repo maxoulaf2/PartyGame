@@ -7,8 +7,13 @@
     import { queueText } from '../../shared/i18n/queueText';
     import type { DisplayViewProps } from '../../shared/modeViews';
 
-    let { view, round, clock, reportMediaFailure }: DisplayViewProps<BlindTestDisplayView> =
-        $props();
+    let {
+        view,
+        round,
+        clock,
+        playerName,
+        reportMediaFailure,
+    }: DisplayViewProps<BlindTestDisplayView> = $props();
 
     // At every snapshot, and at every clock synchronization, which the player reads: preloaded
     // while announced, played on time, paused while a player answers.
@@ -79,10 +84,10 @@
     {#if view.winner !== null}
         <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
         <p class="winner" role="status">
-            {fill(fr.modes.blindtest.hasHand, { nickname: view.winner })}
+            {fill(fr.modes.blindtest.hasHand, { nickname: playerName(view.winner) })}
         </p>
         {#if view.queue.length > 0}
-            <p class="queue">{queueText(view.queue)}</p>
+            <p class="queue">{queueText(view.queue.map(playerName))}</p>
         {/if}
     {/if}
 </main>

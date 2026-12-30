@@ -3,6 +3,7 @@
 // change the C# types, then run `npm run generate:contracts` from client/.
 // </auto-generated>
 
+import type { BestPlayer } from './BestPlayer';
 import type { DisplayPlayer } from './DisplayPlayer';
 import type { DisplayPreview } from './DisplayPreview';
 import type { DisplayRoundView } from './DisplayRoundView';
@@ -10,8 +11,10 @@ import type { DisplaySounds } from './DisplaySounds';
 import type { GameId } from './GameId';
 import type { Phase } from './Phase';
 import type { RankedPlayer } from './RankedPlayer';
+import type { RankedTeam } from './RankedTeam';
 import type { RoundInfo } from './RoundInfo';
 import type { SlideView } from './SlideView';
+import type { TeamInfo } from './TeamInfo';
 
 export interface DisplaySnapshot {
     readonly gameId: GameId;
@@ -30,4 +33,7 @@ export interface DisplaySnapshot {
     readonly pausedAt: number | null;
     readonly sounds: DisplaySounds;
     readonly gameTitle: string | null;
+    readonly teams: readonly TeamInfo[];
+    readonly teamRanking: readonly RankedTeam[];
+    readonly bestPlayers: readonly BestPlayer[];
 }

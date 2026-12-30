@@ -42,6 +42,13 @@
     const status = new ConnectionStatus(() => session.synchronized);
 
     const screen = $derived(game.current && selectGameScreen(game.current, findPlayerView));
+    // In teams, the standing is the one of the team.
+    const standing = $derived(game.current?.teamStanding ?? game.current?.standing ?? null);
+    const team = $derived(
+        game.current?.teamStanding && game.current.teamName !== null
+            ? { name: game.current.teamName, score: game.current.teamStanding.score }
+            : null,
+    );
     const send = (intent: PlayerRoundIntent) => session.sendRoundIntent(intent);
     // Those of the round shown only, which are intents of its mode.
     const pending = $derived(
@@ -85,8 +92,13 @@
         {#if game.current.pausedAt !== null}
             <!-- Nothing to tap until the game master resumes the game. -->
             <WaitingScreen title={gameTitle.current} message={fr.player.paused} />
-        {:else if screen.kind === 'lobby'}
-            <LobbyScreen snapshot={game.current} />
+        {:else if screen.kind === 'lobby' || game.current.canChooseTeam}
+            <!-- A late arrival plays once in a team: they choose it first, whatever the screen. -->
+            <LobbyScreen
+                snapshot={game.current}
+                interactive={status.interactive}
+                onchooseteam={(teamId) => void session.chooseTeam(teamId)}
+            />
         {:else if screen.kind === 'roundIntro'}
             <RoundIntroScreen round={screen.round} />
         {:else if screen.kind === 'round'}
@@ -98,6 +110,7 @@
                         view={screen.view}
                         round={screen.round}
                         score={game.current.score}
+                        inTeam={game.current.teamId !== null}
                         {clock}
                         interactive={status.interactive}
                         {send}
@@ -105,16 +118,13 @@
                     />
                 {/key}
             </ViewBoundary>
-        {:else if screen.kind === 'betweenRounds' && game.current.standing}
-            <RankingScreen
-                round={screen.round}
-                standing={game.current.standing}
-                score={game.current.score}
-            />
+        {:else if screen.kind === 'betweenRounds' && standing}
+            <RankingScreen round={screen.round} {standing} score={game.current.score} {team} />
         {:else if screen.kind === 'finished'}
             <FinalScreen
-                standing={game.current.standing}
+                {standing}
                 score={game.current.score}
+                {team}
                 finishedAt={game.current.finishedAt}
                 {clock}
             />

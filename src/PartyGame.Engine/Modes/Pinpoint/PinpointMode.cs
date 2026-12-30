@@ -14,6 +14,9 @@ namespace PartyGame.Engine.Modes.Pinpoint;
 /// </summary>
 public sealed class PinpointMode : GameMode<PinpointRoundDescriptor, PinpointRound>
 {
+    /// <inheritdoc />
+    public override bool CompensatesTeamSize => true;
+
     /// <summary>
     /// The timer that locks the markers at the end of the countdown, unless every participant confirmed theirs before.
     /// </summary>

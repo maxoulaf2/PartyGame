@@ -66,6 +66,24 @@ internal sealed class GameHub(
     /// <summary>SignalR target of <see cref="RemovePlayerAsync"/>, as the clients call it.</summary>
     public const string RemovePlayer = nameof(RemovePlayer);
 
+    /// <summary>SignalR target of <see cref="CreateTeamAsync"/>, as the clients call it.</summary>
+    public const string CreateTeam = nameof(CreateTeam);
+
+    /// <summary>SignalR target of <see cref="RenameTeamAsync"/>, as the clients call it.</summary>
+    public const string RenameTeam = nameof(RenameTeam);
+
+    /// <summary>SignalR target of <see cref="DeleteTeamAsync"/>, as the clients call it.</summary>
+    public const string DeleteTeam = nameof(DeleteTeam);
+
+    /// <summary>SignalR target of <see cref="AssignTeamAsync"/>, as the clients call it.</summary>
+    public const string AssignTeam = nameof(AssignTeam);
+
+    /// <summary>SignalR target of <see cref="DistributePlayersAsync"/>, as the clients call it.</summary>
+    public const string DistributePlayers = nameof(DistributePlayers);
+
+    /// <summary>SignalR target of <see cref="ChooseTeamAsync"/>, as the clients call it.</summary>
+    public const string ChooseTeam = nameof(ChooseTeam);
+
     /// <summary>SignalR target of <see cref="StartGameAsync"/>, as the clients call it.</summary>
     public const string StartGame = nameof(StartGame);
 
@@ -512,6 +530,126 @@ internal sealed class GameHub(
     }
 
     /// <summary>
+    /// Creates a team at the request of the game master, in the lobby. The loop alone decides whether the name is valid and
+    /// free; the team reaches every client through the snapshots.
+    /// </summary>
+    /// <param name="message">A <see cref="CreateTeamRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(CreateTeam)]
+    public async Task<NameTeamResult> CreateTeamAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<CreateTeamRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(CreateTeam, Context.ConnectionId, invalidPath);
+            return new NameTeamResult(NameTeamRefusal.MessageInvalid);
+        }
+
+        return await NameTeamAsync(new Engine.Inputs.CreateTeam(request.Name, timeProvider.GetUtcNow())).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Renames a team at the request of the game master, with the rules of its creation.
+    /// </summary>
+    /// <param name="message">A <see cref="RenameTeamRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(RenameTeam)]
+    public async Task<NameTeamResult> RenameTeamAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<RenameTeamRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(RenameTeam, Context.ConnectionId, invalidPath);
+            return new NameTeamResult(NameTeamRefusal.MessageInvalid);
+        }
+
+        return await NameTeamAsync(new Engine.Inputs.RenameTeam(request.TeamId, request.Name, timeProvider.GetUtcNow())).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Deletes a team at the request of the game master, in the lobby. Nothing is answered: the snapshots show the teams
+    /// either way.
+    /// </summary>
+    /// <param name="message">A <see cref="DeleteTeamRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(DeleteTeam)]
+    public async Task DeleteTeamAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<DeleteTeamRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(DeleteTeam, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
+        var outcome = await inputs.SubmitAsync(new Engine.Inputs.DeleteTeam(request.TeamId, timeProvider.GetUtcNow()), CancellationToken.None).ConfigureAwait(false);
+        if (outcome.Status == InputStatus.Accepted)
+        {
+            logger.TeamDeleted(request.TeamId.Value);
+        }
+    }
+
+    /// <summary>
+    /// Places a player in a team at the request of the game master. Nothing is answered: the snapshots show the teams either
+    /// way.
+    /// </summary>
+    /// <param name="message">A <see cref="AssignTeamRequest"/>.</param>
+    [GameMasterOnly]
+    [HubMethodName(AssignTeam)]
+    public async Task AssignTeamAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<AssignTeamRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(AssignTeam, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
+        var outcome = await inputs.SubmitAsync(new Engine.Inputs.AssignTeam(request.PlayerId, request.TeamId, timeProvider.GetUtcNow()), CancellationToken.None).ConfigureAwait(false);
+        if (outcome.Status == InputStatus.Accepted)
+        {
+            logger.TeamAssigned(request.PlayerId.Value, request.TeamId?.Value);
+        }
+    }
+
+    /// <summary>
+    /// Spreads the players without a team over the smallest ones at the request of the game master, in the lobby.
+    /// </summary>
+    /// <remarks>No message: there is nothing to tell but the intent itself.</remarks>
+    [GameMasterOnly]
+    [HubMethodName(DistributePlayers)]
+    public async Task DistributePlayersAsync() =>
+
+        // Not cancelled with the connection: once enqueued, the request may be accepted whoever is left to see it.
+        await inputs.SubmitAsync(new Engine.Inputs.DistributePlayers(timeProvider.GetUtcNow()), CancellationToken.None).ConfigureAwait(false);
+
+    /// <summary>
+    /// Places the player of the connection in the team they chose. The loop alone decides whether they may; nothing is
+    /// answered: the snapshots show their team either way. Not numbered like the intents of the rounds: it names the team
+    /// it replaces, which makes a repeated choice obsolete.
+    /// </summary>
+    /// <param name="message">A <see cref="ChooseTeamRequest"/>.</param>
+    [HubMethodName(ChooseTeam)]
+    public async Task ChooseTeamAsync(JsonElement message)
+    {
+        if (!HubMessage.TryRead<ChooseTeamRequest>(message, out var request, out var invalidPath))
+        {
+            logger.MessageMalformed(ChooseTeam, Context.ConnectionId, invalidPath);
+            return;
+        }
+
+        if (Context.GetPlayerId() is not { } playerId)
+        {
+            // The identity comes from the session, never the message.
+            logger.TeamChoiceWithoutPlayer(Context.ConnectionId);
+            return;
+        }
+
+        // Not cancelled with the connection: once enqueued, the choice may be accepted whoever is left to see it.
+        await inputs
+            .SubmitAsync(new Engine.Inputs.ChooseTeam(playerId, request.CurrentTeamId, request.TeamId, timeProvider.GetUtcNow()), CancellationToken.None)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Starts the game at the request of the game master. The loop alone decides whether it can start, so that two game
     /// masters tapping at once start it only once; the new phase reaches every client through the snapshots.
     /// </summary>
@@ -532,6 +670,9 @@ internal sealed class GameHub(
                 RejectionReason.PackNotSelected => StartGameRefusal.PackNotSelected,
                 RejectionReason.GameAlreadyStarted => StartGameRefusal.AlreadyStarted,
                 RejectionReason.IntroInProgress => StartGameRefusal.IntroInProgress,
+                RejectionReason.NotEnoughTeams => StartGameRefusal.NotEnoughTeams,
+                RejectionReason.PlayersWithoutTeam => StartGameRefusal.PlayersWithoutTeam,
+                RejectionReason.TeamEmpty => StartGameRefusal.TeamEmpty,
                 _ => StartGameRefusal.StartFailed,
             });
         }
@@ -1341,6 +1482,28 @@ internal sealed class GameHub(
     /// or resume another session.
     /// </summary>
     private bool IsIdentified() => Context.GetPlayerId() is { } playerId && game.State.Players.Any(p => p.Id == playerId);
+
+    /// <summary>
+    /// Submits the creation or the renaming of a team, and tells why its name was refused.
+    /// </summary>
+    private async Task<NameTeamResult> NameTeamAsync(Engine.Inputs.Intent input)
+    {
+        // Not cancelled with the connection: once enqueued, the name may be accepted whoever is left to hear the answer.
+        var outcome = await inputs.SubmitAsync(input, CancellationToken.None).ConfigureAwait(false);
+        if (outcome.Status == InputStatus.Accepted)
+        {
+            return new NameTeamResult(Refusal: null);
+        }
+
+        return new NameTeamResult(outcome.Rejection switch
+        {
+            RejectionReason.TeamNameInvalid => NameTeamRefusal.NameInvalid,
+            RejectionReason.TeamNameTaken => NameTeamRefusal.NameTaken,
+            RejectionReason.TooManyTeams => NameTeamRefusal.TooManyTeams,
+            RejectionReason.TeamUnknown => NameTeamRefusal.TeamUnknown,
+            _ => NameTeamRefusal.Failed,
+        });
+    }
 
     private static JoinResult Refused(JoinRefusal refusal) => new(refusal, PlayerId: null, Token: null);
 

@@ -246,4 +246,34 @@ public enum RejectionReason
 
     /// <summary>The new programme does not hold exactly the rounds to come and withdrawn, each once.</summary>
     ScheduleIncomplete,
+
+    /// <summary>The name of the team is empty, too long, or contains control or invisible characters.</summary>
+    TeamNameInvalid,
+
+    /// <summary>Another team already has this name, ignoring case and accents.</summary>
+    TeamNameTaken,
+
+    /// <summary>The game already has as many teams as it may.</summary>
+    TooManyTeams,
+
+    /// <summary>The input names a team the game does not have.</summary>
+    TeamUnknown,
+
+    /// <summary>The player can no longer choose their team, or the game has none: the game master alone moves them.</summary>
+    TeamFixed,
+
+    /// <summary>The player chose from another team than theirs: the choice is obsolete, for instance sent twice.</summary>
+    TeamObsolete,
+
+    /// <summary>The player has no team yet in a game played in teams: they take part once they chose one.</summary>
+    TeamMissing,
+
+    /// <summary>The game cannot start with a single team.</summary>
+    NotEnoughTeams,
+
+    /// <summary>The game cannot start while some players have no team.</summary>
+    PlayersWithoutTeam,
+
+    /// <summary>The game cannot start with a team without any player.</summary>
+    TeamEmpty,
 }

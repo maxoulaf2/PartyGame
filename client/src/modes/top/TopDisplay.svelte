@@ -7,7 +7,8 @@
     import { formatNumber } from '../../shared/i18n/numberText';
     import type { DisplayViewProps } from '../../shared/modeViews';
 
-    let { view, round, reportMediaFailure }: DisplayViewProps<TopDisplayView> = $props();
+    let { view, round, playerName, reportMediaFailure }: DisplayViewProps<TopDisplayView> =
+        $props();
 
     // An image that cannot be loaded leaves the question on screen without it: never a broken
     // image on the TV, and the game master hears of it.
@@ -76,10 +77,10 @@
     {#if view.winner !== null}
         <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
         <p class="winner" role="status">
-            {fill(fr.modes.top.hasHand, { nickname: view.winner })}
+            {fill(fr.modes.top.hasHand, { nickname: playerName(view.winner) })}
         </p>
         {#if view.queue.length > 0}
-            <p class="queue">{queueText(view.queue)}</p>
+            <p class="queue">{queueText(view.queue.map(playerName))}</p>
         {/if}
     {/if}
 </main>
@@ -97,7 +98,9 @@
 
 {#snippet vital()}
     <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-    {#if view.winner !== null}{fill(fr.modes.top.hasHand, { nickname: view.winner })}{/if}
+    {#if view.winner !== null}{fill(fr.modes.top.hasHand, {
+            nickname: playerName(view.winner),
+        })}{/if}
 {/snippet}
 
 <style>

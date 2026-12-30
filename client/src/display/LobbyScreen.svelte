@@ -7,6 +7,7 @@
     import { countText } from '../shared/i18n/countText';
     import { fr } from '../shared/i18n/fr';
     import PlayerList from './PlayerList.svelte';
+    import TeamList from './TeamList.svelte';
 
     interface Props {
         snapshot: DisplaySnapshot;
@@ -29,7 +30,7 @@
 </script>
 
 <!-- Beyond 12 players, the cards slim down so that 20 long nicknames still fit. -->
-<main class:dense={snapshot.players.length > 12}>
+<main class:dense={snapshot.players.length > 12 || snapshot.teams.length > 2}>
     <Glitter tv />
     <section class="join">
         {#if joinUrl}
@@ -53,7 +54,11 @@
             <p class="headline">{notice}</p>
         {/if}
         <p class="status">{status}</p>
-        <PlayerList players={snapshot.players} />
+        {#if snapshot.teams.length > 0}
+            <TeamList teams={snapshot.teams} players={snapshot.players} />
+        {:else}
+            <PlayerList players={snapshot.players} />
+        {/if}
     </section>
 </main>
 

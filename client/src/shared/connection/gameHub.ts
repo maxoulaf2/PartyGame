@@ -47,6 +47,12 @@ import type {
     ReorderRoundsRequest,
     StaleBuildReport,
     StartGameResult,
+    AssignTeamRequest,
+    ChooseTeamRequest,
+    CreateTeamRequest,
+    DeleteTeamRequest,
+    NameTeamResult,
+    RenameTeamRequest,
 } from '../contracts';
 
 /** Where the .NET server exposes its SignalR hub (`ServerPaths.GameHub`). */
@@ -70,6 +76,8 @@ export interface GameHubMethods {
     };
     SelectPack: { args: [request: SelectPackRequest]; result: SelectPackResult | null };
     ReloadPacks: { args: []; result: ReloadPacksResult | null };
+    CreateTeam: { args: [request: CreateTeamRequest]; result: NameTeamResult | null };
+    RenameTeam: { args: [request: RenameTeamRequest]; result: NameTeamResult | null };
     // The next ones answer nothing: the snapshots show whether the intent was accepted.
     ResolveSavedGame: { args: [request: ResolveSavedGameRequest]; result: null };
     CheckSavedGameMedia: { args: []; result: null };
@@ -85,6 +93,10 @@ export interface GameHubMethods {
     PauseGame: { args: [request: PauseGameRequest]; result: null };
     AdjustScore: { args: [request: AdjustScoreRequest]; result: null };
     RemovePlayer: { args: [request: RemovePlayerRequest]; result: null };
+    DeleteTeam: { args: [request: DeleteTeamRequest]; result: null };
+    AssignTeam: { args: [request: AssignTeamRequest]; result: null };
+    DistributePlayers: { args: []; result: null };
+    ChooseTeam: { args: [request: ChooseTeamRequest]; result: null };
     ReorderRounds: { args: [request: ReorderRoundsRequest]; result: null };
     StartPreview: { args: [request: StartPreviewRequest]; result: null };
     ShowPreviewStep: { args: [request: ShowPreviewStepRequest]; result: null };

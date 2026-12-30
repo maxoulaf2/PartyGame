@@ -14,6 +14,7 @@
         view,
         round,
         score,
+        inTeam,
         clock,
         interactive,
         send,
@@ -61,6 +62,7 @@
         {clock}
         {interactive}
         onbuzz={buzz}
+        labels={inTeam ? fr.modes.buzzer.teamBuzzer : {}}
     />
     <p class="status" role="status">
         {view.points !== null

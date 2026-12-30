@@ -40,6 +40,9 @@ const lobby: DisplaySnapshot = {
     finishedAt: null,
     pausedAt: null,
     gameTitle: null,
+    teams: [],
+    teamRanking: [],
+    bestPlayers: [],
     sounds: {
         enabled: true,
         lobby: null,
@@ -210,7 +213,7 @@ describe('SoundCues', () => {
 });
 
 function player(id: number, isConnected = true): DisplayPlayer {
-    return { id: `player-${id}` as PlayerId, nickname: `Joueur ${id}`, isConnected };
+    return { id: `player-${id}` as PlayerId, nickname: `Joueur ${id}`, isConnected, teamId: null };
 }
 
 function buzzer(

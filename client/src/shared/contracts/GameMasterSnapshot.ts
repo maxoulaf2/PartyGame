@@ -13,8 +13,10 @@ import type { GameMasterSavedGame } from './GameMasterSavedGame';
 import type { GameMasterScheduledRound } from './GameMasterScheduledRound';
 import type { Phase } from './Phase';
 import type { RankedPlayer } from './RankedPlayer';
+import type { RankedTeam } from './RankedTeam';
 import type { RoundInfo } from './RoundInfo';
 import type { SlideView } from './SlideView';
+import type { TeamInfo } from './TeamInfo';
 
 export interface GameMasterSnapshot {
     readonly gameId: GameId;
@@ -40,4 +42,6 @@ export interface GameMasterSnapshot {
     readonly schedule: readonly GameMasterScheduledRound[];
     readonly ambientSound: boolean;
     readonly gameTitle: string | null;
+    readonly teams: readonly TeamInfo[];
+    readonly teamRanking: readonly RankedTeam[];
 }

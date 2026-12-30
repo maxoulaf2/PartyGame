@@ -46,7 +46,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             GameMasterRoundInput { RoundIntent: BuzzerRevealAnswer reveal } => RevealAnswer(round, reveal),
             GameMasterRoundInput { RoundIntent: BuzzerNextQuestion next } => NextQuestion(round, next),
             GameMasterRoundInput { RoundIntent: BuzzerShowImage show } => ShowImage(round, show),
-            PlayerRoundInput { RoundIntent: BuzzerBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, context),
+            PlayerRoundInput { RoundIntent: BuzzerBuzz buzz } buzzed => Buzz(round, buzzed.PlayerId, buzz, buzzed.ReceivedAt, game, context),
             TimerElapsed timer => Apply(round, round.Buzzer.Arbitrate(timer)),
             _ => RoundTransition.Rejected(round, RejectionReason.IntentUnsupported),
         };
@@ -72,7 +72,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
         var buzzer = round.Buzzer;
         var state =
             round.Phase == BuzzerPhase.Revealed ? BuzzerButtonState.Closed
-            : buzzer.Blocked.Contains(player.Id) ? BuzzerButtonState.Blocked
+            : buzzer.IsBlocked(player.Id, player.TeamId) ? BuzzerButtonState.Blocked
             : round.Phase is BuzzerPhase.Ready or BuzzerPhase.Closed ? BuzzerButtonState.Closed
             : buzzer.Winner == player.Id ? BuzzerButtonState.Won
             : buzzer.Queue.Contains(player.Id) ? BuzzerButtonState.Queued
@@ -200,7 +200,7 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
 
     /// <summary>
     /// Judges the answer of the player who has the hand. A correct one wins the points of the round, awarded now, and
-    /// reveals the answer. A wrong one blocks the player for the question and hands over to the next player of the queue;
+    /// reveals the answer. A wrong one blocks the player, with their team, for the question and hands over to the next player of the queue;
     /// once it is empty, it opens the buzzer anew to the others, or leaves it closed once every connected player is
     /// blocked: nobody is left to buzz.
     /// </summary>
@@ -225,9 +225,8 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
             return new(revealed, []) { Points = ImmutableDictionary<PlayerId, int>.Empty.Add(winner, round.Descriptor.Points) };
         }
 
-        var blocked = round.Buzzer.Block(winner);
-        var anybodyLeft = game.Players.Any(player => player.IsConnected && !blocked.Blocked.Contains(player.Id));
-        var next = blocked.PassHand(game.IsConnected) ?? (anybodyLeft ? blocked.Reopen(context.Now) : blocked.Close());
+        var blocked = round.Buzzer.Block(winner, game.TeamOf(winner));
+        var next = blocked.PassHand(game) ?? (blocked.IsAnybodyLeft(game) ? blocked.Reopen(context.Now) : blocked.Close());
         return new(round with { Buzzer = next }, []);
     }
 
@@ -292,10 +291,10 @@ public sealed class BuzzerMode : GameMode<BuzzerRoundDescriptor, BuzzerRound>
     /// <summary>
     /// Hands a buzz on the question in progress to its buzzer, which judges it.
     /// </summary>
-    private static RoundTransition Buzz(BuzzerRound round, PlayerId player, BuzzerBuzz buzz, DateTimeOffset receivedAt, GameContext context) =>
+    private static RoundTransition Buzz(BuzzerRound round, PlayerId player, BuzzerBuzz buzz, DateTimeOffset receivedAt, GameState game, GameContext context) =>
         buzz.QuestionNumber != round.QuestionNumber
             ? RoundTransition.Rejected(round, RejectionReason.QuestionMismatch)
-            : Apply(round, round.Buzzer.Buzz(player, buzz.Opening, buzz.PressedAt, receivedAt, context));
+            : Apply(round, round.Buzzer.Buzz(player, buzz.Opening, buzz.PressedAt, receivedAt, context, game.TeamOf(player)));
 
     /// <summary>
     /// The round with the buzzer a transition produced, or the very same round when the buzzer rejected the input.

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using PartyGame.Contracts;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
+using PartyGame.Engine.State;
 
 namespace PartyGame.Engine.Modes.Common;
 
@@ -55,13 +56,19 @@ public sealed record Buzzer
     public ImmutableArray<PlayerId> Blocked { get; init; } = [];
 
     /// <summary>
+    /// The teams whose players may not buzz anymore until the buzzer opens anew with <see cref="Open"/>. Absent from a round
+    /// saved before it existed.
+    /// </summary>
+    public ImmutableArray<TeamId> BlockedTeams { get; init; } = [];
+
+    /// <summary>
     /// The winner of the current opening, or <see langword="null"/> while it is open, before the first one, and once closed.
     /// </summary>
     public PlayerId? Winner { get; init; }
 
     /// <summary>
     /// The other players who buzzed during the arbitration window of the current opening, earliest press first: each has
-    /// the hand in turn, with <see cref="PassHand"/>, once the player before them answered.
+    /// the hand in turn, with <see cref="PassHand(GameState)"/>, once the player before them answered.
     /// </summary>
     public ImmutableArray<PlayerId> Queue { get; init; } = [];
 
@@ -87,7 +94,7 @@ public sealed record Buzzer
     /// Opens the buzzer to every player, for instance for a new question: nobody stays blocked.
     /// </summary>
     /// <param name="now">Current server time.</param>
-    public Buzzer Open(DateTimeOffset now) => Reopen(now) with { Blocked = [] };
+    public Buzzer Open(DateTimeOffset now) => Reopen(now) with { Blocked = [], BlockedTeams = [] };
 
     /// <summary>
     /// Opens the buzzer anew to the players who are not blocked, for instance after a wrong answer.
@@ -103,10 +110,24 @@ public sealed record Buzzer
     public Buzzer Close() => this with { IsClosed = true, ArbitrateAt = null, Presses = [], Winner = null, Queue = [] };
 
     /// <summary>
-    /// Blocks a player until the buzzer opens anew with <see cref="Open"/>, for instance after their wrong answer.
+    /// Blocks a player, or their whole team, until the buzzer opens anew with <see cref="Open"/>, for instance after their
+    /// wrong answer: a team has a single try, however many players it has.
     /// </summary>
     /// <param name="player">The player to block.</param>
-    public Buzzer Block(PlayerId player) => Blocked.Contains(player) ? this : this with { Blocked = Blocked.Add(player) };
+    /// <param name="team">Their team, blocked as a whole, or <see langword="null"/> when they play alone.</param>
+    public Buzzer Block(PlayerId player, TeamId? team = null) =>
+        IsBlocked(player, team) ? this
+        : team is { } blocked ? this with { BlockedTeams = BlockedTeams.Add(blocked) }
+        : this with { Blocked = Blocked.Add(player) };
+
+    /// <summary>
+    /// Whether a player may not buzz until the buzzer opens anew with <see cref="Open"/>. The team they play in now decides:
+    /// a player moved to another team follows it.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="team">Their team, or <see langword="null"/> when they play alone.</param>
+    public bool IsBlocked(PlayerId player, TeamId? team) =>
+        team is { } current ? BlockedTeams.Contains(current) : Blocked.Contains(player);
 
     /// <summary>
     /// Retains a buzz. The first one of the opening starts the arbitration window, and buzzes received during it are
@@ -120,14 +141,16 @@ public sealed record Buzzer
     /// </param>
     /// <param name="receivedAt">Server time at which the hub received the buzz.</param>
     /// <param name="context">Current time, and the duration of the arbitration window.</param>
-    public BuzzerTransition Buzz(PlayerId player, int opening, long pressedAtUnixMilliseconds, DateTimeOffset receivedAt, GameContext context)
+    /// <param name="team">The team of the player, or <see langword="null"/> when they play alone.</param>
+    public BuzzerTransition Buzz(
+        PlayerId player, int opening, long pressedAtUnixMilliseconds, DateTimeOffset receivedAt, GameContext context, TeamId? team = null)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         RejectionReason? rejection =
             opening != Opening ? RejectionReason.BuzzerOpeningMismatch
             : !IsOpen || receivedAt > ArbitrateAt ? RejectionReason.BuzzerClosed
-            : Blocked.Contains(player) ? RejectionReason.PlayerBlocked
+            : IsBlocked(player, team) ? RejectionReason.PlayerBlocked
             : Presses.Any(press => press.PlayerId == player) ? RejectionReason.AlreadyBuzzed
             : null;
         if (rejection is { } reason)
@@ -183,6 +206,26 @@ public sealed record Buzzer
 
         var rest = Queue.SkipWhile(player => !isConnected(player)).ToImmutableArray();
         return rest.IsEmpty ? null : this with { Opening = Opening + 1, Winner = rest[0], Queue = rest.RemoveAt(0) };
+    }
+
+    /// <summary>
+    /// Hands over to the next player of the queue who is connected, those now blocked with their team leaving it.
+    /// </summary>
+    /// <param name="game">The current game, for its players and their teams.</param>
+    public Buzzer? PassHand(GameState game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        return (this with { Queue = [.. Queue.Where(player => !IsBlocked(player, game.TeamOf(player)))] }).PassHand(game.IsConnected);
+    }
+
+    /// <summary>
+    /// Whether a connected player may still buzz until the buzzer opens anew with <see cref="Open"/>.
+    /// </summary>
+    /// <param name="game">The current game, for its players and their teams.</param>
+    public bool IsAnybodyLeft(GameState game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        return game.Players.Any(player => player.IsConnected && !IsBlocked(player.Id, player.TeamId));
     }
 
     /// <summary>

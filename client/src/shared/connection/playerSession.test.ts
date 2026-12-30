@@ -8,6 +8,7 @@ import type {
     RecoverSessionResult,
     ResumeSessionResult,
     RoundId,
+    TeamId,
 } from '../contracts';
 import type { CodeStorage } from './codeStorage';
 import type { GameConnection } from './gameHub';
@@ -18,6 +19,7 @@ const gameId = '6f9619ff-8b86-d011-b42d-00cf4fc964ff' as GameId;
 const playerId = '00000001-0000-0000-0000-000000000000' as PlayerId;
 const token = 'q1w2e3r4t5y6u7i8o9p0aa';
 const roundId = '0f8fad5b-d9cb-469f-a165-70867728950e' as RoundId;
+const teamId = '7c9e6679-7425-40de-944b-e07fc1f90ae7' as TeamId;
 
 function memoryStorage(initial: string | null = null): CodeStorage & { value: string | null } {
     const storage = {
@@ -48,6 +50,11 @@ function snapshot(version: number, nickname = 'Zoé'): PlayerSnapshot {
         finishedAt: null,
         pausedAt: null,
         gameTitle: null,
+        teamId: null,
+        teamName: null,
+        canChooseTeam: false,
+        teams: [],
+        teamStanding: null,
     };
 }
 
@@ -464,6 +471,26 @@ describe('PlayerSession', () => {
 
             expect(await session.recover(reconnectionCode)).toBe('unreachable');
             expect(session.status).toBe('registering');
+        });
+    });
+
+    describe('chooseTeam', () => {
+        it('names the team left, and sends nothing while the phone is not up to date', async () => {
+            const { session, server } = await startedSession();
+            expect(await session.chooseTeam(teamId)).toBe('unreachable');
+            await session.join('Zoé');
+            server.connection.invoke.mockResolvedValueOnce(null);
+
+            expect(await session.chooseTeam(teamId)).toBe('sent');
+            expect(server.connection.invoke).toHaveBeenLastCalledWith('ChooseTeam', {
+                currentTeamId: null,
+                teamId,
+            });
+
+            server.drop();
+            const calls = server.connection.invoke.mock.calls.length;
+            expect(await session.chooseTeam(teamId)).toBe('unreachable');
+            expect(server.connection.invoke).toHaveBeenCalledTimes(calls);
         });
     });
 

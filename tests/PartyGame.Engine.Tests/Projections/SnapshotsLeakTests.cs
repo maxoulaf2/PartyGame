@@ -72,6 +72,10 @@ public sealed class SnapshotsLeakTests
             yield return ("adjusted score", Games.Accepted(Games.InPhase(phase, "Zoé", "Max"), new AdjustScore(Games.PlayerIdOf(2), 0, 4321, Games.Now)));
         }
 
+        // In teams, a phone learns who plays with whom while its player chooses, and only the rank and the points of theirs.
+        var teams = Games.PlayedUpTo(phase, Games.InTeams(Games.LobbyWith("Zoé", "Max", "Léa"), 1, 2, 2));
+        yield return ("teams", Games.WithScores(teams, 1000, 2000, 4321));
+
         var neighbour = Games.ValidPack("pack-voisin", "Titre voisin", [new FakeRoundDescriptor { Title = "Manche voisine" }]);
         var packs = Games.Loaded(Games.Pack, neighbour, Games.InvalidPack("pack-casse", "Titre cassé"));
         yield return ("other packs", Games.PlayedUpTo(phase, Games.Accepted(Games.LobbyWith("Zoé", "Max"), packs)));
@@ -369,7 +373,12 @@ public sealed class SnapshotsLeakTests
 
         foreach (var player in state.Players)
         {
-            yield return new Secret(player.Nickname, Audience.OtherPlayersThan(player.Nickname));
+            // In teams, everybody in the lobby sees who is in each one, to choose theirs.
+            if (state.Phase != GamePhase.Lobby || state.Teams.IsEmpty)
+            {
+                yield return new Secret(player.Nickname, Audience.OtherPlayersThan(player.Nickname));
+            }
+
             yield return new Secret(player.Id.Value.ToString(), Audience.OtherPlayersThan(player.Nickname));
         }
 

@@ -147,6 +147,24 @@ public sealed record GameState(
     public RoundSchedule Schedule { get; init; } = RoundSchedule.Empty;
 
     /// <summary>
+    /// The teams, in the order the game master created them, or none when everybody plays alone. Fixed once the game is
+    /// started, but for their names. Absent from a game saved before it existed.
+    /// </summary>
+    public ImmutableArray<Team> Teams { get; init; } = [];
+
+    /// <summary>
+    /// The team of a registered player, or <see langword="null"/> while they have none.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    public TeamId? TeamOf(PlayerId player) => Players.FirstOrDefault(registered => registered.Id == player)?.TeamId;
+
+    /// <summary>
+    /// Whether a player takes part in the rounds: a late arrival first chooses their team, in a game played in teams.
+    /// </summary>
+    /// <param name="player">A registered player.</param>
+    public bool TakesPart(Player player) => Teams.IsEmpty || player.TeamId is not null;
+
+    /// <summary>
     /// Creates the state of a new game: a lobby without any player, at version 1. When the catalog holds a single valid
     /// pack, it is already chosen. The introduction of <c>global.json</c>, if any, shows first.
     /// </summary>

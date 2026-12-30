@@ -31,7 +31,8 @@ namespace PartyGame.Contracts;
 /// </param>
 /// <param name="Ranking">
 /// The players by rank, then in alphabetical order of nickname within a rank, between two rounds and once the game is
-/// finished; empty otherwise. Every registered player is ranked, but those who joined once the game was finished.
+/// finished; empty otherwise. Every registered player is ranked, but those who joined once the game was finished. Empty
+/// in a game played in teams, whose ranking is <paramref name="TeamRanking"/>.
 /// </param>
 /// <param name="JoinCodeShown">
 /// Whether the game master asked to show the QR code over the game, outside the lobby, which always shows it.
@@ -52,6 +53,15 @@ namespace PartyGame.Contracts;
 /// </param>
 /// <param name="Sounds">The sounds the TV screen plays besides the excerpts: the music of the lobby and the jingles.</param>
 /// <param name="GameTitle">The name shown instead of PartyGame, as <c>global.json</c> sets it, or <see langword="null"/> to keep it.</param>
+/// <param name="Teams">The teams in the order they were created, or none when everybody plays alone.</param>
+/// <param name="TeamRanking">
+/// The teams by rank, then in alphabetical order within a rank, between two rounds and once the game is finished; empty
+/// otherwise, and when everybody plays alone.
+/// </param>
+/// <param name="BestPlayers">
+/// The players with the most points of their own once a game played in teams is finished; empty otherwise, and when nobody
+/// has any point.
+/// </param>
 public sealed record DisplaySnapshot(
     GameId GameId,
     long Version,
@@ -68,4 +78,7 @@ public sealed record DisplaySnapshot(
     long? FinishedAt,
     long? PausedAt,
     DisplaySounds Sounds,
-    string? GameTitle);
+    string? GameTitle,
+    ImmutableArray<TeamInfo> Teams,
+    ImmutableArray<RankedTeam> TeamRanking,
+    ImmutableArray<BestPlayer> BestPlayers);

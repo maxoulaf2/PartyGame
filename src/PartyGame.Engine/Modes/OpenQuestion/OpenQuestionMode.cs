@@ -15,6 +15,9 @@ namespace PartyGame.Engine.Modes.OpenQuestion;
 /// </summary>
 public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, OpenQuestionRound>
 {
+    /// <inheritdoc />
+    public override bool CompensatesTeamSize => true;
+
     /// <summary>
     /// The timer that locks the answers at the end of the countdown, unless every participant answered before: it starts
     /// once the question shows.

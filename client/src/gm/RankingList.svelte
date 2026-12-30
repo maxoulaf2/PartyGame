@@ -1,24 +1,28 @@
 <script lang="ts">
-    import type { RankedPlayer } from '../shared/contracts';
     import { countText } from '../shared/i18n/countText';
     import { fr } from '../shared/i18n/fr';
     import { rankText } from '../shared/i18n/rankText';
 
     interface Props {
         /** Ranked by the server, ties in alphabetical order: shown as received, never sorted here. */
-        ranking: readonly RankedPlayer[];
+        ranking: readonly {
+            readonly id: string;
+            readonly name: string;
+            readonly rank: number;
+            readonly score: number;
+        }[];
     }
 
     let { ranking }: Props = $props();
 </script>
 
 <ol aria-label={fr.game.rankingLabel}>
-    {#each ranking as player (player.id)}
+    {#each ranking as entry (entry.id)}
         <li>
-            <span class="rank">{rankText(fr.game.rank, player.rank)}</span>
+            <span class="rank">{rankText(fr.game.rank, entry.rank)}</span>
             <!-- Plain text interpolation: Svelte escapes it, so a nickname is never read as HTML. -->
-            <span class="nickname">{player.nickname}</span>
-            <span class="score">{countText(fr.game.points, player.score)}</span>
+            <span class="nickname">{entry.name}</span>
+            <span class="score">{countText(fr.game.points, entry.score)}</span>
         </li>
     {/each}
 </ol>

@@ -3,6 +3,7 @@ import type {
     GameId,
     GameMasterRoundIntent,
     GameMasterSnapshot,
+    NameTeamRefusal,
     NetworkHealth,
     PlayerId,
     ReloadPacksRefusal,
@@ -11,6 +12,7 @@ import type {
     ScheduledRound,
     SelectPackRefusal,
     StartGameRefusal,
+    TeamId,
 } from '../contracts';
 import type { CodeStorage } from './codeStorage';
 import type { GameConnection, GameHubMethods, IntentOutcome } from './gameHub';
@@ -41,6 +43,12 @@ export type SubmitOutcome = 'granted' | 'refused' | 'unreachable';
 export type RenameOutcome = 'renamed' | 'unreachable' | RenamePlayerRefusal;
 
 /**
+ * What became of the name of a team the game master sent: accepted, refused by the server, or not
+ * sent (connection lost, or the console no longer authenticated).
+ */
+export type NameTeamOutcome = 'named' | 'unreachable' | NameTeamRefusal;
+
+/**
  * What became of a start the game master asked for: done, refused by the server, or not sent
  * (connection lost, or the console no longer authenticated).
  */
@@ -66,7 +74,13 @@ export type ReloadPacksOutcome = 'reloaded' | 'unreachable' | ReloadPacksRefusal
 
 /** The hub methods the game master alone may call, and their answer: the server ignores them otherwise. */
 type GameMasterMethod =
-    'RenamePlayer' | 'StartGame' | 'ChooseAdvertisedAddress' | 'SelectPack' | 'ReloadPacks';
+    | 'RenamePlayer'
+    | 'CreateTeam'
+    | 'RenameTeam'
+    | 'StartGame'
+    | 'ChooseAdvertisedAddress'
+    | 'SelectPack'
+    | 'ReloadPacks';
 
 /** The hub methods the game master alone may call, which answer nothing. */
 type GameMasterIntentMethod =
@@ -84,6 +98,9 @@ type GameMasterIntentMethod =
     | 'PauseGame'
     | 'AdjustScore'
     | 'RemovePlayer'
+    | 'DeleteTeam'
+    | 'AssignTeam'
+    | 'DistributePlayers'
     | 'ReorderRounds'
     | 'StartPreview'
     | 'ShowPreviewStep'
@@ -220,6 +237,39 @@ export class GameMasterSession {
      */
     removePlayer(playerId: PlayerId): Promise<IntentOutcome> {
         return this.#send('RemovePlayer', { playerId });
+    }
+
+    /**
+     * Creates a team, in the lobby. The server alone decides whether its name is valid and free;
+     * the team reaches every page through the next snapshots.
+     */
+    async createTeam(name: string): Promise<NameTeamOutcome> {
+        const result = await this.#request('CreateTeam', { name });
+        return result === null ? 'unreachable' : (result.refusal ?? 'named');
+    }
+
+    /** Renames a team, at any moment of the game. */
+    async renameTeam(teamId: TeamId, name: string): Promise<NameTeamOutcome> {
+        const result = await this.#request('RenameTeam', { teamId, name });
+        return result === null ? 'unreachable' : (result.refusal ?? 'named');
+    }
+
+    /** Deletes a team, in the lobby: its players are left without one. */
+    deleteTeam(teamId: TeamId): Promise<IntentOutcome> {
+        return this.#send('DeleteTeam', { teamId });
+    }
+
+    /**
+     * Moves a player to a team, at any moment of the game, or out of theirs with null, in the lobby
+     * only. The points of the player follow them.
+     */
+    assignTeam(playerId: PlayerId, teamId: TeamId | null): Promise<IntentOutcome> {
+        return this.#send('AssignTeam', { playerId, teamId });
+    }
+
+    /** Puts the players without a team in the smallest ones, in the lobby. */
+    distributePlayers(): Promise<IntentOutcome> {
+        return this.#send('DistributePlayers');
     }
 
     /**

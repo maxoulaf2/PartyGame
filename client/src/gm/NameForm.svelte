@@ -1,59 +1,52 @@
 <script lang="ts">
     import { untrack } from 'svelte';
-    import type { GameMasterPlayer } from '../shared/contracts';
-    import type {
-        GameMasterSession,
-        RenameOutcome,
-    } from '../shared/connection/gameMasterSession.svelte';
     import { fr } from '../shared/i18n/fr';
     import { checkNickname } from '../shared/nickname';
 
     interface Props {
-        player: GameMasterPlayer;
-        session: GameMasterSession;
+        /** Identifies the field, one form per thing named. */
+        id: string;
+        label: string;
+        /** The current name, or an empty string for something new. */
+        name: string;
+        /** What the obvious problems of a name are called, flagged before sending. */
+        problems: { readonly tooLong: string; readonly invalidCharacters: string };
+        /**
+         * Sends the name. Resolves to null once accepted, else to the problem to show, or to an
+         * empty string when the connection indicator shows it.
+         */
+        send: (name: string) => Promise<string | null>;
         /** Whether the page is synchronized with the server: everything is disabled otherwise. */
         interactive: boolean;
-        /** Called once the rename is done, or cancelled. */
+        /** Called once the name is accepted, or the form cancelled. */
         onclose: () => void;
     }
 
-    let { player, session, interactive, onclose }: Props = $props();
+    let { id, label, name, problems, send, interactive, onclose }: Props = $props();
 
-    // Filled once with the current nickname, then the game master's to edit: a snapshot arriving
+    // Filled once with the current name, then the game master's to edit: a snapshot arriving
     // meanwhile, or a lost connection, never wipes what was typed.
-    let nickname = $state(untrack(() => player.nickname));
+    let typed = $state(untrack(() => name));
     let sending = $state(false);
-    // The refusal of the server, shown while the field still holds the nickname it refused.
-    let refused = $state<{ nickname: string; outcome: RenameOutcome } | null>(null);
+    // The refusal of the server, shown while the field still holds the name it refused.
+    let refused = $state<{ name: string; message: string } | null>(null);
     let input: HTMLInputElement | undefined = $state();
 
     $effect(() => {
+        input?.focus();
         input?.select();
     });
 
-    const problem = $derived(checkNickname(nickname));
+    // Every name follows the rules of the nicknames.
+    const problem = $derived(checkNickname(typed));
     const canSubmit = $derived(interactive && !sending && problem === null);
-    const fieldId = $derived(`rename-${player.id}`);
-
-    const problems = fr.gm.rename.problems;
-    const message = $derived.by(() => {
-        if (problem === 'tooLong' || problem === 'invalidCharacters') {
-            return problems[problem];
-        }
-        if (refused === null || refused.nickname !== nickname) {
-            return null;
-        }
-        switch (refused.outcome) {
-            case 'NicknameInvalid':
-                return problems.invalid;
-            case 'NicknameTaken':
-                return problems.taken;
-            case 'PlayerUnknown':
-                return problems.unknown;
-            default:
-                return problems.failed;
-        }
-    });
+    const message = $derived(
+        problem === 'tooLong' || problem === 'invalidCharacters'
+            ? problems[problem]
+            : refused?.name === typed
+              ? refused.message
+              : null,
+    );
 
     async function submit(event: SubmitEvent) {
         event.preventDefault();
@@ -61,15 +54,15 @@
             return;
         }
         sending = true;
-        const sent = nickname;
-        const outcome = await session.rename(player.id, sent);
+        const sent = typed;
+        const outcome = await send(sent);
         sending = false;
-        if (outcome === 'renamed') {
+        if (outcome === null) {
             onclose();
             return;
         }
         // A lost connection is for the connection indicator to show, not the field.
-        refused = outcome === 'unreachable' ? null : { nickname: sent, outcome };
+        refused = outcome === '' ? null : { name: sent, message: outcome };
         if (refused !== null) {
             input?.focus();
         }
@@ -83,11 +76,11 @@
 </script>
 
 <form onsubmit={submit} novalidate>
-    <label for={fieldId}>{fr.gm.rename.label.replace('{nickname}', () => player.nickname)}</label>
+    <label for={id}>{label}</label>
     <input
-        id={fieldId}
+        {id}
         bind:this={input}
-        bind:value={nickname}
+        bind:value={typed}
         onkeydown={cancel}
         type="text"
         autocomplete="off"
@@ -96,10 +89,10 @@
         enterkeyhint="done"
         disabled={!interactive}
         aria-invalid={message !== null}
-        aria-describedby={message ? `${fieldId}-problem` : undefined}
+        aria-describedby={message ? `${id}-problem` : undefined}
     />
     {#if message}
-        <p id="{fieldId}-problem" class="problem" role="alert">{message}</p>
+        <p id="{id}-problem" class="problem" role="alert">{message}</p>
     {/if}
     <div class="actions">
         <button type="button" class="secondary" onclick={onclose}>{fr.gm.rename.cancel}</button>

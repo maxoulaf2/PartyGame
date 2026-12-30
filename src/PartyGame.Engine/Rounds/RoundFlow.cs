@@ -3,6 +3,7 @@ using PartyGame.Contracts;
 using PartyGame.Engine.Effects;
 using PartyGame.Engine.Inputs;
 using PartyGame.Engine.Modes;
+using PartyGame.Engine.Players;
 using PartyGame.Engine.Scores;
 using PartyGame.Engine.State;
 
@@ -32,12 +33,14 @@ internal static class RoundFlow
         }
 
         var ranks = state.CurrentRound is null ? [] : Ranking.Of(state.Players).ToDictionary(s => s.Player.Id, s => s.Rank);
+        var teamRanks = state.CurrentRound is null ? [] : Ranking.OfTeams(state.Teams, state.Players).ToDictionary(t => t.Team.Id, t => t.Rank);
         var index = schedule.Upcoming[0];
         return new(
             state with
             {
                 Phase = GamePhase.RoundIntro,
                 Players = [.. state.Players.Select(p => p with { PreviousRank = ranks.TryGetValue(p.Id, out var rank) ? rank : null })],
+                Teams = [.. state.Teams.Select(t => t with { PreviousRank = teamRanks.TryGetValue(t.Id, out var rank) ? rank : null })],
                 CurrentRound = new PlayedRound(NewRoundId(context.Random), index, State: null)
                 {
                     SlideIndex = state.Rounds[index].Slides.IsEmpty ? null : 0,
@@ -70,14 +73,14 @@ internal static class RoundFlow
         }
 
         var descriptor = state.Rounds[round.Index];
-        var started = modes.For(descriptor).Start(descriptor, state, context);
+        var started = modes.For(descriptor).Start(descriptor, Participating(state), context);
         if (started.Rejection is { } rejection)
         {
             throw new InvalidOperationException($"Game mode for {descriptor.GetType().Name} rejected the start of a round: {rejection}.");
         }
 
         var playing = round with { State = started.State };
-        return Apply(state with { Phase = GamePhase.Round, CurrentRound = playing }, playing, started, context);
+        return Apply(state with { Phase = GamePhase.Round, CurrentRound = playing }, playing, started, modes, context);
     }
 
     /// <summary>
@@ -168,6 +171,11 @@ internal static class RoundFlow
             return Transition.Rejected(state, RejectionReason.PlayerUnknown);
         }
 
+        if (!state.TakesPart(player))
+        {
+            return Transition.Rejected(state, RejectionReason.TeamMissing);
+        }
+
         if (input.ClientSeq <= player.LastClientSeq)
         {
             return Transition.Rejected(state, RejectionReason.IntentAlreadyHandled);
@@ -221,13 +229,13 @@ internal static class RoundFlow
     {
         var round = state.CurrentRound!;
         var descriptor = state.Rounds[round.Index];
-        var handled = modes.For(descriptor).ResumeRound(round.State!, state, shift, context);
+        var handled = modes.For(descriptor).ResumeRound(round.State!, Participating(state), shift, context);
         if (handled.Rejection is { } rejection)
         {
             throw new InvalidOperationException($"Game mode for {descriptor.GetType().Name} rejected the resumption of a round: {rejection}.");
         }
 
-        return Apply(state, round, handled, context);
+        return Apply(state, round, handled, modes, context);
     }
 
     private static Transition HandleIntent(GameState state, GameInput input, RoundId roundId, GameModes modes, GameContext context)
@@ -248,15 +256,15 @@ internal static class RoundFlow
     private static Transition Handle(GameState state, GameInput input, GameModes modes, GameContext context)
     {
         var round = state.CurrentRound!;
-        var handled = modes.For(state.Rounds[round.Index]).Handle(round.State!, input, state, context);
-        return Apply(state, round, handled, context);
+        var handled = modes.For(state.Rounds[round.Index]).Handle(round.State!, input, Participating(state), context);
+        return Apply(state, round, handled, modes, context);
     }
 
     /// <summary>
     /// Folds what the game mode did into the game: its new round state, its effects with the timers marked, the points it
     /// awards, and the end of the round, after which the game goes between two rounds, or is finished after the last one.
     /// </summary>
-    private static Transition Apply(GameState state, PlayedRound round, RoundTransition handled, GameContext context)
+    private static Transition Apply(GameState state, PlayedRound round, RoundTransition handled, GameModes modes, GameContext context)
     {
         if (handled.Rejection is { } rejection)
         {
@@ -273,7 +281,7 @@ internal static class RoundFlow
 
         var played = state with
         {
-            Players = Award(state.Players, handled.Points),
+            Players = Award(state, handled.Points, modes.For(state.Rounds[round.Index]).CompensatesTeamSize),
             CurrentRound = round with { State = handled.State },
         };
         return new Transition(handled.IsFinished ? Ended(played, context) : played, effects);
@@ -289,12 +297,31 @@ internal static class RoundFlow
 
     /// <summary>
     /// Adds the points a round awards to the scores of the players. Players are never removed, so every player a round
-    /// awards points to is still registered.
+    /// awards points to is still registered. In a mode that compensates the size of the teams, what the multiplier adds
+    /// goes to the team alone, with the sizes of the moment: a late arrival never changes the points already won.
     /// </summary>
-    private static ImmutableArray<Player> Award(ImmutableArray<Player> players, ImmutableDictionary<PlayerId, int> points) =>
-        points.IsEmpty
-            ? players
-            : [.. players.Select(player => points.TryGetValue(player.Id, out var earned) ? player with { Score = player.Score + earned } : player)];
+    private static ImmutableArray<Player> Award(GameState state, ImmutableDictionary<PlayerId, int> points, bool compensates)
+    {
+        return points.IsEmpty ? state.Players : [.. state.Players.Select(Awarded)];
+
+        Player Awarded(Player player)
+        {
+            if (!points.TryGetValue(player.Id, out var earned))
+            {
+                return player;
+            }
+
+            var bonus = compensates && player.TeamId is { } team ? Teams.PointsFor(state, team, earned) - earned : 0;
+            return player with { Score = player.Score + earned, TeamBonus = player.TeamBonus + bonus };
+        }
+    }
+
+    /// <summary>
+    /// The game as a mode sees it when it plays a round: without the late arrivals who have not chosen their team yet, whom
+    /// nobody waits for.
+    /// </summary>
+    private static GameState Participating(GameState state) =>
+        state.Players.All(state.TakesPart) ? state : state with { Players = [.. state.Players.Where(state.TakesPart)] };
 
     /// <summary>
     /// A round identifier drawn from the random generator of the context, so that a replayed game gets the same ones.

@@ -4,9 +4,11 @@
 // </auto-generated>
 
 import type { PlayerId } from './PlayerId';
+import type { TeamId } from './TeamId';
 
 export interface DisplayPlayer {
     readonly id: PlayerId;
     readonly nickname: string;
     readonly isConnected: boolean;
+    readonly teamId: TeamId | null;
 }

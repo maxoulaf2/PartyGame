@@ -13,6 +13,7 @@
     let {
         view,
         round,
+        inTeam,
         clock,
         interactive,
         send,
@@ -84,7 +85,7 @@
         {clock}
         {interactive}
         onbuzz={buzz}
-        labels={fr.modes.top.buzzer}
+        labels={inTeam ? fr.modes.top.teamBuzzer : fr.modes.top.buzzer}
     />
     <p class="status" role="status">
         {#if buttonState === 'blocked' && blockedUntil !== null}

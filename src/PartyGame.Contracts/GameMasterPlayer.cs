@@ -11,4 +11,5 @@ namespace PartyGame.Contracts;
 /// The code the player types to join again from another phone or browser, or <see langword="null"/> for a player of a game
 /// saved before codes existed. Only the game master sees it.
 /// </param>
-public sealed record GameMasterPlayer(PlayerId Id, string Nickname, bool IsConnected, int Score, string? ReconnectionCode);
+/// <param name="TeamId">The team of the player, or <see langword="null"/> while they have none.</param>
+public sealed record GameMasterPlayer(PlayerId Id, string Nickname, bool IsConnected, int Score, string? ReconnectionCode, TeamId? TeamId = null);

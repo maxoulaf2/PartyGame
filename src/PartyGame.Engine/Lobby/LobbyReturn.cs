@@ -8,7 +8,8 @@ namespace PartyGame.Engine.Lobby;
 
 /// <summary>
 /// End of the game by the game master, at any moment once started: back to the lobby for a new game, without restarting the
-/// server. The players stay registered, so that their phones need no action, but their scores start over.
+/// server. The players stay registered and in their teams, so that their phones need no action, but their scores
+/// start over.
 /// </summary>
 internal static class LobbyReturn
 {
@@ -37,7 +38,7 @@ internal static class LobbyReturn
                 {
                     GameId = NewGameId(context.Random),
                     Phase = GamePhase.Lobby,
-                    Players = [.. state.Players.Select(p => p with { Score = 0, JoinedAfterEnd = false })],
+                    Players = [.. state.Players.Select(p => p with { Score = 0, TeamBonus = 0, JoinedAfterEnd = false })],
                     Pack = null,
                     CurrentRound = null,
                     Schedule = RoundSchedule.Empty,
