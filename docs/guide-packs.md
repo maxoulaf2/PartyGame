@@ -65,6 +65,8 @@ Une question de `quiz`, `openquestion`, `buzzer` ou `top` accepte aussi plusieur
 
 La TV montre la première avec la question, et le GM passe de l'une à l'autre depuis sa console, dans les deux sens. Il voit d'avance l'image suivante ; la TV et les téléphones ne la reçoivent pas.
 
+Le GM peut aussi mettre l'image en cours en plein écran sur la TV pendant la question, même s'il n'y en a qu'une : rien à préparer dans le pack, mais une image d'au moins 1920 × 1080 sera plus nette.
+
 Chaque manche s'ouvre sur un écran d'introduction : la TV affiche son numéro (« Manche 2/4 »), son titre, le nom du mode et sa règle en deux ou trois lignes, et le GM la démarre quand il a fini de l'expliquer. Trois propriétés valent pour toutes les manches, quel que soit leur mode :
 
 | Propriété | Obligatoire | Description |

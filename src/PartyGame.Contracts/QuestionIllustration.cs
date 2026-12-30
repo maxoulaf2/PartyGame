@@ -9,4 +9,5 @@ namespace PartyGame.Contracts;
 /// <param name="Url">URL of the current image.</param>
 /// <param name="NextUrl">URL of the image that follows it, or <see langword="null"/> after the last one.</param>
 /// <param name="Shown">Whether the TV screen shows the current image: the game master may then change it.</param>
-public sealed record QuestionIllustration(int Number, int Count, string Url, string? NextUrl, bool Shown);
+/// <param name="FullScreen">Whether the image fills the TV screen, over the question.</param>
+public sealed record QuestionIllustration(int Number, int Count, string Url, string? NextUrl, bool Shown, bool FullScreen);

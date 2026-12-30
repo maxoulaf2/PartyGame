@@ -50,7 +50,7 @@ public sealed class BuzzerLeakTests
             ("last question found", BuzzerGames.Judged(BuzzerGames.AtQuestion(Started(), 2), correct: true, 3)),
             ("several images, question hidden", ManyImages()),
             ("several images, first one shown", BuzzerGames.Asked(ManyImages())),
-            ("several images, second one shown", SecondImage(BuzzerGames.Asked(ManyImages()))),
+            ("several images, second one full screen", SecondImage(BuzzerGames.Asked(ManyImages()))),
             ("several images, revealed", Revealed(BuzzerGames.Asked(ManyImages()))),
         ],
         SecretsOf = SecretsOf,
@@ -128,7 +128,7 @@ public sealed class BuzzerLeakTests
     /// </summary>
     private static GameState ManyImages() => BuzzerGames.Started(BuzzerGames.Round(BuzzerGames.ManyImagesQuestion), _players);
 
-    private static GameState SecondImage(GameState state) => BuzzerGames.Accepted(state, BuzzerGames.ShowImage(state, 2));
+    private static GameState SecondImage(GameState state) => BuzzerGames.Accepted(state, BuzzerGames.ShowImage(state, 2, fullScreen: true));
 
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {

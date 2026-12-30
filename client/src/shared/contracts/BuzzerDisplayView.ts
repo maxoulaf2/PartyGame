@@ -12,6 +12,7 @@ export interface BuzzerDisplayView {
     readonly phase: BuzzerQuestionPhase;
     readonly text: string | null;
     readonly imageUrl: string | null;
+    readonly imageFullScreen: boolean;
     readonly winner: string | null;
     readonly queue: readonly string[];
     readonly answer: string | null;

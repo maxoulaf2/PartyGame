@@ -14,6 +14,7 @@ export interface QuizDisplayView {
     readonly phase: QuizQuestionPhase;
     readonly text: string | null;
     readonly imageUrl: string | null;
+    readonly imageFullScreen: boolean;
     readonly choices: readonly QuizChoiceView[];
     readonly shownChoiceCount: number;
     readonly answersCloseAt: number | null;

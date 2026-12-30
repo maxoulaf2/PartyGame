@@ -145,6 +145,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             PhaseOf(round),
             asked ? round.Question.Text : null,
             asked ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
+            round.ImageFullScreen,
             AnswersOf(round, game, secret: false),
             WinnerOf(round, game),
             QueueOf(round, game));
@@ -163,7 +164,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             AnswersOf(round, game, secret: true),
             WinnerOf(round, game),
             QueueOf(round, game),
-            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
+            Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, game.Media));
     }
 
     /// <summary>
@@ -249,7 +250,8 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             return new(round with { Buzzer = round.Buzzer.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now), BlockedUntil = blocked }, []);
         }
 
-        var judged = round with { FoundBy = round.FoundBy.Add(rank, winner) };
+        // The room sees the answer show in the ranking: the image no longer hides it.
+        var judged = round with { FoundBy = round.FoundBy.Add(rank, winner), ImageFullScreen = false };
         var points = PointsOf(round.Descriptor, rank, round.Question.Answers.Length);
         var buzzer = judged.Phase == TopPhase.Revealed ? round.Buzzer.Close() : round.Buzzer.PassHand(game.IsConnected) ?? round.Buzzer.Reopen(context.Now);
         return new(judged with { Buzzer = buzzer }, [])
@@ -259,16 +261,17 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
     }
 
     /// <summary>
-    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// Shows another image of the question on the TV screen, which already shows one, or changes whether it fills the
+    /// screen: nothing else changes.
     /// </summary>
     private static RoundTransition ShowImage(TopRound round, TopShowImage show)
     {
         var rejection = show.QuestionNumber != round.QuestionNumber
             ? RejectionReason.QuestionMismatch
-            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, show.ImageNumber, show.FullScreen);
         return rejection is { } reason
             ? RoundTransition.Rejected(round, reason)
-            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+            : new(round with { ImageIndex = show.ImageNumber - 1, ImageFullScreen = show.FullScreen }, []);
     }
 
     /// <summary>
@@ -291,7 +294,7 @@ public sealed class TopMode : GameMode<TopRoundDescriptor, TopRound>
             return RoundTransition.Rejected(round, reason);
         }
 
-        return new(round with { Buzzer = round.Buzzer.Close(), RevealedRest = true }, CancelArbitration(round));
+        return new(round with { Buzzer = round.Buzzer.Close(), RevealedRest = true, ImageFullScreen = false }, CancelArbitration(round));
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 <script lang="ts">
     import Countdown from '../../shared/components/Countdown.svelte';
+    import FullScreenImage from '../../shared/components/FullScreenImage.svelte';
     import type { OpenQuestionDisplayView } from '../../shared/contracts';
     import { fill } from '../../shared/i18n/fill';
     import { fr } from '../../shared/i18n/fr';
@@ -15,13 +16,15 @@
     const image = $derived(view.imageUrl !== failedImage ? view.imageUrl : null);
     const locked = $derived(view.phase === 'Locked' || view.phase === 'Judged');
 
+    const fullScreen = $derived(view.imageFullScreen && image !== null);
+
     function imageFailed(url: string) {
         failedImage = url;
         reportMediaFailure(url);
     }
 </script>
 
-<main class:revealed={view.reveal !== null}>
+<main inert={fullScreen} class:revealed={view.reveal !== null}>
     <header>
         <p class="round">{round.title}</p>
         <div class="status">
@@ -65,7 +68,7 @@
             </p>
         {:else}
             <!-- Once revealed, the answers take the room of the image. -->
-            {#if image && view.reveal === null}
+            {#if image && !fullScreen && view.reveal === null}
                 {@const src = image}
                 <img
                     {src}
@@ -159,6 +162,27 @@
         </section>
     {/if}
 </main>
+
+<!-- Over the question, which is out of reach meanwhile. -->
+{#if fullScreen && image}
+    {@const src = image}
+    <FullScreenImage
+        {src}
+        alt={fr.modes.openquestion.display.imageLabel}
+        onerror={() => imageFailed(src)}
+        children={view.answersCloseAt !== null || locked ? vital : undefined}
+    />
+{/if}
+
+{#snippet vital()}
+    {#if view.answersCloseAt !== null}
+        <Countdown closeAt={view.answersCloseAt} {clock} label={fr.modes.openquestion.timeLeft} />
+    {:else if locked}
+        {view.answeredCount === view.participantCount
+            ? fr.modes.openquestion.allAnswered
+            : fr.modes.openquestion.timeUp}
+    {/if}
+{/snippet}
 
 <style>
     /* Read from 3 m on a 1080p TV, without scrolling. TVs may crop their edges (overscan):

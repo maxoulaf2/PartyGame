@@ -40,7 +40,7 @@ public sealed class TopLeakTests
             ("last question revealed", Revealed(TopGames.Asked(TopGames.AtQuestion(Started(), 2)))),
             ("several images, question hidden", ManyImages()),
             ("several images, first one shown", TopGames.Asked(ManyImages())),
-            ("several images, second one shown", SecondImage(TopGames.Asked(ManyImages()))),
+            ("several images, second one full screen", SecondImage(TopGames.Asked(ManyImages()))),
             ("several images, revealed", Revealed(TopGames.Asked(ManyImages()))),
         ],
         SecretsOf = SecretsOf,
@@ -122,7 +122,7 @@ public sealed class TopLeakTests
     /// </summary>
     private static GameState ManyImages() => TopGames.Started(TopGames.Round(TopGames.ManyImagesQuestion), _players);
 
-    private static GameState SecondImage(GameState state) => TopGames.Accepted(state, TopGames.ShowImage(state, 2));
+    private static GameState SecondImage(GameState state) => TopGames.Accepted(state, TopGames.ShowImage(state, 2, fullScreen: true));
 
     private static IEnumerable<Secret> SecretsOf(GameState state)
     {

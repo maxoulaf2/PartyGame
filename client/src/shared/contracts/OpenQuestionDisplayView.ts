@@ -14,6 +14,7 @@ export interface OpenQuestionDisplayView {
     readonly phase: OpenQuestionQuestionPhase;
     readonly text: string | null;
     readonly imageUrl: string | null;
+    readonly imageFullScreen: boolean;
     readonly answersCloseAt: number | null;
     readonly answeredCount: number;
     readonly participantCount: number;

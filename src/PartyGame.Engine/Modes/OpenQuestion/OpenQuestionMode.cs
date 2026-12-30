@@ -164,6 +164,7 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
             // Nothing the TV screen does not show yet is sent: anyone may read its snapshots.
             shown ? round.Question.Text : null,
             shown ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
+            round.ImageFullScreen,
             CloseTimeOf(round),
 
             // How many answered, never what, once the question shows.
@@ -205,7 +206,7 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
                     group.Players,
                     round.Phase is OpenQuestionPhase.Judged or OpenQuestionPhase.Revealed ? group.Players.All(round.AcceptedPlayers.Contains) : null)),
             ],
-            round.Phase == OpenQuestionPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
+            round.Phase == OpenQuestionPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, game.Media));
     }
 
     /// <summary>
@@ -293,16 +294,17 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
     }
 
     /// <summary>
-    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// Shows another image of the question on the TV screen, which already shows one, or changes whether it fills the
+    /// screen: nothing else changes.
     /// </summary>
     private static RoundTransition ShowImage(OpenQuestionRound round, OpenQuestionShowImage show)
     {
         var rejection = show.QuestionNumber != round.QuestionNumber
             ? RejectionReason.QuestionMismatch
-            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, show.ImageNumber, show.FullScreen);
         return rejection is { } reason
             ? RoundTransition.Rejected(round, reason)
-            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+            : new(round with { ImageIndex = show.ImageNumber - 1, ImageFullScreen = show.FullScreen }, []);
     }
 
     /// <summary>
@@ -328,7 +330,7 @@ public sealed class OpenQuestionMode : GameMode<OpenQuestionRoundDescriptor, Ope
         var points = round.Participants.ToImmutableDictionary(
             player => player,
             player => round.AcceptedPlayers.Contains(player) ? PointsFor(round, round.Answers[player]) : 0);
-        return new(round with { Phase = OpenQuestionPhase.Revealed, Points = points }, []) { Points = points };
+        return new(round with { Phase = OpenQuestionPhase.Revealed, Points = points, ImageFullScreen = false }, []) { Points = points };
     }
 
     /// <summary>

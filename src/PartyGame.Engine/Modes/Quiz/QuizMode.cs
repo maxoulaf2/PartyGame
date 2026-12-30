@@ -156,6 +156,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
             // The question is not sent before the TV screen shows it: anyone may read its snapshots.
             round.QuestionShown ? round.Question.Text : null,
             round.QuestionShown ? Illustrations.UrlOf(round.Question, round.ImageIndex, game.Media) : null,
+            round.ImageFullScreen,
 
             // Every choice from the start, so that the screen lays them out once: nothing moves as they show.
             PublicChoicesOf(round),
@@ -197,7 +198,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
                 .. ParticipantsOf(round, game).Select(p =>
                     new QuizGameMasterAnswer(p.Player.Id, p.Player.Nickname, p.Choice, PointsOf(round, p.Player.Id))),
             ],
-            round.Phase == QuizPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), game.Media));
+            round.Phase == QuizPhase.Revealed ? null : Illustrations.Project(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, game.Media));
     }
 
     /// <summary>
@@ -322,6 +323,8 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
     /// </summary>
     private static RoundTransition ChoicesShown(QuizRound round, QuizRound shown, GameState game, GameContext context)
     {
+        // The game master wants the room to see them: the image no longer hides them.
+        shown = shown with { ImageFullScreen = false };
         if (!AnswersOpened(round))
         {
             // Fixed now, so that the last answer expected is known: a player who joins later plays the next question.
@@ -343,16 +346,17 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
     }
 
     /// <summary>
-    /// Shows another image of the question on the TV screen, which already shows one: nothing else changes.
+    /// Shows another image of the question on the TV screen, which already shows one, or changes whether it fills the
+    /// screen: nothing else changes.
     /// </summary>
     private static RoundTransition ShowImage(QuizRound round, QuizShowImage show)
     {
         var rejection = show.QuestionNumber != round.QuestionNumber
             ? RejectionReason.QuestionMismatch
-            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), show.ImageNumber);
+            : Illustrations.RejectionOf(round.Question, round.ImageIndex, ImageShown(round), round.ImageFullScreen, show.ImageNumber, show.FullScreen);
         return rejection is { } reason
             ? RoundTransition.Rejected(round, reason)
-            : new(round with { ImageIndex = show.ImageNumber - 1 }, []);
+            : new(round with { ImageIndex = show.ImageNumber - 1, ImageFullScreen = show.FullScreen }, []);
     }
 
     /// <summary>
@@ -380,7 +384,7 @@ public sealed class QuizMode : GameMode<QuizRoundDescriptor, QuizRound>
         var points = ParticipantsOf(round, game).ToImmutableDictionary(
             p => p.Player.Id,
             p => p.Choice == correct ? PointsFor(round, round.Answers[p.Player.Id]) : 0);
-        return new(round with { Phase = QuizPhase.Revealed, Points = points }, []) { Points = points };
+        return new(round with { Phase = QuizPhase.Revealed, Points = points, ImageFullScreen = false }, []) { Points = points };
     }
 
     /// <summary>

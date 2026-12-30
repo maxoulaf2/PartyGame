@@ -497,6 +497,8 @@ export const fr = {
             next: 'Image suivante',
             showPrevious: 'Image précédente',
             showNext: 'Image suivante',
+            showFullScreen: 'Plein écran sur la TV',
+            reduce: 'Réduire l’image',
         },
         // The preview of a pack on the TV screen, from the lobby, answers included.
         preview: {

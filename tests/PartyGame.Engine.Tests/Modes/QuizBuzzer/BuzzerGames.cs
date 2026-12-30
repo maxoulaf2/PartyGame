@@ -192,8 +192,8 @@ internal static class BuzzerGames
         state with { CurrentRound = state.CurrentRound! with { State = RoundOf(state) with { Shown = false } } };
 
     /// <summary>The game master shows another image of the question in progress on the TV screen.</summary>
-    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null) =>
-        new(new BuzzerShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber), Games.Now);
+    public static GameMasterRoundInput ShowImage(GameState state, int imageNumber, int? questionNumber = null, bool fullScreen = false) =>
+        new(new BuzzerShowImage(state.CurrentRound!.Id, questionNumber ?? RoundOf(state).QuestionNumber, imageNumber, fullScreen), Games.Now);
 
     /// <summary>
     /// The round in progress of a game of buzzer questions.

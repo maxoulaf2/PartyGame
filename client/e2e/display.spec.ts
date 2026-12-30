@@ -580,6 +580,7 @@ function quizView(view: Partial<QuizDisplayView> = {}): QuizDisplayView {
         phase: 'Presentation',
         text: 'Quelle est la capitale de l’Australie ?',
         imageUrl: null,
+        imageFullScreen: false,
         choices: [
             { letter: 'A', text: 'Sydney' },
             { letter: 'B', text: 'Canberra' },
@@ -1218,6 +1219,7 @@ test('/display/ fits the 20 players of an open question on a 1080p screen, each 
         phase: 'Answering',
         text: longText('Qui a peint', 200),
         imageUrl: '/media/question',
+        imageFullScreen: false,
         answersCloseAt: Date.now() + 60_000,
         answeredCount: 12,
         participantCount: 20,
@@ -1260,6 +1262,48 @@ test('/display/ fits the 20 players of an open question on a 1080p screen, each 
     expect(overflows).toBe(false);
 });
 
+test('/display/ fills the screen with the image of a question, its countdown still in sight', async ({
+    page,
+}) => {
+    await serveImage(page, '/media/question');
+    const view: OpenQuestionDisplayView = {
+        type: 'openquestion',
+        questionNumber: 1,
+        questionCount: 5,
+        phase: 'Answering',
+        text: 'Quel est ce monument ?',
+        imageUrl: '/media/question',
+        imageFullScreen: true,
+        answersCloseAt: Date.now() + 60_000,
+        answeredCount: 0,
+        participantCount: 0,
+        participants: [],
+        reveal: null,
+    };
+    await serveDisplaySnapshot(page, fakeSnapshot([], advertisedAddress, 'Round', view));
+
+    await page.goto('/display/');
+
+    const viewport = page.viewportSize();
+    if (!viewport) {
+        throw new Error('The test needs a fixed viewport');
+    }
+    const image = page.getByRole('img', { name: fr.modes.openquestion.display.imageLabel });
+    await expect
+        .poll(() => image.boundingBox())
+        .toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height });
+    // On top of everything, hence the last one: the view of the question has its own underneath.
+    const countdown = page.getByRole('timer').last();
+    await expect(countdown).toContainText(/\d+/);
+    const box = await countdown.boundingBox();
+    expectWithinSafeArea(box, viewport);
+    const onTop = await countdown.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+    expect(onTop).toBe(true);
+});
+
 test('/display/ fits the reveal of an open question answered by 20 players on a 1080p screen', async ({
     page,
 }) => {
@@ -1280,6 +1324,7 @@ test('/display/ fits the reveal of an open question answered by 20 players on a 
         phase: 'Revealed',
         text: longText('Qui a peint', 200),
         imageUrl: '/media/question',
+        imageFullScreen: false,
         answersCloseAt: null,
         answeredCount: 19,
         participantCount: 20,

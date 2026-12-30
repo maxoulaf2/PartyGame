@@ -97,12 +97,13 @@
     }
 
     // Names the image rather than a direction: sent twice, it skips none.
-    function showImage(imageNumber: number) {
+    function showImage(imageNumber: number, fullScreen: boolean) {
         void act({
             type: 'quiz.showImage',
             roundId: round.roundId,
             questionNumber: view.questionNumber,
             imageNumber,
+            fullScreen,
         });
     }
 

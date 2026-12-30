@@ -1,5 +1,6 @@
 <script lang="ts">
     import Countdown from '../../shared/components/Countdown.svelte';
+    import FullScreenImage from '../../shared/components/FullScreenImage.svelte';
     import type { QuizChoiceLetter, QuizDisplayView } from '../../shared/contracts';
     import { countText } from '../../shared/i18n/countText';
     import { fill } from '../../shared/i18n/fill';
@@ -18,6 +19,8 @@
     const image = $derived(
         view.reveal === null && view.imageUrl !== failedImage ? view.imageUrl : null,
     );
+
+    const fullScreen = $derived(view.imageFullScreen && image !== null);
 
     function imageFailed(url: string) {
         failedImage = url;
@@ -47,6 +50,7 @@
 </script>
 
 <main
+    inert={fullScreen}
     class:revealed={view.reveal !== null}
     class:crowded
     class:illustrated={image !== null && view.text !== null}
@@ -91,7 +95,7 @@
             {/if}
         </div>
     </header>
-    {#if image && view.text !== null}
+    {#if image && !fullScreen && view.text !== null}
         {@const src = image}
         <img {src} alt={fr.modes.quiz.display.imageLabel} onerror={() => imageFailed(src)} />
     {/if}
@@ -163,6 +167,25 @@
         </div>
     {/if}
 </main>
+
+<!-- Over the question, which is out of reach meanwhile. -->
+{#if fullScreen && image}
+    {@const src = image}
+    <FullScreenImage
+        {src}
+        alt={fr.modes.quiz.display.imageLabel}
+        onerror={() => imageFailed(src)}
+        children={view.answersCloseAt !== null || locked ? vital : undefined}
+    />
+{/if}
+
+{#snippet vital()}
+    {#if view.answersCloseAt !== null}
+        <Countdown closeAt={view.answersCloseAt} {clock} label={fr.modes.quiz.timeLeft} />
+    {:else if locked}
+        {everybodyAnswered ? fr.modes.quiz.allAnswered : fr.modes.quiz.timeUp}
+    {/if}
+{/snippet}
 
 <style>
     /* Read from 3 m on a 1080p TV, without scrolling: a question of 200 characters, its image
